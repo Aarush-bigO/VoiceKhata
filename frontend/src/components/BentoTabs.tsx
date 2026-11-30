@@ -98,7 +98,8 @@ export function BentoTabs({
         e.customer_name.toLowerCase().includes(q) ||
         e.item_description.toLowerCase().includes(q) ||
         e.entry_type.toLowerCase().includes(q) ||
-        e.hsn_code.includes(q)
+        e.hsn_code.includes(q) ||
+        String(Math.round(e.total_amount)).includes(q)
     );
   }, [entries, entrySearch]);
 

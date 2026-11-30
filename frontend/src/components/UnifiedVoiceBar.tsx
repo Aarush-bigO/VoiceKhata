@@ -235,7 +235,7 @@ export function UnifiedVoiceBar({
           <button
             type="button"
             {...({ popovertarget: samplesPopoverId } as Record<string, string>)}
-            className="hidden items-center gap-1 rounded-full px-2.5 py-1 text-[10px] uppercase tracking-[0.22em] text-zinc-400 transition hover:text-white sm:inline-flex"
+            className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[9px] uppercase tracking-[0.18em] text-zinc-400 transition hover:text-white sm:px-2.5 sm:text-[10px] sm:tracking-[0.22em]"
           >
             <span>Prompts</span>
             <ChevronDown className="h-3 w-3" aria-hidden="true" />

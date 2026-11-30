@@ -34,9 +34,11 @@ export function Avatar3DStage({ stage, reaction, onSwitchToWaveform }: Avatar3DS
   const mountRef = useRef<HTMLDivElement | null>(null);
   const headRef = useRef<TalkingHeadInstance | null>(null);
   const loadedPersonaRef = useRef<string | null>(null);
+  const loadSeqRef = useRef<number>(0);
 
   const [personaId, setPersonaId] = useState<string>("Riya");
   const [viewMode, setViewMode] = useState<string>("upper");
+  const viewModeRef = useRef<string>("upper");
   const [mood, setMood] = useState<string>("happy");
   const [mirrorGesture, setMirrorGesture] = useState<boolean>(false);
   const [isPausedMotion, setIsPausedMotion] = useState<boolean>(false);
@@ -50,29 +52,35 @@ export function Avatar3DStage({ stage, reaction, onSwitchToWaveform }: Avatar3DS
 
   const loadSelectedAvatar = useCallback(
     async (head: TalkingHeadInstance, persona = activePersona) => {
+      const seq = ++loadSeqRef.current;
       setLoading(true);
       setLoadPct(5);
       setLoadError(null);
       try {
         await head.showAvatar(persona.config, (ev) => {
+          if (seq !== loadSeqRef.current) return;
           if (ev.lengthComputable && ev.total > 0) {
             setLoadPct(Math.max(5, Math.min(99, Math.round((ev.loaded / ev.total) * 100))));
           }
         });
+        if (seq !== loadSeqRef.current) return;
         loadedPersonaRef.current = persona.id;
         setMood(persona.config.avatarMood || "happy");
-        head.setView(viewMode);
+        head.setView(viewModeRef.current);
         head.playGesture("namaste", 2.4);
         setStatusCue("READY");
       } catch (err) {
+        if (seq !== loadSeqRef.current) return;
         console.error("Failed to load 3D avatar:", err);
         setLoadError("WebGL 3D avatar unavailable.");
       } finally {
-        setLoading(false);
-        setLoadPct(100);
+        if (seq === loadSeqRef.current) {
+          setLoading(false);
+          setLoadPct(100);
+        }
       }
     },
-    [activePersona, viewMode]
+    [activePersona]
   );
 
   useEffect(() => {
@@ -147,6 +155,7 @@ export function Avatar3DStage({ stage, reaction, onSwitchToWaveform }: Avatar3DS
   }, [activePersona, loadSelectedAvatar]);
 
   useEffect(() => {
+    viewModeRef.current = viewMode;
     const head = headRef.current;
     if (!head || loading) return;
     try {

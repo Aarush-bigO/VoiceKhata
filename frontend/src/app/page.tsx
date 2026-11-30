@@ -962,7 +962,12 @@ export default function VoiceKhataPage() {
                     type="button"
                     aria-pressed={ttsMuted}
                     onClick={() => {
-                      setTtsMuted((m) => !m);
+                      const nextMuted = !ttsMuted;
+                      setTtsMuted(nextMuted);
+                      if (nextMuted && typeof window !== "undefined" && "speechSynthesis" in window) {
+                        window.speechSynthesis.cancel();
+                        setStage((s) => (s === "speaking" ? "idle" : s));
+                      }
                       closeMenuPopover();
                     }}
                     className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[11px] uppercase tracking-[0.18em] text-zinc-300 hover:bg-white/[0.04] hover:text-white"
