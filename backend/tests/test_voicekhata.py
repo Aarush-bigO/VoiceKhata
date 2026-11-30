@@ -358,5 +358,35 @@ def test_universal_prompt_coverage_all_domains(client):
         assert any(tok in ans for tok in expected_tokens), f"Unexpected answer for '{prompt_text}': {ans}"
 
 
+def test_tts_all_five_character_voices(client):
+    import shutil
+
+    if not shutil.which("say"):
+        pytest.skip("macOS 'say' TTS binary not installed in this environment")
+
+    expected = {
+        "Riya": "Lekha",
+        "Chetana": "Tara",
+        "Kabir": "Rishi",
+        "Meera": "Vani",
+        "Kalpana": "Samantha",
+    }
+    for persona_id, expected_voice in expected.items():
+        res = client.post(
+            "/api/tts",
+            json={
+                "text": f"Namaste, main {persona_id} hoon. Aaj ₹1,500 bikri hui.",
+                "persona_id": persona_id,
+                "language": "hi-IN",
+            },
+        )
+        assert res.status_code == 200
+        assert res.headers.get("content-type", "").startswith("audio/wav")
+        assert res.headers.get("x-avatar-voice") == expected_voice
+        assert res.content[:4] == b"RIFF"
+        assert len(res.content) > 1000
+
+
+
 
 

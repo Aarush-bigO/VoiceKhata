@@ -32,12 +32,26 @@ export interface TalkingHeadInstance {
   stop(): void;
 }
 
+export interface AvatarVoiceProfile {
+  voiceHints: string[];
+  lang: "hi-IN" | "en-IN" | "en-US";
+  pitch: number;
+  rate: number;
+  voiceLabel: string;
+  greeting: string;
+}
+
 export interface AvatarPersona {
   id: string;
   label: string;
   emoji: string;
   roleTag: string;
+  voice: AvatarVoiceProfile;
   config: TalkingHeadAvatarConfig;
+}
+
+export function getPersonaById(id: string): AvatarPersona {
+  return AVATAR_PERSONAS.find((p) => p.id === id) || AVATAR_PERSONAS[0];
 }
 
 export const AVATAR_PERSONAS: AvatarPersona[] = [
@@ -46,6 +60,14 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
     label: "Riya",
     emoji: "👩🏽‍💼",
     roleTag: "Muneem CFO (4.5MB)",
+    voice: {
+      voiceHints: ["Lekha", "Google हिन्दी", "Swara", "Veena", "Tara"],
+      lang: "hi-IN",
+      pitch: 1.06,
+      rate: 1.0,
+      voiceLabel: "Lekha · hi-IN",
+      greeting: "Namaste! Main Riya hoon, aapki AI Muneem CFO. Boliye aaj kya hisaab likhna hai?",
+    },
     config: {
       url: "/avatars/brunette.glb",
       body: "F",
@@ -58,6 +80,14 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
     label: "Chetana",
     emoji: "👩🏽‍💻",
     roleTag: "Fast Lite (2.2MB)",
+    voice: {
+      voiceHints: ["Tara", "Vani", "Lekha", "Ananya", "Google हिन्दी"],
+      lang: "en-IN",
+      pitch: 1.24,
+      rate: 1.08,
+      voiceLabel: "Tara · en-IN",
+      greeting: "Hi! Main Chetana hoon — fast inventory aur daily khata turant log karungi.",
+    },
     config: {
       url: "/avatars/vroid.glb",
       body: "F",
@@ -81,6 +111,14 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
     label: "Kabir",
     emoji: "👨🏽‍💼",
     roleTag: "Udhaar Lead",
+    voice: {
+      voiceHints: ["Rishi", "Aman", "Prabhat", "Madhur", "Daniel", "Alex"],
+      lang: "en-IN",
+      pitch: 0.84,
+      rate: 0.96,
+      voiceLabel: "Rishi · en-IN",
+      greeting: "Namaste! Main Kabir hoon. Udhaar vasooli aur PayScore growth ke liye boliye.",
+    },
     config: {
       url: "/avatars/avatarsdk.glb",
       body: "M",
@@ -103,6 +141,14 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
     label: "Meera",
     emoji: "👩🏽‍💻",
     roleTag: "GST Analyst",
+    voice: {
+      voiceHints: ["Vani", "Neerja", "Lekha", "Tara", "Karen"],
+      lang: "en-IN",
+      pitch: 1.12,
+      rate: 0.98,
+      voiceLabel: "Vani · en-IN",
+      greeting: "Namaste! Main Meera hoon — GSTR-3B, HSN codes aur bills main sambhal lungi.",
+    },
     config: {
       url: "/avatars/avaturn.glb",
       body: "F",
@@ -127,6 +173,14 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
     label: "Kalpana",
     emoji: "👱🏽‍♀️",
     roleTag: "Studio High-Res",
+    voice: {
+      voiceHints: ["Samantha", "Veena", "Victoria", "Lekha"],
+      lang: "en-US",
+      pitch: 0.96,
+      rate: 0.95,
+      voiceLabel: "Samantha · en-US",
+      greeting: "Good day! I am Kalpana, your VoiceKhata Bespoke Studio advisor.",
+    },
     config: {
       url: "/avatars/mpfb.glb",
       body: "F",

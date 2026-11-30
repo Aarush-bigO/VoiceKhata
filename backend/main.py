@@ -4,8 +4,11 @@ Zero-key startup (SQLite WAL + Compositional Hinglish NLU + Muneem Watchdog).
 Upgrades automatically to Groq LLM / Whisper when GROQ_API_KEY is supplied.
 """
 
+import asyncio
 import os
 import json
+import shutil
+import tempfile
 import time
 from datetime import timedelta
 from typing import Literal, Optional
@@ -24,7 +27,7 @@ from fastapi import (
     Query,
 )
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from sqlalchemy.orm import Session
 from sqlalchemy import func, desc, text, case
 from sqlalchemy.exc import IntegrityError
@@ -70,6 +73,7 @@ from intelligence import (
     lookup_hsn_catalog,
     recommend_udhaar_action,
     record_collection_outcome,
+    sanitize_and_normalize_tts,
     search_enterprise_kb,
     solve_universal_prompt,
     telemetry,
@@ -459,6 +463,21 @@ app.include_router(mcp_router)
 class VoiceInput(BaseModel):
     text: str = Field(..., min_length=1, max_length=2000)
     language: Literal["hi-IN", "en-IN"] = "hi-IN"
+
+
+class TtsRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=800)
+    persona_id: str = Field(default="Riya", max_length=32)
+    language: Literal["hi-IN", "en-IN", "en-US"] = "hi-IN"
+
+
+PERSONA_TTS_PROFILES: dict[str, dict[str, str]] = {
+    "Riya": {"voice": "Lekha", "rate": "182"},
+    "Chetana": {"voice": "Tara", "rate": "196"},
+    "Kabir": {"voice": "Rishi", "rate": "172"},
+    "Meera": {"voice": "Vani", "rate": "184"},
+    "Kalpana": {"voice": "Samantha", "rate": "176"},
+}
 
 
 class BatchEntryInput(BaseModel):
@@ -938,6 +957,58 @@ async def process_voice(voice_input: VoiceInput, db: Session = Depends(get_db)):
     if not cleaned:
         raise HTTPException(status_code=400, detail="Empty voice input")
     return await execute_voice_command(cleaned, voice_input.language, db)
+
+
+@app.post("/api/tts")
+async def synthesize_character_tts(req: TtsRequest):
+    """Synthesize per-character WAV audio using native Indic voices (Riya/Chetana/Kabir/Meera/Kalpana)."""
+    say_bin = shutil.which("say")
+    if not say_bin:
+        raise HTTPException(status_code=501, detail="Native TTS binary unavailable; use browser SpeechSynthesis.")
+
+    profile = PERSONA_TTS_PROFILES.get(req.persona_id, PERSONA_TTS_PROFILES["Riya"])
+    spoken = sanitize_and_normalize_tts(req.text)
+    if not spoken:
+        raise HTTPException(status_code=400, detail="Empty TTS text")
+
+    tmp_file = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
+    tmp_path = tmp_file.name
+    tmp_file.close()
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            say_bin,
+            "-v",
+            profile["voice"],
+            "-r",
+            profile["rate"],
+            "-o",
+            tmp_path,
+            "--data-format=LEI16@22050",
+            "--",
+            spoken,
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        await asyncio.wait_for(proc.wait(), timeout=8.0)
+        if proc.returncode != 0:
+            raise HTTPException(status_code=501, detail="Requested voice unavailable; falling back to browser TTS.")
+        with open(tmp_path, "rb") as f:
+            wav_bytes = f.read()
+        if not wav_bytes:
+            raise HTTPException(status_code=500, detail="Generated empty audio buffer.")
+        return Response(
+            content=wav_bytes,
+            media_type="audio/wav",
+            headers={"X-Avatar-Voice": profile["voice"]},
+        )
+    except asyncio.TimeoutError:
+        raise HTTPException(status_code=504, detail="TTS synthesis timed out")
+    finally:
+        try:
+            if os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+        except OSError:
+            pass
 
 
 @app.post("/api/process-audio")

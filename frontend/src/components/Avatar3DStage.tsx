@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
-import { ChevronDown, Pause, Play, RotateCcw, SlidersHorizontal, Sparkles } from "lucide-react";
+import { ChevronDown, Pause, Play, RotateCcw, SlidersHorizontal, Sparkles, Volume2 } from "lucide-react";
 import type { TalkingHeadInstance } from "@/lib/avatar/avatarConfig";
 import {
   AVATAR_EMOJIS,
@@ -25,18 +25,37 @@ export interface AvatarReactionCue {
 interface Avatar3DStageProps {
   stage: VoiceStage;
   reaction: AvatarReactionCue | null;
+  personaId?: string;
+  onPersonaChange?: (id: string) => void;
+  onHearCharacter?: (id: string) => void;
   onSwitchToWaveform?: () => void;
 }
 
-export function Avatar3DStage({ stage, reaction, onSwitchToWaveform }: Avatar3DStageProps) {
+export function Avatar3DStage({
+  stage,
+  reaction,
+  personaId: controlledPersonaId,
+  onPersonaChange,
+  onHearCharacter,
+  onSwitchToWaveform,
+}: Avatar3DStageProps) {
   const characterSelectId = useId();
   const studioPopoverId = useId();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const headRef = useRef<TalkingHeadInstance | null>(null);
   const loadedPersonaRef = useRef<string | null>(null);
   const loadSeqRef = useRef<number>(0);
+  const hasSwitchedRef = useRef<boolean>(false);
+  const onHearRef = useRef(onHearCharacter);
+  onHearRef.current = onHearCharacter;
 
-  const [personaId, setPersonaId] = useState<string>("Riya");
+  const [internalPersonaId, setInternalPersonaId] = useState<string>("Riya");
+  const personaId = controlledPersonaId ?? internalPersonaId;
+  const setPersonaId = (id: string) => {
+    hasSwitchedRef.current = true;
+    setInternalPersonaId(id);
+    onPersonaChange?.(id);
+  };
   const [viewMode, setViewMode] = useState<string>("upper");
   const viewModeRef = useRef<string>("upper");
   const [mood, setMood] = useState<string>("happy");
@@ -69,6 +88,9 @@ export function Avatar3DStage({ stage, reaction, onSwitchToWaveform }: Avatar3DS
         head.setView(viewModeRef.current);
         head.playGesture("namaste", 2.4);
         setStatusCue("READY");
+        if (hasSwitchedRef.current) {
+          onHearRef.current?.(persona.id);
+        }
       } catch (err) {
         if (seq !== loadSeqRef.current) return;
         console.error("Failed to load 3D avatar:", err);
@@ -306,22 +328,37 @@ export function Avatar3DStage({ stage, reaction, onSwitchToWaveform }: Avatar3DS
       {/* Quiet Corner Stage HUD (below global header bar) */}
       <div className="pointer-events-none absolute inset-x-5 top-[72px] z-20 flex items-start justify-between gap-2 sm:inset-x-8 sm:top-[82px]">
         <div className="pointer-events-auto flex flex-col items-start gap-1.5">
-          <label htmlFor={characterSelectId} className="sr-only">
-            Switch 3D avatar persona
-          </label>
-          <select
-            id={characterSelectId}
-            name="avatar_persona"
-            value={personaId}
-            onChange={(e) => setPersonaId(e.target.value)}
-            className="hud-avatar-select rounded-full border border-white/15 bg-black/45 px-3.5 py-1.5 text-[11px] uppercase tracking-[0.2em] text-white backdrop-blur-xl transition hover:border-[#d6c3a5]/60 focus:outline-none"
-          >
-            {AVATAR_PERSONAS.map((p) => (
-              <option key={p.id} value={p.id} className="bg-[#0e0e12] text-white">
-                {p.label}
-              </option>
-            ))}
-          </select>
+          <div className="flex items-center gap-2">
+            <label htmlFor={characterSelectId} className="sr-only">
+              Switch 3D avatar persona
+            </label>
+            <select
+              id={characterSelectId}
+              name="avatar_persona"
+              value={personaId}
+              onChange={(e) => setPersonaId(e.target.value)}
+              className="hud-avatar-select rounded-full border border-white/15 bg-black/45 px-3.5 py-1.5 text-[11px] uppercase tracking-[0.2em] text-white backdrop-blur-xl transition hover:border-[#d6c3a5]/60 focus:outline-none"
+            >
+              {AVATAR_PERSONAS.map((p) => (
+                <option key={p.id} value={p.id} className="bg-[#0e0e12] text-white">
+                  {p.label}
+                </option>
+              ))}
+            </select>
+
+            {onHearCharacter && (
+              <button
+                type="button"
+                onClick={() => onHearCharacter(activePersona.id)}
+                title={`Hear ${activePersona.label} (${activePersona.voice.voiceLabel})`}
+                aria-label={`Hear ${activePersona.label} character voice`}
+                className="ghost-pill inline-flex items-center gap-1.5 bg-black/45 px-3 py-1.5 text-[10px] font-light uppercase tracking-[0.2em] backdrop-blur-xl"
+              >
+                <Volume2 className="h-3 w-3 text-[#d6c3a5]" aria-hidden="true" />
+                <span>{activePersona.voice.voiceLabel.split(" ")[0]}</span>
+              </button>
+            )}
+          </div>
           {!loading && !loadError && (
             <span className="pl-2 font-mono text-[9px] uppercase tracking-[0.28em] text-zinc-500">
               {statusCue}

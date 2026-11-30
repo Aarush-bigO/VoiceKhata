@@ -43,6 +43,10 @@ interface UnifiedVoiceBarProps {
   lastVoiceReply?: string;
   speechSupported: boolean;
   avatarReaction?: AvatarReactionCue | null;
+  personaId?: string;
+  onPersonaChange?: (id: string) => void;
+  onHearCharacter?: (id: string) => void;
+  onHearReply?: () => void;
   voiceInputRef: React.RefObject<HTMLInputElement>;
   onToggleMic: () => void;
   onStartHoldMic?: () => void;
@@ -61,6 +65,10 @@ export function UnifiedVoiceBar({
   lastVoiceReply = "",
   speechSupported,
   avatarReaction = null,
+  personaId,
+  onPersonaChange,
+  onHearCharacter,
+  onHearReply,
   voiceInputRef,
   onToggleMic,
   onStartHoldMic,
@@ -123,6 +131,9 @@ export function UnifiedVoiceBar({
         <Avatar3DStage
           stage={stage}
           reaction={avatarReaction}
+          personaId={personaId}
+          onPersonaChange={onPersonaChange}
+          onHearCharacter={onHearCharacter}
           onSwitchToWaveform={() => setVisualMode("orb")}
         />
       ) : (
@@ -287,6 +298,18 @@ export function UnifiedVoiceBar({
               e.target.value = "";
             }}
           />
+          {onHearReply && (
+            <button
+              type="button"
+              onClick={onHearReply}
+              aria-label="Hear character voice or reply"
+              title="Hear character voice"
+              className="rounded-full p-2 text-zinc-400 transition hover:text-[#d6c3a5]"
+            >
+              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}

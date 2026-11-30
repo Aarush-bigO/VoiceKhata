@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { UnifiedVoiceBar } from "@/components/UnifiedVoiceBar";
 import type { AvatarReactionCue } from "@/components/Avatar3DStage";
+import { getPersonaById } from "@/lib/avatar/avatarConfig";
 import { BentoTabs, type AppTab } from "@/components/BentoTabs";
 import { InvoiceModal } from "@/components/InvoiceModal";
 import { BatchPreviewDialog } from "@/components/BatchPreviewDialog";
@@ -49,7 +50,8 @@ import {
   remindCustomer,
   resetDemoData,
   settleCustomer,
-  speakText,
+  speakAsCharacter,
+  stopAllSpeech,
   toggleAgentStatus,
   triggerAgentHeartbeat,
   updateAgentBudget,
@@ -171,7 +173,13 @@ export default function VoiceKhataPage() {
   const [busyAgentLogId, setBusyAgentLogId] = useState<number | null>(null);
   const [busyAgentSlug, setBusyAgentSlug] = useState<string | null>(null);
   const [syncVersion, setSyncVersion] = useState(0);
+  const [personaId, setPersonaId] = useState<string>("Riya");
+  const personaIdRef = useRef<string>("Riya");
   const [avatarReaction, setAvatarReaction] = useState<AvatarReactionCue | null>(null);
+
+  useEffect(() => {
+    personaIdRef.current = personaId;
+  }, [personaId]);
 
   const activeTabRef = useRef<AppTab>("khata");
   const analyticsDirtyRef = useRef<{ gst: boolean; forecast: boolean }>({
@@ -217,13 +225,48 @@ export default function VoiceKhataPage() {
     []
   );
 
-  const maybeSpeak = useCallback((text: string, onDone?: () => void) => {
-    if (ttsMutedRef.current) {
-      onDone?.();
-      return;
-    }
-    speakText(text, onDone);
-  }, []);
+  const maybeSpeak = useCallback(
+    (text: string, onDone?: () => void, explicitPersonaId?: string) => {
+      if (ttsMutedRef.current) {
+        onDone?.();
+        return;
+      }
+      speakAsCharacter(text, explicitPersonaId || personaIdRef.current, language, onDone);
+    },
+    [language]
+  );
+
+  const handleHearCharacter = useCallback(
+    (targetId?: string) => {
+      const pid = targetId || personaIdRef.current;
+      const persona = getPersonaById(pid);
+      const greeting = persona.voice.greeting;
+      setLastVoiceReply(greeting);
+      triggerAvatarReaction({
+        gesture: "namaste",
+        mood: "happy",
+        emoji: "🙏",
+        speakText: greeting,
+      });
+      setStage("speaking");
+      speakAsCharacter(greeting, pid, persona.voice.lang, () => setStage("idle"));
+    },
+    [triggerAvatarReaction]
+  );
+
+  const handleHearReply = useCallback(() => {
+    const pid = personaIdRef.current;
+    const persona = getPersonaById(pid);
+    const spoken = lastVoiceReply.trim() || persona.voice.greeting;
+    triggerAvatarReaction({
+      gesture: "ok",
+      mood: "happy",
+      emoji: "😊",
+      speakText: spoken,
+    });
+    setStage("speaking");
+    speakAsCharacter(spoken, pid, language, () => setStage("idle"));
+  }, [language, lastVoiceReply, triggerAvatarReaction]);
 
   const loadAllData = useCallback(
     async (opts?: { includeHealth?: boolean; forceAnalytics?: boolean }) => {
@@ -658,9 +701,8 @@ export default function VoiceKhataPage() {
         voiceInputRef.current?.focus();
       } else if (e.key === "Escape") {
         if (stage === "listening") stopVoiceCapture();
-        if (typeof window !== "undefined" && "speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-        }
+        stopAllSpeech();
+        setStage((s) => (s === "speaking" ? "idle" : s));
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -964,8 +1006,8 @@ export default function VoiceKhataPage() {
                     onClick={() => {
                       const nextMuted = !ttsMuted;
                       setTtsMuted(nextMuted);
-                      if (nextMuted && typeof window !== "undefined" && "speechSynthesis" in window) {
-                        window.speechSynthesis.cancel();
+                      if (nextMuted) {
+                        stopAllSpeech();
                         setStage((s) => (s === "speaking" ? "idle" : s));
                       }
                       closeMenuPopover();
@@ -1112,6 +1154,10 @@ export default function VoiceKhataPage() {
             lastVoiceReply={lastVoiceReply}
             speechSupported={speechSupported}
             avatarReaction={avatarReaction}
+            personaId={personaId}
+            onPersonaChange={setPersonaId}
+            onHearCharacter={handleHearCharacter}
+            onHearReply={handleHearReply}
             voiceInputRef={voiceInputRef}
             onToggleMic={handleToggleMic}
             onStartHoldMic={startVoiceCapture}

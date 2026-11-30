@@ -10,6 +10,7 @@ import type {
   ParsedVoiceEntities,
   StoreSettings,
 } from "./types";
+import { getPersonaById } from "./avatar/avatarConfig";
 
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -297,35 +298,150 @@ function getAvailableVoices(): SpeechSynthesisVoice[] {
   return cachedVoices;
 }
 
-export function speakText(text: string, onEnd?: () => void) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window) || !text.trim()) {
-    onEnd?.();
+let activeAudioEl: HTMLAudioElement | null = null;
+let activeAudioUrl: string | null = null;
+let speechSeq = 0;
+
+export function stopAllSpeech() {
+  speechSeq += 1;
+  if (activeAudioEl) {
+    try {
+      activeAudioEl.pause();
+      activeAudioEl.src = "";
+    } catch {
+      // Ignore cleanup error
+    }
+    activeAudioEl = null;
+  }
+  if (activeAudioUrl) {
+    try {
+      URL.revokeObjectURL(activeAudioUrl);
+    } catch {
+      // Ignore cleanup error
+    }
+    activeAudioUrl = null;
+  }
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // Ignore cancel error
+    }
+  }
+}
+
+function speakWithBrowserFallback(
+  text: string,
+  personaId: string,
+  language: string,
+  seq: number,
+  finish: () => void
+) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    finish();
     return;
   }
-  let settled = false;
-  let timerId = 0;
-  const finish = () => {
-    if (settled) return;
-    settled = true;
-    if (timerId) window.clearTimeout(timerId);
-    onEnd?.();
-  };
   try {
-    window.speechSynthesis.cancel();
+    const persona = getPersonaById(personaId);
     const utter = new SpeechSynthesisUtterance(text);
     const voices = getAvailableVoices();
-    const hindiVoice =
-      voices.find((v) => v.lang.toLowerCase().includes("hi-in")) ||
-      voices.find((v) => v.lang.toLowerCase().includes("en-in"));
-    if (hindiVoice) utter.voice = hindiVoice;
-    utter.lang = hindiVoice?.lang || "hi-IN";
-    utter.rate = 1.02;
-    utter.onend = finish;
-    utter.onerror = finish;
+    let chosen: SpeechSynthesisVoice | undefined;
+    for (const hint of persona.voice.voiceHints) {
+      chosen = voices.find((v) => v.name.toLowerCase().includes(hint.toLowerCase()));
+      if (chosen) break;
+    }
+    if (!chosen) {
+      chosen =
+        voices.find((v) => v.lang.toLowerCase().includes(persona.voice.lang.toLowerCase())) ||
+        voices.find((v) => v.lang.toLowerCase().includes("hi-in")) ||
+        voices.find((v) => v.lang.toLowerCase().includes("en-in"));
+    }
+    if (chosen) utter.voice = chosen;
+    utter.lang = chosen?.lang || persona.voice.lang || language || "hi-IN";
+    utter.pitch = persona.voice.pitch;
+    utter.rate = persona.voice.rate;
     const maxWait = Math.min(12000, Math.max(2500, text.length * 90));
-    timerId = window.setTimeout(finish, maxWait);
+    const timerId = window.setTimeout(finish, maxWait);
+    utter.onend = () => {
+      window.clearTimeout(timerId);
+      if (seq === speechSeq) finish();
+    };
+    utter.onerror = () => {
+      window.clearTimeout(timerId);
+      finish();
+    };
     window.speechSynthesis.speak(utter);
   } catch {
     finish();
   }
+}
+
+export function speakAsCharacter(
+  text: string,
+  personaId = "Riya",
+  language = "hi-IN",
+  onEnd?: () => void
+) {
+  if (typeof window === "undefined" || !text.trim()) {
+    onEnd?.();
+    return;
+  }
+  stopAllSpeech();
+  const seq = speechSeq;
+  let settled = false;
+  const finish = () => {
+    if (settled) return;
+    settled = true;
+    onEnd?.();
+  };
+
+  const controller = new AbortController();
+  const abortTimer = window.setTimeout(() => controller.abort(), 4500);
+
+  fetch(`${API_BASE}/api/tts`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, persona_id: personaId, language }),
+    signal: controller.signal,
+  })
+    .then(async (resp) => {
+      window.clearTimeout(abortTimer);
+      if (!resp.ok) throw new Error(`TTS HTTP ${resp.status}`);
+      const blob = await resp.blob();
+      if (seq !== speechSeq) {
+        finish();
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      activeAudioUrl = url;
+      const audio = new Audio(url);
+      activeAudioEl = audio;
+      const safetyId = window.setTimeout(finish, 15000);
+      audio.onended = () => {
+        window.clearTimeout(safetyId);
+        if (seq === speechSeq) stopAllSpeech();
+        finish();
+      };
+      audio.onerror = () => {
+        window.clearTimeout(safetyId);
+        if (seq === speechSeq) {
+          speakWithBrowserFallback(text, personaId, language, seq, finish);
+        } else {
+          finish();
+        }
+      };
+      await audio.play();
+    })
+    .catch(() => {
+      window.clearTimeout(abortTimer);
+      if (seq !== speechSeq) {
+        finish();
+        return;
+      }
+      speakWithBrowserFallback(text, personaId, language, seq, finish);
+    });
+}
+
+export function speakText(text: string, onEnd?: () => void) {
+  speakAsCharacter(text, "Riya", "hi-IN", onEnd);
 }
