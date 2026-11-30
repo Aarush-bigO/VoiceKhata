@@ -22,8 +22,9 @@ import type {
 } from "@/lib/types";
 import { formatINR } from "@/lib/api";
 import { AgentControlPlane } from "./AgentControlPlane";
+import { EnterprisePanel } from "./EnterprisePanel";
 
-export type AppTab = "khata" | "udhari" | "gst" | "forecast" | "agents";
+export type AppTab = "khata" | "udhari" | "gst" | "forecast" | "agents" | "engine";
 
 function csvCell(value: unknown): string {
   let str = String(value ?? "");
@@ -158,6 +159,14 @@ export function BentoTabs({
     id: `panel-${activeTab}`,
     "aria-labelledby": `tab-${activeTab}`,
   };
+
+  if (activeTab === "engine") {
+    return (
+      <div {...panelWrapProps}>
+        <EnterprisePanel />
+      </div>
+    );
+  }
 
   if (activeTab === "agents") {
     return (

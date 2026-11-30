@@ -5,6 +5,7 @@ import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import {
   BookOpen,
   Bot,
+  Cpu,
   FileText,
   Menu,
   RefreshCw,
@@ -105,6 +106,7 @@ const TABS: { id: AppTab; label: string; icon: React.ComponentType<{ className?:
   { id: "gst", label: "GST", icon: FileText },
   { id: "forecast", label: "Forecast", icon: TrendingUp },
   { id: "agents", label: "Agents", icon: Bot },
+  { id: "engine", label: "Engine", icon: Cpu },
 ];
 
 export default function VoiceKhataPage() {

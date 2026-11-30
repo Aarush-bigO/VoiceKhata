@@ -79,6 +79,22 @@ HSN_MAP: dict[str, tuple[str, float]] = {
     "stock": ("2106", 5.0), "सामान": ("2106", 5.0),
 }
 
+# Dynamically enrich HSN_MAP with Munim-AI HSN/SAC catalog if present
+try:
+    from pathlib import Path as _Path
+    _hsn_path = _Path(__file__).resolve().parent / "data" / "hsn_codes.json"
+    if _hsn_path.exists():
+        _hsn_json = json.loads(_hsn_path.read_text(encoding="utf-8"))
+        _rates_by_code = {str(x["hsn"]): float(x["gst_rate"]) for x in _hsn_json.get("common_codes", [])}
+        _rates_by_code.update({str(x["sac"]): float(x["gst_rate"]) for x in _hsn_json.get("sac_codes", [])})
+        for _kw, _code in (_hsn_json.get("category_to_hsn_mapping") or {}).items():
+            _k = str(_kw).strip().lower()
+            _c = str(_code)
+            if _k and _k not in HSN_MAP:
+                HSN_MAP[_k] = (_c, _rates_by_code.get(_c, 5.0))
+except Exception:
+    pass
+
 NAME_INDICATORS = [
     "ne", "ka", "ke", "ki", "ko", "se", "bhai", "ji", "didi", "aunty", "uncle",
     "madam", "sir", "sahab", "seth", "bhaiya", "store", "traders", "textiles",

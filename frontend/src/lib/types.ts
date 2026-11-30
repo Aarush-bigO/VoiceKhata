@@ -198,3 +198,85 @@ export interface StoreSettings {
   upi_vpa: string;
   gstin: string;
 }
+
+export interface EnterpriseSearchHit {
+  type: string;
+  title: string;
+  detail: string;
+  id: string;
+}
+
+export interface EnterpriseStatsResponse {
+  kb_stats: {
+    total_records: number;
+    indexed_unique_tokens: number;
+    cities_covered: number;
+    apmc_mandis_covered: number;
+    index_search_latency: string;
+    domains: Record<string, number>;
+  };
+  mandi_rates: Array<{
+    mandi_id: string;
+    commodity: string;
+    mandi_name: string;
+    modal_price: number;
+    unit: string;
+    trend: string;
+  }>;
+  sku_alerts: Array<{
+    sku_id: string;
+    name: string;
+    mrp: number;
+    stock: number;
+    action: string;
+  }>;
+  fx: {
+    source: string;
+    base: string;
+    inr: number;
+    eur_inr: number;
+    sgd_inr: number;
+    updated_utc: string;
+  };
+  providers: {
+    active_nlu_mode: string;
+    zero_key_resilient: boolean;
+    connectors: Record<string, boolean>;
+  };
+}
+
+export interface AnomalyAlert {
+  kind: string;
+  severity: string;
+  entry_id?: number;
+  customer: string;
+  amount: number;
+  detail: string;
+}
+
+export interface BanditRecommendation {
+  customer_id: number;
+  customer_name: string;
+  due: number;
+  days_overdue: number;
+  channel: string;
+  tone: string;
+  timing: string;
+  confidence: number;
+  action_key: string;
+  reasoning: string;
+  best_historical_rate: number;
+}
+
+export interface IfscVerification {
+  valid: boolean;
+  ifsc: string;
+  source?: string;
+  bank?: string;
+  branch?: string;
+  city?: string;
+  state?: string;
+  upi_enabled?: boolean;
+  imps_enabled?: boolean;
+  error?: string;
+}

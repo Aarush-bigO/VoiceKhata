@@ -6,6 +6,7 @@ Upgrades automatically to Groq LLM / Whisper when GROQ_API_KEY is supplied.
 
 import os
 import json
+import time
 from datetime import timedelta
 from typing import Literal, Optional
 from contextlib import asynccontextmanager
@@ -60,6 +61,22 @@ from watchdog import (
     build_morning_briefing,
     compute_real_forecast,
 )
+from intelligence import (
+    SCHEMES_DATA,
+    answer_kb_voice_query,
+    detect_ledger_anomalies,
+    fetch_live_fx_inr,
+    get_mandi_and_inventory_pulse,
+    get_provider_matrix,
+    lookup_hsn_catalog,
+    recommend_udhaar_action,
+    record_collection_outcome,
+    search_enterprise_kb,
+    telemetry,
+    verify_ifsc_live,
+)
+from massive_db import db as massive_kb
+from mcp_router import mcp_router
 
 
 COMPANY_GOAL = "Zero Udhaar Leakage & 100% GSTR-3B Readiness"
@@ -358,6 +375,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(mcp_router)
 
 
 # ── Pydantic Models ──────────────────────────────────────────────────
@@ -728,11 +747,13 @@ def _commit_parsed_entry(db: Session, parsed: dict, text: str, language: str) ->
 
 async def execute_voice_command(text: str, language: str, db: Session) -> dict:
     """Handle single or multi-command spoken utterances atomically."""
+    t0 = time.perf_counter()
     clauses = await parse_voice_clauses(text)
 
     if len(clauses) > 1:
         # Return batch preview for user confirmation instead of blindly writing multiple rows
         total = sum(c.get("total_amount", 0.0) for c in clauses)
+        telemetry.record_turn_latency((time.perf_counter() - t0) * 1000)
         return {
             "type": "batch_preview",
             "requires_confirmation": True,
@@ -751,7 +772,9 @@ async def execute_voice_command(text: str, language: str, db: Session) -> dict:
             return get_dashboard_data(db)
 
         stats = await run_in_threadpool(_query_tx)
-        voice_resp = await generate_voice_response(parsed, language, stats=stats)
+        kb_reply = answer_kb_voice_query(text) if parsed.get("type") == "query" else None
+        voice_resp = kb_reply or await generate_voice_response(parsed, language, stats=stats)
+        telemetry.record_turn_latency((time.perf_counter() - t0) * 1000)
         return {
             "type": parsed.get("type"),
             "response": voice_resp,
@@ -760,6 +783,16 @@ async def execute_voice_command(text: str, language: str, db: Session) -> dict:
         }
 
     if float(parsed.get("total_amount") or 0.0) <= 0:
+        kb_reply = answer_kb_voice_query(text)
+        if kb_reply:
+            telemetry.record_turn_latency((time.perf_counter() - t0) * 1000)
+            return {
+                "type": "query",
+                "response": kb_reply,
+                "parsed": {**parsed, "type": "query"},
+                "stats": await run_in_threadpool(get_dashboard_data, db),
+            }
+        telemetry.record_turn_latency((time.perf_counter() - t0) * 1000)
         return {
             "type": "clarification",
             "response": "Amount samajh nahi aaya — kripya rupay batayein, jaise '500 rupay'.",
@@ -773,6 +806,7 @@ async def execute_voice_command(text: str, language: str, db: Session) -> dict:
     if warnings:
         voice_resp = f"{voice_resp} Dhyan dein: {warnings[0]['message']}"
 
+    telemetry.record_turn_latency((time.perf_counter() - t0) * 1000)
     return {
         "type": "entry",
         "entry": serialize_entry(entry),
@@ -796,6 +830,8 @@ def health(db: Session = Depends(get_db)):
         "service": "VoiceKhata",
         "groq_configured": has_groq,
         "mode": "Groq LLM + Hinglish NLU" if has_groq else "Zero-Key Local Hinglish NLU",
+        "enterprise_kb_records": massive_kb.total_count(),
+        "providers": get_provider_matrix(),
     }
 
 
@@ -1046,13 +1082,14 @@ def settle_customer(customer_id: int, db: Session = Depends(get_db)):
         customer.total_paid += due
         customer.total_due = 0.0
         customer.last_transaction = utcnow()
+        best_strategy = record_collection_outcome(db, customer, response="paid")
 
         db.add(payment_entry)
         db.add(
             AgentActionLog(
                 agent_name="Udhaar Collector",
                 action_title=f"Settled ₹{int(due):,} from {customer.name}",
-                summary="Ledger marked paid and PayScore recalculated.",
+                summary=f"Ledger marked paid, PayScore recalculated & Thompson Bandit updated ({best_strategy['channel']}/{best_strategy['tone']}).",
                 status="completed",
                 amount_inr=due,
                 latency_ms=7,
@@ -1064,7 +1101,7 @@ def settle_customer(customer_id: int, db: Session = Depends(get_db)):
     except Exception:
         db.rollback()
         raise
-    return {"settled": True, "amount": due, "customer": customer.name}
+    return {"settled": True, "amount": due, "customer": customer.name, "bandit_strategy": best_strategy}
 
 
 @app.post("/api/customers/{customer_id}/remind")
@@ -1077,6 +1114,7 @@ def remind_customer(customer_id: int, db: Session = Depends(get_db)):
 
     settings = get_or_create_settings(db)
     rem = generate_escalated_reminder(customer, settings.upi_vpa, settings.shop_name)
+    bandit_rec = recommend_udhaar_action(db, customer)
 
     try:
         customer.reminder_count += 1
@@ -1084,7 +1122,7 @@ def remind_customer(customer_id: int, db: Session = Depends(get_db)):
             AgentActionLog(
                 agent_name="Udhaar Collector",
                 action_title=f"{rem['tier']} reminder ready for {customer.name}",
-                summary=rem["whatsapp_message"],
+                summary=f"[{bandit_rec['channel']} · {bandit_rec['timing']} · p={bandit_rec['confidence']}] {rem['whatsapp_message']}",
                 status="completed",
                 amount_inr=customer.total_due,
                 latency_ms=10,
@@ -1104,6 +1142,7 @@ def remind_customer(customer_id: int, db: Session = Depends(get_db)):
         "whatsapp_url": rem["whatsapp_url"],
         "upi_uri": rem["upi_uri"],
         "tone": rem["tier"],
+        "bandit_strategy": bandit_rec,
     }
 
 
@@ -1382,6 +1421,7 @@ def trigger_agent_heartbeat(slug: str, db: Session = Depends(get_db)):
     if slug == "udhaar-collector":
         top_debtor = db.query(Customer).filter(Customer.total_due > 0).order_by(desc(Customer.total_due)).first()
         if top_debtor:
+            bandit_plan = recommend_udhaar_action(db, top_debtor)
             already_pending = (
                 db.query(AgentActionLog)
                 .filter(
@@ -1394,8 +1434,8 @@ def trigger_agent_heartbeat(slug: str, db: Session = Depends(get_db)):
             if already_pending:
                 log = AgentActionLog(
                     agent_name=profile.name,
-                    action_title=f"Heartbeat checked {top_debtor.name} (draft awaiting owner)",
-                    summary=f"₹{int(top_debtor.total_due):,} pending approval in governance inbox.",
+                    action_title=f"Heartbeat checked {top_debtor.name} ({bandit_plan['channel']} · {bandit_plan['timing']})",
+                    summary=f"₹{int(top_debtor.total_due):,} awaiting approval · Thompson Bandit p={bandit_plan['confidence']}.",
                     status="completed",
                     amount_inr=top_debtor.total_due,
                     latency_ms=7,
@@ -1406,7 +1446,7 @@ def trigger_agent_heartbeat(slug: str, db: Session = Depends(get_db)):
                 log = AgentActionLog(
                     agent_name=profile.name,
                     action_title=f"Heartbeat drafted reminder for {top_debtor.name}",
-                    summary=f"Pending ₹{int(top_debtor.total_due):,} tracked. Awaiting owner approval before dispatch.",
+                    summary=f"Pending ₹{int(top_debtor.total_due):,} • Bandit suggests {bandit_plan['channel']} ({bandit_plan['tone']}, {bandit_plan['timing']}).",
                     status="awaiting_approval",
                     amount_inr=top_debtor.total_due,
                     latency_ms=11,
@@ -1448,22 +1488,26 @@ def trigger_agent_heartbeat(slug: str, db: Session = Depends(get_db)):
             requires_approval=False,
         )
     elif slug == "muneem-watchdog":
-        high_dues = db.query(Customer).filter(Customer.total_due >= 5000).count()
+        recent_entries = db.query(LedgerEntry).order_by(desc(LedgerEntry.created_at)).limit(200).all()
+        all_customers = db.query(Customer).all()
+        anomalies = detect_ledger_anomalies(recent_entries, all_customers)
         log = AgentActionLog(
             agent_name=profile.name,
-            action_title="Heartbeat completed anomaly & credit-concentration sweep",
-            summary=f"{high_dues} customer accounts exceed ₹5,000 udhaar threshold; zero duplicate anomalies.",
+            action_title=f"Heartbeat completed Z-score & anomaly sweep ({len(anomalies)} alerts)",
+            summary=anomalies[0]["detail"] if anomalies else "Zero abnormal amount spikes or odd-hour anomalies found.",
             status="completed",
-            amount_inr=0.0,
+            amount_inr=float(anomalies[0].get("amount", 0.0)) if anomalies else 0.0,
             latency_ms=8,
             requires_approval=False,
         )
     else:
         stats = get_dashboard_data(db)
+        snap = telemetry.snapshot()
+        kb_total = snap["knowledge_base"]["total_records"]
         log = AgentActionLog(
             agent_name=profile.name,
-            action_title="Heartbeat coordinated CFO morning pulse",
-            summary=f"Sales ₹{int(stats['total_sales_today']):,} • Outstanding ₹{int(stats['total_outstanding']):,} • {stats['entries_today']} entries today.",
+            action_title=f"Heartbeat synced {kb_total:,}-record Indic KB & CFO pulse",
+            summary=f"Sales ₹{int(stats['total_sales_today']):,} • Udhaar ₹{int(stats['total_outstanding']):,} • Avg turn {snap['avg_turn_latency_ms']}ms.",
             status="completed",
             amount_inr=stats["total_sales_today"],
             latency_ms=6,
@@ -1521,6 +1565,75 @@ def reject_agent_action(log_id: int, db: Session = Depends(get_db)):
     log.requires_approval = False
     db.commit()
     return {"rejected": True, "id": log.id, "status": log.status}
+
+
+@app.get("/api/telemetry")
+def get_telemetry():
+    """Real-time runtime metrics, latency tracking, 30K KB stats, and multi-provider matrix."""
+    return telemetry.snapshot()
+
+
+@app.get("/api/enterprise/stats")
+async def get_enterprise_overview():
+    """Unified telemetry, APMC Mandi rates, Kirana FEFO alerts, and FX pulse."""
+    fx = await fetch_live_fx_inr()
+    pulse = get_mandi_and_inventory_pulse()
+    return {
+        "kb_stats": massive_kb.get_stats(),
+        "mandi_rates": pulse["mandi_rates"],
+        "sku_alerts": pulse["sku_alerts"],
+        "fx": fx,
+        "providers": get_provider_matrix(),
+    }
+
+
+@app.get("/api/enterprise/search")
+def search_enterprise_knowledge(
+    q: str = Query(..., min_length=1, max_length=120),
+    limit: int = Query(15, ge=1, le=30),
+):
+    """Sub-millisecond search across 30,433 Indic enterprise records + GST HSN catalog."""
+    return search_enterprise_kb(q, limit=limit)
+
+
+@app.get("/api/enterprise/anomalies")
+def get_enterprise_anomalies(db: Session = Depends(get_db)):
+    """Run statistical Z-score spike, odd-hour, and round-amount audit checks."""
+    entries = db.query(LedgerEntry).order_by(desc(LedgerEntry.created_at)).limit(250).all()
+    customers = db.query(Customer).all()
+    alerts = detect_ledger_anomalies(entries, customers)
+    return {"count": len(alerts), "alerts": alerts}
+
+
+@app.get("/api/enterprise/bandit")
+def get_bandit_recommendations(db: Session = Depends(get_db)):
+    """Return Thompson Sampling optimal collection strategies for all overdue debtors."""
+    debtors = db.query(Customer).filter(Customer.total_due > 0).order_by(desc(Customer.total_due)).all()
+    return {"debtors": [recommend_udhaar_action(db, c) for c in debtors]}
+
+
+@app.get("/api/enterprise/schemes")
+def get_government_schemes():
+    """Return official Indian MSME financial schemes (MUDRA, PMEGP, CGTMSE, Stand-Up India)."""
+    return SCHEMES_DATA
+
+
+@app.get("/api/enterprise/hsn")
+def search_gst_hsn(q: str = Query("", max_length=80), limit: int = Query(12, ge=1, le=50)):
+    """Search Indian GST HSN and SAC code registry."""
+    return {"matches": lookup_hsn_catalog(q, limit=limit)}
+
+
+@app.get("/api/enterprise/ifsc/{ifsc}")
+async def check_ifsc_branch(ifsc: str):
+    """Verify Indian bank IFSC branch & UPI/IMPS status via Razorpay Open IFSC API."""
+    return await verify_ifsc_live(ifsc)
+
+
+@app.get("/api/enterprise/fx")
+async def get_fx_rates():
+    """Return cached live USD/EUR/SGD-to-INR exchange rates."""
+    return await fetch_live_fx_inr()
 
 
 @app.post("/api/demo/reset")

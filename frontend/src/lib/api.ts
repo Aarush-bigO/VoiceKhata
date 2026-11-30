@@ -197,6 +197,30 @@ export const resetDemoData = () =>
     method: "POST",
   });
 
+export const fetchEnterpriseStats = () =>
+  apiFetch<import("./types").EnterpriseStatsResponse>("/api/enterprise/stats");
+
+export const searchEnterpriseKnowledge = (q: string, limit = 12) =>
+  apiFetch<{
+    query: string;
+    latency_ms: number;
+    total_kb_records: number;
+    results: import("./types").EnterpriseSearchHit[];
+  }>(`/api/enterprise/search?q=${encodeURIComponent(q)}&limit=${limit}`);
+
+export const fetchEnterpriseAnomalies = () =>
+  apiFetch<{ count: number; alerts: import("./types").AnomalyAlert[] }>(
+    "/api/enterprise/anomalies"
+  );
+
+export const fetchBanditRecommendations = () =>
+  apiFetch<{ debtors: import("./types").BanditRecommendation[] }>("/api/enterprise/bandit");
+
+export const verifyIfscBranch = (ifsc: string) =>
+  apiFetch<import("./types").IfscVerification>(
+    `/api/enterprise/ifsc/${encodeURIComponent(ifsc.trim())}`
+  );
+
 // ── Offline Queue Helpers (quota-safe localStorage) ──────────────────
 export function getOfflineQueue(): OfflineVoiceItem[] {
   if (typeof window === "undefined") return [];

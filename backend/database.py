@@ -147,6 +147,16 @@ class StoreSettings(Base):
     updated_at = Column(DateTime, default=utcnow)
 
 
+class KeyValueState(Base):
+    """Persistent JSON state store for ML bandit weights and caches."""
+
+    __tablename__ = "kv_state"
+
+    key = Column(String, primary_key=True)
+    value_json = Column(String, nullable=False)
+    updated_at = Column(DateTime, default=utcnow)
+
+
 def init_db():
     """Create all database tables and backfill missing indexes on existing SQLite files."""
     Base.metadata.create_all(bind=engine)

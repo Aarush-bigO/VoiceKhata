@@ -253,3 +253,56 @@ def test_paperclip_lifecycle_heartbeat_and_budget_cap(client):
     assert reset_ok.json()["agent"]["status"] == "active"
 
 
+def test_enterprise_kb_bandit_anomaly_and_mcp(client):
+    stats = client.get("/api/enterprise/stats")
+    assert stats.status_code == 200
+    sdata = stats.json()
+    assert sdata["kb_stats"]["total_records"] >= 30000
+    assert len(sdata["mandi_rates"]) >= 1
+
+    search = client.get("/api/enterprise/search", params={"q": "atta", "limit": 8})
+    assert search.status_code == 200
+    assert len(search.json()["results"]) >= 1
+
+    hsn = client.get("/api/enterprise/hsn", params={"q": "saree"})
+    assert hsn.status_code == 200
+    assert len(hsn.json()["matches"]) >= 1
+
+    anomalies = client.get("/api/enterprise/anomalies")
+    assert anomalies.status_code == 200
+    assert "alerts" in anomalies.json()
+
+    bandit = client.get("/api/enterprise/bandit")
+    assert bandit.status_code == 200
+    assert "debtors" in bandit.json()
+
+    voice_kb = client.post("/api/process-voice", json={"text": "HSN for saree rate?", "language": "hi-IN"})
+    assert voice_kb.status_code == 200
+    assert "GST" in voice_kb.json()["response"]
+
+    telem = client.get("/api/telemetry")
+    assert telem.status_code == 200
+    assert telem.json()["knowledge_base"]["total_records"] >= 30000
+
+    card = client.get("/.well-known/mcp/server-card.json")
+    assert card.status_code == 200
+    assert card.json()["tools_count"] == 7
+
+    mcp_init = client.post("/api/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize"})
+    assert mcp_init.status_code == 200
+    assert mcp_init.json()["result"]["serverInfo"]["name"] == "VoiceKhata Enterprise MCP"
+
+    mcp_call = client.post(
+        "/api/mcp",
+        json={
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {"name": "search_indic_kb", "arguments": {"query": "mandi"}},
+        },
+    )
+    assert mcp_call.status_code == 200
+    assert "results" in mcp_call.json()["result"]["content"][0]["text"]
+
+
+
