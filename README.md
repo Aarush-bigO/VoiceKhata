@@ -13,8 +13,8 @@
 4. **Smart Udhaar + NPCI UPI & 3-Tier WhatsApp Escalation:** Generates real `upi://pay` links and culturally appropriate Hindi WhatsApp reminders (`Tier 1 Friendly` → `Tier 2 Polite Follow-up` → `Tier 3 Firm`).
 5. **GST Autopilot & Printable CGST/SGST Invoices:** Auto-maps 20+ Indian kirana/retail goods to HSN codes, calculates Output GST vs. Input Tax Credit (ITC), and generates printable A4/thermal GST bills.
 6. **Paperclip 5-Agent Control Plane & Muneem Watchdog:** Persistent org chart (`reports_to`), budget caps, on-demand heartbeats, pause/resume controls, latency telemetry, and Approve/Dismiss governance gates across `Muneem Voice`, `Udhaar Collector`, `GST Autopilot`, `Cashflow Forecaster`, and `Muneem Watchdog`.
-7. **Interactive 3D Muneem Avatar Studio (`TalkingHead` WebGL):** Real-time 3D character switcher (`Riya`, `Chetana`, `Kabir`, `Shubham`, `Kalpana`, `Ananya`), 8 cultural gestures (`🙏 Namaste`, `👍`, `👎`, `✋`, `👌`, `☝️`, `🫱`, `🤷`), 25 emoji facial morph expressions, 8 emotional moods, 12 poses/animations (including `Dance` & `Walk`), synced lip-sync on spoken Hindi replies, plus classic 2D Aura Orb toggle.
-8. **Interactive Soundbox Morning Briefing & Offline PWA:** One-click Hinglish CFO audio briefing, 30-day Indian festival cash-flow forecast, PayScore credit meter, Aadhaar/PAN PII scrubbing, formula-injection-safe CSV export, and `localStorage` offline queue auto-sync.
+7. **AI Avatar Studio (`TalkingHead` WebGL + 24 kHz Studio Neural Voices):** Real-time 3D character switcher across 5 distinct specialists (`Riya`, `Chetana`, `Kabir`, `Meera`, `Kalpana` — 4 female + 1 male human neural voices via Kokoro-82M / Edge Neural HD), cultural gestures, 25 facial morphs, synced lip-sync on Hindi/Hinglish/English replies, plus Obsidian Hero Stage & Slide-Over Drawer workspace.
+8. **30,433-Record Sovereign Indic Knowledge Engine & Universal World Brain:** Instant local answers for FMCG FEFO SKUs, APMC Mandi rates, NPCI UPI error SLAs, GST/EMI/margin/FX math, IST calendar, MCP JSON-RPC, and open-world Q&A.
 
 ---
 

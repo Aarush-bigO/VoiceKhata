@@ -1,5 +1,8 @@
 .venv/
 venv/
+tts_models/
+*.onnx
+*.bin
 __pycache__/
 *.pyc
 *.pyo

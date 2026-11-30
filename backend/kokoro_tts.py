@@ -14,8 +14,12 @@ import re
 from pathlib import Path
 from typing import Any, Optional
 
-import numpy as np
-import soundfile as sf
+try:
+    import numpy as np
+    import soundfile as sf
+except Exception:  # pragma: no cover - optional heavy studio deps cleanly skipped in slim Docker
+    np = None  # type: ignore[assignment]
+    sf = None  # type: ignore[assignment]
 
 MODEL_DIR = Path(__file__).resolve().parent / "tts_models"
 MODEL_PATH = MODEL_DIR / "kokoro-v1.0.fp16.onnx"
@@ -136,7 +140,7 @@ def get_kokoro() -> Optional[Any]:
     global _kokoro_instance, _kokoro_load_failed
     if _kokoro_instance is not None:
         return _kokoro_instance
-    if _kokoro_load_failed or Kokoro is None:
+    if _kokoro_load_failed or Kokoro is None or np is None or sf is None:
         return None
     if not MODEL_PATH.exists() or not VOICES_PATH.exists():
         _kokoro_load_failed = True

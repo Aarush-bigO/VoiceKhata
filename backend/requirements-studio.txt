@@ -1,0 +1,5 @@
+# Optional local 24 kHz uncompressed Studio TTS engine (Kokoro-82M FP16)
+# Installed on top of requirements.txt when tts_models/ weights are present.
+kokoro-onnx>=0.4.7
+soundfile>=0.14.0
+numpy>=2.0.0
