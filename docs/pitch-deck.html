@@ -2,287 +2,1082 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>VoiceKhata — Pitch Deck | India Runs on Voice</title>
+<title>VoiceKhata — Scaler × Wispr Flow | India Runs on Voice</title>
 <style>
   @page { size: 13.333in 7.5in; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; background: #090a10; color: #f4f4f5; }
+  :root {
+    --cream: #F1F0EC;
+    --paper: #FFFFEB;
+    --ink: #1A1A1A;
+    --muted: #4A4A43;
+    --cobalt: #0041CA;
+    --cobalt-tint: #E3ECFF;
+    --mint: #1F6F4A;
+    --mint-bright: #6BD49F;
+    --mint-tint: #D6F0E0;
+    --lavender: #3B2152;
+    --lavender-tint: #F0D7FF;
+    --amber: #8A4A00;
+    --amber-tint: #FFF3E0;
+    --amber-border: #E8902C;
+    --rose: #B42318;
+    --rose-tint: #FEE4E2;
+    --border: rgba(26, 26, 26, 0.14);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "DM Sans", "Segoe UI", sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   .slide {
-    width: 13.333in; height: 7.5in; padding: 0.72in 0.85in;
-    page-break-after: always; position: relative; overflow: hidden;
-    background: radial-gradient(circle at 85% 15%, rgba(249,115,22,0.14), transparent 42%), #090a10;
-    display: flex; flex-direction: column; justify-content: space-between;
+    width: 13.333in;
+    height: 7.5in;
+    page-break-after: always;
+    position: relative;
+    overflow: hidden;
+    background: var(--cream);
+    display: flex;
+    flex-direction: column;
+    padding: 0.28in 0.42in 0.24in;
   }
   .slide:last-child { page-break-after: auto; }
-  .kicker { font-family: ui-monospace, monospace; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #fb923c; margin-bottom: 10px; }
-  h1 { font-size: 56px; font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; }
-  h2 { font-size: 38px; font-weight: 800; line-height: 1.15; letter-spacing: -0.015em; margin-bottom: 22px; }
-  .grad { background: linear-gradient(135deg, #fb923c, #f97316, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .lead { font-size: 21px; color: #d4d4d8; line-height: 1.5; max-width: 820px; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 12px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 12px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
-  .card { background: rgba(21, 23, 38, 0.9); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 22px; }
-  .card h3 { font-size: 19px; color: #fff; margin-bottom: 8px; }
-  .card p, .card li { font-size: 15px; color: #cbd5e1; line-height: 1.55; }
-  .card ul { padding-left: 18px; }
-  .stat { font-family: ui-monospace, monospace; font-size: 34px; font-weight: 800; color: #fb923c; margin-bottom: 6px; }
-  .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; background: rgba(249,115,22,0.16); border: 1px solid rgba(249,115,22,0.4); color: #fed7aa; font-size: 13px; font-family: ui-monospace, monospace; }
-  .footer { display: flex; justify-content: space-between; font-family: ui-monospace, monospace; font-size: 12px; color: #71717a; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
-  .mono { font-family: ui-monospace, monospace; color: #67e8f9; font-size: 14px; }
+  .serif { font-family: Georgia, "DM Serif Display", "Times New Roman", serif; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+  /* Top Co-Branded Hack Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--cobalt);
+    margin-bottom: 14px;
+  }
+  .brand-pair { display: flex; align-items: center; gap: 12px; }
+  .brand-x { font-weight: 800; font-size: 16px; color: var(--cobalt); }
+  .slide-title-pill {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hack-tag {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .card {
+    background: #FFFFFF;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    box-shadow: 0 3px 10px rgba(26,26,26,0.04);
+  }
+  .photo-frame {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    background: #1A1A1A;
+    min-height: 0;
+  }
+  .photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .footer-bar {
+    margin-top: auto;
+    padding-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+
+  /* SLIDE 1: COVER */
+  .cover-top {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 22px;
+    background: linear-gradient(135deg, #FFFFEB 0%, #E3ECFF 100%);
+    border-radius: 18px;
+    padding: 22px 26px;
+    border: 1.5px solid var(--cobalt);
+    height: 3.82in;
+    overflow: hidden;
+  }
+  .cover-mosaic {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    height: 100%;
+    min-height: 0;
+  }
+  .cover-body {
+    padding: 20px 8px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cover-meta-line {
+    font-size: 16.5px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  /* STAGE CARDS (Slide 2 & 6) */
+  .stage-card {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: #FFFFFF;
+    border: 2px solid var(--cobalt);
+    border-radius: 18px;
+    padding: 8px 13px;
+    box-shadow: 3px 4px 0 rgba(0,65,202,0.12);
+  }
+  .stage-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; flex-shrink: 0;
+  }
+  .stage-card h4 { font-size: 13px; font-weight: 800; margin-bottom: 2px; }
+  .stage-card p { font-size: 11px; line-height: 1.35; color: var(--muted); }
+
+  /* SLIDE 3 3-COL */
+  .col3 { display: grid; grid-template-columns: 0.95fr 1.05fr 1.0fr; gap: 16px; flex: 1; min-height: 0; }
+  .col-hdr {
+    font-size: 16px; font-weight: 800; padding: 8px 14px; border-radius: 8px;
+    text-align: center; margin-bottom: 10px;
+  }
+
+  /* SLIDE 5 4-PILLAR CARDS */
+  .col4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; flex: 1; min-height: 0; }
+  .pillar-col {
+    background: #FFFFFF;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .pillar-head {
+    padding: 10px 12px;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .pillar-list { padding: 11px 13px; display: flex; flex-direction: column; gap: 8px; font-size: 11.2px; line-height: 1.38; }
+  .pillar-list strong { color: var(--ink); }
 </style>
 </head>
 <body>
 
-<section class="slide">
-  <div>
-    <div class="kicker">Scaler × Wispr Flow · India Runs on Voice Hackathon</div>
-    <h1><span class="grad">VoiceKhata</span> · बोल हिसाब</h1>
-    <p class="lead" style="margin-top:18px;">
-      India&apos;s Zero-Key Voice-First AI CFO for <strong>63 Million+ Kirana &amp; Retail SMBs</strong>.<br/>
-      Speak naturally in Hindi, Hinglish, or English — ledger, Udhaar, GST, forecasts &amp; credit scoring happen in under a second.
-    </p>
-    <div style="margin-top:28px; display:flex; gap:12px; flex-wrap:wrap;">
-      <span class="badge">Theme: Livelihoods &amp; Small Business</span>
-      <span class="badge">Zero Secret Keys Startup</span>
-      <span class="badge">Docker Compose on :3000</span>
-    </div>
-  </div>
-  <div class="grid-3">
-    <div class="card"><div class="stat">63M+</div><p>Indian micro-merchants running commerce by voice today</p></div>
-    <div class="card"><div class="stat">0 Keys</div><p>Boots cleanly via docker compose up with zero paid API walls</p></div>
-    <div class="card"><div class="stat">5 Agents</div><p>Governance-gated AI Business Team + Muneem Watchdog</p></div>
-  </div>
-  <div class="footer"><span>VoiceKhata — Solo Submission (Aarush Bharti)</span><span>Slide 1 / 10</span></div>
-</section>
+<!-- ══════════════════════ SLIDE 1: COVER ══════════════════════ -->
+<section class="slide" style="padding: 0.34in 0.44in 0.24in;">
+  <div class="cover-top">
+    <div style="display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">
+          <svg style="height:36px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Scaler" viewBox="0 0 190 40" fill="none" xmlns="http://www.w3.org/2000/svg">
 
-<section class="slide">
-  <div>
-    <div class="kicker">01 · The Problem</div>
-    <h2>Paper Khatas, Leaked Udhaar &amp; Typing Friction</h2>
-    <div class="grid-2">
-      <div class="card">
-        <h3>1. Counter Chaos vs. English Keyboards</h3>
-        <p>Busy kirana &amp; textile owners serve dozens of walk-in buyers at once. Stopping to type English accounting forms leads to skipped entries and end-of-day guesswork.</p>
+<path d="M163.971 32.7039C163.939 32.5947 163.918 32.4828 163.907 32.3697C163.907 27.9482 163.907 23.5264 163.907 19.104C163.907 18.884 163.896 18.6625 163.907 18.4439C163.926 18.1682 164.052 17.911 164.259 17.728C165.162 16.8394 166.07 15.9565 166.968 15.0623C168.751 13.2815 170.531 11.497 172.308 9.70871C172.975 9.04113 173.646 8.3782 174.319 7.71991C174.419 7.637 174.525 7.56247 174.638 7.49707H189.015C189.057 7.61083 189.085 7.72908 189.1 7.84943C189.1 12.3303 189.1 16.8102 189.1 21.2892C189.106 21.3831 189.121 21.4763 189.143 21.5677V22.0092C188.994 22.1763 188.853 22.3518 188.696 22.5106C188.079 23.1327 187.46 23.752 186.838 24.3685C186.047 25.1498 185.246 25.9214 184.459 26.7055C182.59 28.568 180.724 30.4319 178.86 32.2973C178.721 32.4449 178.548 32.5758 178.392 32.7151L163.971 32.7039ZM178.482 31.1288L178.586 31.2026C178.883 30.8753 179.167 30.5341 179.477 30.2207C180.733 28.9626 181.992 27.7092 183.256 26.4604C183.325 26.396 183.38 26.3173 183.415 26.2297C183.451 26.1421 183.467 26.0478 183.462 25.9534C183.456 21.856 183.456 17.7591 183.462 13.6626C183.462 13.6181 183.462 13.5735 183.462 13.5234C183.47 13.3228 183.41 13.2309 183.174 13.2309C179.031 13.2393 174.888 13.2393 170.745 13.2309C170.65 13.2283 170.555 13.246 170.467 13.2827C170.379 13.3194 170.3 13.3744 170.235 13.444C168.756 14.9296 167.276 16.4096 165.795 17.884C165.747 17.9327 165.703 17.987 165.621 18.079H178.486L178.482 31.1288ZM174.164 25.342V22.7989C174.164 22.4382 174.15 22.4229 173.795 22.4229H168.731C168.664 22.4229 168.592 22.4312 168.532 22.4229C168.323 22.4229 168.254 22.5231 168.254 22.7251C168.259 24.4651 168.259 26.2041 168.254 27.9422C168.254 28.1623 168.344 28.2556 168.552 28.2514C168.809 28.2514 169.065 28.2319 169.323 28.2319C170.843 28.2319 172.362 28.2319 173.88 28.2319C174.159 28.2319 174.159 28.2319 174.159 27.945C174.159 27.0759 174.159 26.2064 174.159 25.3364" fill="#0041CA"/>
+<path d="M7.56694 14.1933C7.56694 15.3576 8.32737 16.0135 12.8593 16.8255H12.8621C21.9008 18.448 23.7114 21.1666 23.7114 25.0286C23.7114 27.3893 22.5735 32.8836 12.039 32.8836C8.06414 32.8836 1.22728 31.8488 0.0615682 24.9228L0.00585938 24.5913H6.42212L6.48619 24.7863C7.23547 27.0411 9.11704 28.0466 12.5877 28.0466C16.6725 28.0466 17.1447 26.6651 17.1447 25.6261C17.1447 24.1846 16.2213 23.2961 11.1769 22.4396C2.26207 20.9145 1.03369 17.8478 1.03369 14.7615C1.03369 10.1613 5.20906 7.18787 11.6727 7.18787C21.3061 7.18787 22.6041 12.7964 22.7755 14.515L22.8061 14.8269H16.4079L16.348 14.6208C15.9832 13.3381 15.1197 12.029 11.4916 12.029C9.70059 12.029 7.56694 12.4036 7.56694 14.1933Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M71.4761 32.7039H78.7308L69.2631 7.48729H60.819L51.3109 32.7039H58.4012L60.3274 27.0118H69.5904L71.4761 32.7039ZM64.9596 12.3409L68.2798 22.537H61.6393L64.9596 12.3409Z" fill="currentColor"/>
+<path d="M88.9366 27.6219H102.503V32.7039H81.8867V7.48729H88.9366V27.6219Z" fill="currentColor"/>
+<path d="M105.797 7.48729V32.7039H126.826V27.6219H112.846V22.4646H125.958V17.6876H112.846V12.5679H126.863V7.48729H105.797Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M143.038 7.48729C146.263 7.48729 148.77 8.19386 150.559 9.60701C152.348 11.0202 153.243 12.8989 153.243 15.2433C153.243 17.8162 152.355 19.7776 150.578 21.1276C149.794 21.7235 148.869 22.1879 147.803 22.5207L154.851 32.7039H147.063L141.288 23.4966H137.058V32.7039H130.131V7.48729H143.038ZM142.063 18.8352C143.429 18.8352 144.454 18.5803 145.137 18.0706C145.82 17.5608 146.162 16.7456 146.162 15.625C146.162 14.5303 145.82 13.7281 145.137 13.2183C144.454 12.7086 143.429 12.4537 142.063 12.4537H137.063V18.8352H142.063Z" fill="currentColor"/>
+<path d="M31.8685 20.1485C31.8685 24.3643 34.7919 27.2584 38.6135 27.2584C41.424 27.2584 43.5883 25.3782 44.488 22.4535H50.5296C49.4906 29.7875 44.7178 32.7387 38.6135 32.7387C30.8853 32.7387 25.5734 27.5954 25.5734 20.1485C25.5734 12.6724 30.8853 7.55692 38.6135 7.55692C43.3265 7.55692 48.1007 9.35771 49.9293 14.6793L44.261 16.5999C43.2554 14.1515 41.2123 13.0373 38.6135 13.0373C34.7919 13.0373 31.8685 15.9327 31.8685 20.1485Z" fill="currentColor"/>
+
+</svg>
+          <span style="font-size:26px; font-weight:800; color:#0041CA;">×</span>
+          <svg style="height:38px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Wispr Flow" viewBox="0 0 446 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.98429 0C4.02176 0 0 4.01378 0 8.96647V115.286C0 120.239 4.02176 124.252 8.98429 124.252C13.9468 124.252 17.9686 120.239 17.9686 115.286V8.96647C17.9686 4.01378 13.9468 0 8.98429 0Z" fill="currentColor"/>
+<path d="M62.9645 20.3242C58.002 20.3242 53.9802 24.338 53.9802 29.2907V94.1185C53.9802 99.0712 58.002 103.085 62.9645 103.085C67.9271 103.085 71.9488 99.0712 71.9488 94.1185V29.2907C71.9488 24.338 67.9271 20.3242 62.9645 20.3242Z" fill="currentColor"/>
+<path d="M35.976 56.9092C31.0135 56.9092 26.9917 60.923 26.9917 65.8756V102.832C26.9917 107.785 31.0135 111.799 35.976 111.799C40.9385 111.799 44.9603 107.785 44.9603 102.832V65.8756C44.9603 60.923 40.9385 56.9092 35.976 56.9092Z" fill="currentColor"/>
+<path d="M116.943 0C111.981 0 107.959 4.01378 107.959 8.96647V115.286C107.959 120.239 111.981 124.252 116.943 124.252C121.906 124.252 125.928 120.239 125.928 115.286V8.96647C125.928 4.01378 121.906 0 116.943 0Z" fill="currentColor"/>
+<path d="M89.9546 56.9092C84.9921 56.9092 80.9703 60.923 80.9703 65.8756V102.832C80.9703 107.785 84.9921 111.799 89.9546 111.799C94.9172 111.799 98.9389 107.785 98.9389 102.832V65.8756C98.9389 60.923 94.9172 56.9092 89.9546 56.9092Z" fill="currentColor"/>
+<path d="M363.109 108.35L342.66 43.3501H363.235L369.075 64.5384C370.602 70.1299 371.995 76.5033 373.01 82.9954C374.151 76.1074 374.789 73.6333 377.583 64.5384L384.061 43.3501H404.123L410.089 64.5384C410.727 66.7453 413.773 78.8388 414.411 82.9954C415.175 78.3143 418.22 66.874 418.858 64.5384L424.959 43.3501H445.66L423.432 108.35H405.274L399.173 87.6764C396.002 77.0179 394.348 69.3481 393.962 66.6167C393.449 69.3481 392.308 74.4151 388.248 88.0623L382.156 108.34H363.109V108.35Z" fill="currentColor"/>
+<path d="M272.51 76.0299C272.51 55.4399 287.62 41.6299 308.47 41.6299C329.32 41.6299 344.3 55.4399 344.3 76.0299C344.3 96.6199 329.19 110.3 308.47 110.3C287.75 110.3 272.51 96.6199 272.51 76.0299ZM292.7 75.8999C292.7 85.7999 299.08 92.3199 308.47 92.3199C317.86 92.3199 324.11 85.8099 324.11 75.8999C324.11 65.9899 317.73 59.6099 308.47 59.6099C299.21 59.6099 292.7 66.1199 292.7 75.8999Z" fill="currentColor"/>
+<path d="M230.13 72.15H191.53V108.77H171V15H230.68V34.01H191.52V53.65H230.12V72.15H230.13Z" fill="currentColor"/>
+<path d="M269.1 91.54H260.15C258.4 91.54 256.98 90.12 256.98 88.37V15H237.47V96.6C237.47 103.32 242.92 108.77 249.64 108.77H256.99H269.11V91.54H269.1Z" fill="currentColor"/>
+</svg>
+        </div>
+        <div style="display:inline-flex; align-items:center; gap:8px; background:#1A1A1A; color:#FFFFEB; padding:5px 12px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:12px;">
+          India Runs on Voice · Buildathon 2026
+        </div>
+        <h1 class="serif" style="font-size:48px; line-height:1.05; color:#1A1A1A; letter-spacing:-0.02em;">
+          VoiceKhata <span style="color:#0041CA;">· बोल हिसाब</span>
+        </h1>
+        <p style="font-size:17px; color:#3A3A3A; margin-top:8px; font-weight:600;">
+          Zero-Key Hinglish Voice AI CFO &amp; 5-Avatar Command Studio for 63M+ Indian SMBs
+        </p>
       </div>
-      <div class="card">
-        <h3>2. Forgotten Credit (Udhaar Leakage)</h3>
-        <p>Informal credit written on paper slips goes untracked and uncollected, shrinking thin retail margins and turning healthy customer relationships sour.</p>
+      <div style="display:flex; align-items:center; gap:14px; font-size:12px; color:#4A4A43; font-weight:600;">
+        <span style="background:#D6F0E0; color:#034F46; padding:4px 10px; border-radius:8px; border:1px solid #6BD49F;">Theme: Livelihoods &amp; Small Business</span>
+        <span style="background:#FFFFFF; color:#1A1A1A; padding:4px 10px; border-radius:8px; border:1px solid rgba(26,26,26,0.2);">Docker Compose on :3000 &amp; :8000</span>
       </div>
-      <div class="card">
-        <h3>3. GST &amp; CA Compliance Tax</h3>
-        <p>Mapping HSN codes, separating Output GST vs. Input Tax Credit (ITC), and filing GSTR-3B costs small businesses significant time &amp; up to ₹34,000/yr in CA fees.</p>
-      </div>
-      <div class="card">
-        <h3>4. Credit Invisibility</h3>
-        <p>Without structured cash-flow telemetry, 80%+ of small merchants struggle to qualify for formal MUDRA or PM SVANidhi working capital loans.</p>
-      </div>
+    </div>
+
+    <div class="cover-mosaic">
+      <div class="photo-frame"><img src="deck_assets/kirana_merchant.jpg" alt="Indian shopkeeper speaking voice khata" /></div>
+      <div class="photo-frame" style="background:#0B1320;"><img src="deck_assets/avatars_team_studio.jpg" style="object-fit:contain;" alt="5 3D AI Avatar Team" /></div>
+      <div class="photo-frame"><img src="deck_assets/28f26dad834d.jpg" alt="Kirana counter voice flow" /></div>
+      <div class="photo-frame"><img src="deck_assets/textile_merchant_upi.jpg" alt="Textile merchant UPI receipt" /></div>
     </div>
   </div>
-  <div class="footer"><span>VoiceKhata · Problem</span><span>Slide 2 / 10</span></div>
-</section>
 
-<section class="slide">
-  <div>
-    <div class="kicker">02 · Target Users &amp; Language Reality</div>
-    <h2>Built for Real Bharat Merchants</h2>
-    <div class="grid-3">
-      <div class="card">
-        <h3>Neighborhood Kirana Stores</h3>
-        <p>Fast daily micro-orders (atta, chawal, tel, cheeni, ghee) with mixed cash, UPI &amp; partial udhaar settlements spoken mid-sale.</p>
+  <div class="cover-body">
+    <div style="display:flex; gap:18px; align-items:center;">
+      <div class="card" style="padding:10px 18px; background:#E3ECFF; border-color:#0041CA;">
+        <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#0041CA; font-weight:700;">Project &amp; Builder</span>
+        <div style="font-size:16px; font-weight:800; color:#1A1A1A;">VoiceKhata AI — Aarush Bharti (Solo Track)</div>
       </div>
-      <div class="card">
-        <h3>Textile &amp; General Traders</h3>
-        <p>Multi-item GST billing (CGST/SGST splits, HSN 5407), supplier stock expenses, and party-wise balance queries.</p>
+      <div class="card" style="padding:10px 18px; background:#D6F0E0; border-color:#1F6F4A;">
+        <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#034F46; font-weight:700;">Core Architecture</span>
+        <div style="font-size:16px; font-weight:800; color:#1A1A1A;">Zero-Key Local NLU + 30,433-Record KB + 5 Live 3D Voices</div>
       </div>
-      <div class="card">
-        <h3>Growth-Seeking MSMEs</h3>
-        <p>Merchants converting spoken daily sales into verifiable PayScore histories to unlock 14% formal working capital.</p>
+      <div class="card" style="padding:10px 18px; background:#F0D7FF; border-color:#3B2152;">
+        <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:#3B2152; font-weight:700;">Code Footprint</span>
+        <div style="font-size:16px; font-weight:800; color:#1A1A1A;">12,361+ Handwritten LOC · Public MIT GitHub Repo</div>
       </div>
     </div>
-    <div class="card" style="margin-top:20px;">
-      <h3>True Code-Switching &amp; Spoken Indian Numerals</h3>
-      <p class="mono" style="margin-top:6px;">
-        "शर्मा जी को 800 रुपये का आटा उधार दिया" &nbsp;•&nbsp; "Priya Textiles se sawa teen hazaar UPI mila" &nbsp;•&nbsp; "Paanch hazaar rent diya" &nbsp;•&nbsp; "Sharma ji ko 500 atta udhaar aur Ramesh se 1200 UPI mila"
+
+    <div class="card" style="background:#FFFFFF; padding:14px 20px;">
+      <div style="font-size:12px; font-weight:800; color:#0041CA; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px;">Problem Statement &amp; Product Summary</div>
+      <p class="cover-meta-line">
+        Over <strong>63 million Indian shopkeepers</strong> track credit, sales, and GST by spoken word, yet accounting software forces slow English form-typing — causing <strong>uncollected Udhaar leakage</strong>, missed GST Input Tax Credit, and formal loan exclusion.
+        <strong>VoiceKhata</strong> turns a single natural Hinglish sentence like <em>"Sharma ji ko sawa hazaar atta udhaar diya"</em> into atomic double-entry accounting, 30-day festival cash forecasts, printable CGST/SGST invoices, and 24 kHz human-voiced guidance from 5 interactive 3D AI specialists.
       </p>
     </div>
   </div>
-  <div class="footer"><span>VoiceKhata · Users</span><span>Slide 3 / 10</span></div>
+
+  <div class="footer-bar">
+    <span>Scaler × Wispr Flow Hackathon · India Runs on Voice</span>
+    <span>github.com/Aarush-bigO/VoiceKhata</span>
+    <span>Slide 1 / 8</span>
+  </div>
 </section>
 
+<!-- ══════════════════════ SLIDE 2: PROBLEM STATEMENT ══════════════════════ -->
 <section class="slide">
-  <div>
-    <div class="kicker">03 · Solution &amp; Product Experience</div>
-    <h2>Speak Once. Your Entire Business Updates Live.</h2>
-    <div class="grid-2">
-      <div class="card">
-        <h3>Unified Voice Studio + Soundbox</h3>
-        <ul>
-          <li>Live GPU-composited audio equalizer &amp; interim transcript</li>
-          <li>Multi-command batch confirmation + 6-second Undo bar</li>
-          <li><strong>Snap-a-Khata:</strong> scan paper khata / supplier GST bills</li>
-          <li><strong>Muneem Soundbox:</strong> Hindi TTS reply + 1-click Morning Briefing</li>
-        </ul>
+  <div class="topbar">
+    <div class="brand-pair"><svg style="height:20px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Scaler" viewBox="0 0 190 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+<path d="M163.971 32.7039C163.939 32.5947 163.918 32.4828 163.907 32.3697C163.907 27.9482 163.907 23.5264 163.907 19.104C163.907 18.884 163.896 18.6625 163.907 18.4439C163.926 18.1682 164.052 17.911 164.259 17.728C165.162 16.8394 166.07 15.9565 166.968 15.0623C168.751 13.2815 170.531 11.497 172.308 9.70871C172.975 9.04113 173.646 8.3782 174.319 7.71991C174.419 7.637 174.525 7.56247 174.638 7.49707H189.015C189.057 7.61083 189.085 7.72908 189.1 7.84943C189.1 12.3303 189.1 16.8102 189.1 21.2892C189.106 21.3831 189.121 21.4763 189.143 21.5677V22.0092C188.994 22.1763 188.853 22.3518 188.696 22.5106C188.079 23.1327 187.46 23.752 186.838 24.3685C186.047 25.1498 185.246 25.9214 184.459 26.7055C182.59 28.568 180.724 30.4319 178.86 32.2973C178.721 32.4449 178.548 32.5758 178.392 32.7151L163.971 32.7039ZM178.482 31.1288L178.586 31.2026C178.883 30.8753 179.167 30.5341 179.477 30.2207C180.733 28.9626 181.992 27.7092 183.256 26.4604C183.325 26.396 183.38 26.3173 183.415 26.2297C183.451 26.1421 183.467 26.0478 183.462 25.9534C183.456 21.856 183.456 17.7591 183.462 13.6626C183.462 13.6181 183.462 13.5735 183.462 13.5234C183.47 13.3228 183.41 13.2309 183.174 13.2309C179.031 13.2393 174.888 13.2393 170.745 13.2309C170.65 13.2283 170.555 13.246 170.467 13.2827C170.379 13.3194 170.3 13.3744 170.235 13.444C168.756 14.9296 167.276 16.4096 165.795 17.884C165.747 17.9327 165.703 17.987 165.621 18.079H178.486L178.482 31.1288ZM174.164 25.342V22.7989C174.164 22.4382 174.15 22.4229 173.795 22.4229H168.731C168.664 22.4229 168.592 22.4312 168.532 22.4229C168.323 22.4229 168.254 22.5231 168.254 22.7251C168.259 24.4651 168.259 26.2041 168.254 27.9422C168.254 28.1623 168.344 28.2556 168.552 28.2514C168.809 28.2514 169.065 28.2319 169.323 28.2319C170.843 28.2319 172.362 28.2319 173.88 28.2319C174.159 28.2319 174.159 28.2319 174.159 27.945C174.159 27.0759 174.159 26.2064 174.159 25.3364" fill="#0041CA"/>
+<path d="M7.56694 14.1933C7.56694 15.3576 8.32737 16.0135 12.8593 16.8255H12.8621C21.9008 18.448 23.7114 21.1666 23.7114 25.0286C23.7114 27.3893 22.5735 32.8836 12.039 32.8836C8.06414 32.8836 1.22728 31.8488 0.0615682 24.9228L0.00585938 24.5913H6.42212L6.48619 24.7863C7.23547 27.0411 9.11704 28.0466 12.5877 28.0466C16.6725 28.0466 17.1447 26.6651 17.1447 25.6261C17.1447 24.1846 16.2213 23.2961 11.1769 22.4396C2.26207 20.9145 1.03369 17.8478 1.03369 14.7615C1.03369 10.1613 5.20906 7.18787 11.6727 7.18787C21.3061 7.18787 22.6041 12.7964 22.7755 14.515L22.8061 14.8269H16.4079L16.348 14.6208C15.9832 13.3381 15.1197 12.029 11.4916 12.029C9.70059 12.029 7.56694 12.4036 7.56694 14.1933Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M71.4761 32.7039H78.7308L69.2631 7.48729H60.819L51.3109 32.7039H58.4012L60.3274 27.0118H69.5904L71.4761 32.7039ZM64.9596 12.3409L68.2798 22.537H61.6393L64.9596 12.3409Z" fill="currentColor"/>
+<path d="M88.9366 27.6219H102.503V32.7039H81.8867V7.48729H88.9366V27.6219Z" fill="currentColor"/>
+<path d="M105.797 7.48729V32.7039H126.826V27.6219H112.846V22.4646H125.958V17.6876H112.846V12.5679H126.863V7.48729H105.797Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M143.038 7.48729C146.263 7.48729 148.77 8.19386 150.559 9.60701C152.348 11.0202 153.243 12.8989 153.243 15.2433C153.243 17.8162 152.355 19.7776 150.578 21.1276C149.794 21.7235 148.869 22.1879 147.803 22.5207L154.851 32.7039H147.063L141.288 23.4966H137.058V32.7039H130.131V7.48729H143.038ZM142.063 18.8352C143.429 18.8352 144.454 18.5803 145.137 18.0706C145.82 17.5608 146.162 16.7456 146.162 15.625C146.162 14.5303 145.82 13.7281 145.137 13.2183C144.454 12.7086 143.429 12.4537 142.063 12.4537H137.063V18.8352H142.063Z" fill="currentColor"/>
+<path d="M31.8685 20.1485C31.8685 24.3643 34.7919 27.2584 38.6135 27.2584C41.424 27.2584 43.5883 25.3782 44.488 22.4535H50.5296C49.4906 29.7875 44.7178 32.7387 38.6135 32.7387C30.8853 32.7387 25.5734 27.5954 25.5734 20.1485C25.5734 12.6724 30.8853 7.55692 38.6135 7.55692C43.3265 7.55692 48.1007 9.35771 49.9293 14.6793L44.261 16.5999C43.2554 14.1515 41.2123 13.0373 38.6135 13.0373C34.7919 13.0373 31.8685 15.9327 31.8685 20.1485Z" fill="currentColor"/>
+
+</svg><span class="brand-x">×</span><svg style="height:21px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Wispr Flow" viewBox="0 0 446 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.98429 0C4.02176 0 0 4.01378 0 8.96647V115.286C0 120.239 4.02176 124.252 8.98429 124.252C13.9468 124.252 17.9686 120.239 17.9686 115.286V8.96647C17.9686 4.01378 13.9468 0 8.98429 0Z" fill="currentColor"/>
+<path d="M62.9645 20.3242C58.002 20.3242 53.9802 24.338 53.9802 29.2907V94.1185C53.9802 99.0712 58.002 103.085 62.9645 103.085C67.9271 103.085 71.9488 99.0712 71.9488 94.1185V29.2907C71.9488 24.338 67.9271 20.3242 62.9645 20.3242Z" fill="currentColor"/>
+<path d="M35.976 56.9092C31.0135 56.9092 26.9917 60.923 26.9917 65.8756V102.832C26.9917 107.785 31.0135 111.799 35.976 111.799C40.9385 111.799 44.9603 107.785 44.9603 102.832V65.8756C44.9603 60.923 40.9385 56.9092 35.976 56.9092Z" fill="currentColor"/>
+<path d="M116.943 0C111.981 0 107.959 4.01378 107.959 8.96647V115.286C107.959 120.239 111.981 124.252 116.943 124.252C121.906 124.252 125.928 120.239 125.928 115.286V8.96647C125.928 4.01378 121.906 0 116.943 0Z" fill="currentColor"/>
+<path d="M89.9546 56.9092C84.9921 56.9092 80.9703 60.923 80.9703 65.8756V102.832C80.9703 107.785 84.9921 111.799 89.9546 111.799C94.9172 111.799 98.9389 107.785 98.9389 102.832V65.8756C98.9389 60.923 94.9172 56.9092 89.9546 56.9092Z" fill="currentColor"/>
+<path d="M363.109 108.35L342.66 43.3501H363.235L369.075 64.5384C370.602 70.1299 371.995 76.5033 373.01 82.9954C374.151 76.1074 374.789 73.6333 377.583 64.5384L384.061 43.3501H404.123L410.089 64.5384C410.727 66.7453 413.773 78.8388 414.411 82.9954C415.175 78.3143 418.22 66.874 418.858 64.5384L424.959 43.3501H445.66L423.432 108.35H405.274L399.173 87.6764C396.002 77.0179 394.348 69.3481 393.962 66.6167C393.449 69.3481 392.308 74.4151 388.248 88.0623L382.156 108.34H363.109V108.35Z" fill="currentColor"/>
+<path d="M272.51 76.0299C272.51 55.4399 287.62 41.6299 308.47 41.6299C329.32 41.6299 344.3 55.4399 344.3 76.0299C344.3 96.6199 329.19 110.3 308.47 110.3C287.75 110.3 272.51 96.6199 272.51 76.0299ZM292.7 75.8999C292.7 85.7999 299.08 92.3199 308.47 92.3199C317.86 92.3199 324.11 85.8099 324.11 75.8999C324.11 65.9899 317.73 59.6099 308.47 59.6099C299.21 59.6099 292.7 66.1199 292.7 75.8999Z" fill="currentColor"/>
+<path d="M230.13 72.15H191.53V108.77H171V15H230.68V34.01H191.52V53.65H230.12V72.15H230.13Z" fill="currentColor"/>
+<path d="M269.1 91.54H260.15C258.4 91.54 256.98 90.12 256.98 88.37V15H237.47V96.6C237.47 103.32 242.92 108.77 249.64 108.77H256.99H269.11V91.54H269.1Z" fill="currentColor"/>
+</svg></div>
+    <div class="slide-title-pill">Problem Statement <span class="hack-tag">63M+ Indian SMBs</span></div>
+    <div style="font-size:11px; font-weight:700; color:#0041CA;">Theme: Livelihoods &amp; Small Business</div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 0.92fr 1.08fr; gap:18px; flex:1; min-height:0;">
+    <!-- Left 5-Stage Friction Stack -->
+    <div style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
+      <div class="stage-card" style="border-color:#0041CA;">
+        <div class="stage-icon" style="background:#E3ECFF; color:#0041CA;">01</div>
+        <div>
+          <h4>Stage 1: Counter Chaos vs. English Typing</h4>
+          <p>Kirana owners handle 150+ rapid buyers daily. Stopping to type English ERP forms causes skipped entries &amp; evening memory loss.</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>4-Tab Bento Business OS</h3>
-        <ul>
-          <li><strong>Studio &amp; Khata:</strong> searchable ledger, printable GST bills, sanitized CSV export</li>
-          <li><strong>Smart Udhaar:</strong> NPCI <span class="mono">upi://pay</span> links + 3-tier WhatsApp escalation</li>
-          <li><strong>GST Autopilot:</strong> Output GST, Input ITC, Net GSTR-3B &amp; HSN ledger</li>
-          <li><strong>Festival Forecast &amp; PayScore:</strong> 30-day projection + MUDRA / SVANidhi matches</li>
-        </ul>
+      <div class="stage-card" style="border-color:#1F6F4A;">
+        <div class="stage-icon" style="background:#D6F0E0; color:#034F46;">02</div>
+        <div>
+          <h4>Stage 2: Silent Udhaar Leakage (₹1.8L/yr Avg)</h4>
+          <p>Informal credit scribbled on loose paper slips or red bahi-khatas goes untracked, unreminded, and uncollected.</p>
+        </div>
+      </div>
+      <div class="stage-card" style="border-color:#E8902C;">
+        <div class="stage-icon" style="background:#FFF3E0; color:#8A4A00;">03</div>
+        <div>
+          <h4>Stage 3: Western Parsers Fail Indian Fractions</h4>
+          <p>Global voice bots choke on spoken Hindi math like <em>"dedh hazaar"</em> (₹1,500), <em>"sawa teen hazaar"</em> (₹3,250), or <em>"paune lakh"</em> (₹75,000).</p>
+        </div>
+      </div>
+      <div class="stage-card" style="border-color:#3B2152;">
+        <div class="stage-icon" style="background:#F0D7FF; color:#3B2152;">04</div>
+        <div>
+          <h4>Stage 4: GST Compliance &amp; Missed ITC</h4>
+          <p>Wrong HSN slab tagging and missing vendor expense bills cost small shops up to ₹34,000/yr in avoidable CA fees &amp; tax leakage.</p>
+        </div>
+      </div>
+      <div class="stage-card" style="border-color:#B42318;">
+        <div class="stage-icon" style="background:#FEE4E2; color:#B42318;">05</div>
+        <div>
+          <h4>Stage 5: Credit Invisibility Traps Growth</h4>
+          <p>Without verifiable transaction + UPI histories, 80%+ of small retailers fail to qualify for 14% MUDRA or PM SVANidhi capital.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Charts + Documentary Reality Photo -->
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div style="display:grid; grid-template-columns: 1.05fr 0.95fr; gap:12px; height:2.55in;">
+        <!-- Donut Chart Card -->
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="font-size:13px; font-weight:800; color:#1A1A1A;">Where Kirana Shop Time &amp; Margin Bleeds</div>
+            <div style="font-size:10px; color:#4A4A43;">Estimated daily friction breakdown per retailer</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <svg viewBox="0 0 120 120" style="width:128px; height:128px; flex-shrink:0;">
+              <circle cx="60" cy="60" r="44" fill="none" stroke="#E5E7EB" stroke-width="18"/>
+              <circle cx="60" cy="60" r="44" fill="none" stroke="#0041CA" stroke-width="18" stroke-dasharray="165 276" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="44" fill="none" stroke="#1F6F4A" stroke-width="18" stroke-dasharray="69 276" stroke-dashoffset="-165" transform="rotate(-90 60 60)"/>
+              <circle cx="60" cy="60" r="44" fill="none" stroke="#E8902C" stroke-width="18" stroke-dasharray="42 276" stroke-dashoffset="-234" transform="rotate(-90 60 60)"/>
+              <text x="60" y="57" text-anchor="middle" font-size="16" font-weight="800" fill="#1A1A1A">75%</text>
+              <text x="60" y="70" text-anchor="middle" font-size="8" font-weight="700" fill="#4A4A43">UNLOGGED</text>
+            </svg>
+            <div style="font-size:11px; display:flex; flex-direction:column; gap:7px;">
+              <div><span style="display:inline-block;width:10px;height:10px;background:#0041CA;border-radius:2px;margin-right:6px;"></span><strong>60%</strong> Unrecorded Credit</div>
+              <div><span style="display:inline-block;width:10px;height:10px;background:#1F6F4A;border-radius:2px;margin-right:6px;"></span><strong>25%</strong> Manual Bill Entry</div>
+              <div><span style="display:inline-block;width:10px;height:10px;background:#E8902C;border-radius:2px;margin-right:6px;"></span><strong>15%</strong> Late GST Recon</div>
+            </div>
+          </div>
+          <div style="font-size:10.5px; background:#E3ECFF; color:#00329C; padding:6px 10px; border-radius:8px; font-weight:700;">
+            Zero-key voice capture converts chaos into live SQLite ledger rows in &lt;0.6s.
+          </div>
+        </div>
+
+        <!-- Real Documentary Photo -->
+        <div class="photo-frame" style="height:100%; position:relative;">
+          <img src="deck_assets/paper_khata_chaos.jpg" alt="Paper bahi-khata ledger chaos" />
+          <div style="position:absolute; bottom:8px; left:8px; right:8px; background:rgba(26,26,26,0.84); color:#FFFFEB; padding:6px 10px; border-radius:8px; font-size:10.5px; font-weight:600;">
+            Reality Today: Red paper bahi-khata books, crumpled bills &amp; manual calculator
+          </div>
+        </div>
+      </div>
+
+      <!-- Horizontal Bar Chart Card -->
+      <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:14px; font-weight:800; color:#1A1A1A;">Top Adoption Barriers in Micro-Retail Accounting Tools</div>
+            <div style="font-size:10.5px; color:#4A4A43;">Why 63M+ Indian SMBs abandon English desktop &amp; API-walled apps</div>
+          </div>
+          <span style="font-size:10.5px; font-weight:800; color:#0041CA; background:#E3ECFF; padding:4px 9px; border-radius:999px;">India Runs on Voice</span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
+          <div style="display:grid; grid-template-columns: 2.1in 1fr 48px; align-items:center; gap:10px; font-size:11.5px; font-weight:700;">
+            <span>Hinglish / Regional Speech Friction</span>
+            <div style="background:#ECEAE4; height:18px; border-radius:6px; overflow:hidden;"><div style="width:82%; height:100%; background:#0041CA; border-radius:6px;"></div></div>
+            <span class="mono">82%</span>
+          </div>
+          <div style="display:grid; grid-template-columns: 2.1in 1fr 48px; align-items:center; gap:10px; font-size:11.5px; font-weight:700;">
+            <span>Paid API Key / SaaS Cost Walls</span>
+            <div style="background:#ECEAE4; height:18px; border-radius:6px; overflow:hidden;"><div style="width:74%; height:100%; background:#E8902C; border-radius:6px;"></div></div>
+            <span class="mono">74%</span>
+          </div>
+          <div style="display:grid; grid-template-columns: 2.1in 1fr 48px; align-items:center; gap:10px; font-size:11.5px; font-weight:700;">
+            <span>Awkward Udhaar Collection</span>
+            <div style="background:#ECEAE4; height:18px; border-radius:6px; overflow:hidden;"><div style="width:68%; height:100%; background:#1F6F4A; border-radius:6px;"></div></div>
+            <span class="mono">68%</span>
+          </div>
+          <div style="display:grid; grid-template-columns: 2.1in 1fr 48px; align-items:center; gap:10px; font-size:11.5px; font-weight:700;">
+            <span>Manual HSN &amp; GSTR-3B Errors</span>
+            <div style="background:#ECEAE4; height:18px; border-radius:6px; overflow:hidden;"><div style="width:61%; height:100%; background:#3B2152; border-radius:6px;"></div></div>
+            <span class="mono">61%</span>
+          </div>
+        </div>
+
+        <div class="serif" style="font-size:16.5px; color:#0041CA; text-align:right; font-style:italic; font-weight:700;">
+          "Commerce happens out loud in Hinglish. Accounting finally speaks back."
+        </div>
       </div>
     </div>
   </div>
-  <div class="footer"><span>VoiceKhata · Product</span><span>Slide 4 / 10</span></div>
+
+  <div class="footer-bar">
+    <span>VoiceKhata · Problem Landscape</span>
+    <span>63M+ Indian Kirana, Textile &amp; General Stores</span>
+    <span>Slide 2 / 8</span>
+  </div>
 </section>
 
+<!-- ══════════════════════ SLIDE 3: PROPOSED SOLUTION & WHO IT IS FOR ══════════════════════ -->
 <section class="slide">
-  <div>
-    <div class="kicker">04 · System Architecture</div>
-    <h2>Zero-Key First, Cloud-Optional Hybrid Stack</h2>
-    <div class="grid-3">
-      <div class="card">
-        <h3>1 · Browser Edge (:3000)</h3>
-        <p>Next.js 14 standalone + React 18 + Tailwind CSS. Web Speech API (<span class="mono">hi-IN / en-IN</span>), Web Audio chimes, PWA Service Worker &amp; <span class="mono">localStorage</span> offline sync queue.</p>
+  <div class="topbar">
+    <div class="brand-pair"><svg style="height:20px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Scaler" viewBox="0 0 190 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+<path d="M163.971 32.7039C163.939 32.5947 163.918 32.4828 163.907 32.3697C163.907 27.9482 163.907 23.5264 163.907 19.104C163.907 18.884 163.896 18.6625 163.907 18.4439C163.926 18.1682 164.052 17.911 164.259 17.728C165.162 16.8394 166.07 15.9565 166.968 15.0623C168.751 13.2815 170.531 11.497 172.308 9.70871C172.975 9.04113 173.646 8.3782 174.319 7.71991C174.419 7.637 174.525 7.56247 174.638 7.49707H189.015C189.057 7.61083 189.085 7.72908 189.1 7.84943C189.1 12.3303 189.1 16.8102 189.1 21.2892C189.106 21.3831 189.121 21.4763 189.143 21.5677V22.0092C188.994 22.1763 188.853 22.3518 188.696 22.5106C188.079 23.1327 187.46 23.752 186.838 24.3685C186.047 25.1498 185.246 25.9214 184.459 26.7055C182.59 28.568 180.724 30.4319 178.86 32.2973C178.721 32.4449 178.548 32.5758 178.392 32.7151L163.971 32.7039ZM178.482 31.1288L178.586 31.2026C178.883 30.8753 179.167 30.5341 179.477 30.2207C180.733 28.9626 181.992 27.7092 183.256 26.4604C183.325 26.396 183.38 26.3173 183.415 26.2297C183.451 26.1421 183.467 26.0478 183.462 25.9534C183.456 21.856 183.456 17.7591 183.462 13.6626C183.462 13.6181 183.462 13.5735 183.462 13.5234C183.47 13.3228 183.41 13.2309 183.174 13.2309C179.031 13.2393 174.888 13.2393 170.745 13.2309C170.65 13.2283 170.555 13.246 170.467 13.2827C170.379 13.3194 170.3 13.3744 170.235 13.444C168.756 14.9296 167.276 16.4096 165.795 17.884C165.747 17.9327 165.703 17.987 165.621 18.079H178.486L178.482 31.1288ZM174.164 25.342V22.7989C174.164 22.4382 174.15 22.4229 173.795 22.4229H168.731C168.664 22.4229 168.592 22.4312 168.532 22.4229C168.323 22.4229 168.254 22.5231 168.254 22.7251C168.259 24.4651 168.259 26.2041 168.254 27.9422C168.254 28.1623 168.344 28.2556 168.552 28.2514C168.809 28.2514 169.065 28.2319 169.323 28.2319C170.843 28.2319 172.362 28.2319 173.88 28.2319C174.159 28.2319 174.159 28.2319 174.159 27.945C174.159 27.0759 174.159 26.2064 174.159 25.3364" fill="#0041CA"/>
+<path d="M7.56694 14.1933C7.56694 15.3576 8.32737 16.0135 12.8593 16.8255H12.8621C21.9008 18.448 23.7114 21.1666 23.7114 25.0286C23.7114 27.3893 22.5735 32.8836 12.039 32.8836C8.06414 32.8836 1.22728 31.8488 0.0615682 24.9228L0.00585938 24.5913H6.42212L6.48619 24.7863C7.23547 27.0411 9.11704 28.0466 12.5877 28.0466C16.6725 28.0466 17.1447 26.6651 17.1447 25.6261C17.1447 24.1846 16.2213 23.2961 11.1769 22.4396C2.26207 20.9145 1.03369 17.8478 1.03369 14.7615C1.03369 10.1613 5.20906 7.18787 11.6727 7.18787C21.3061 7.18787 22.6041 12.7964 22.7755 14.515L22.8061 14.8269H16.4079L16.348 14.6208C15.9832 13.3381 15.1197 12.029 11.4916 12.029C9.70059 12.029 7.56694 12.4036 7.56694 14.1933Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M71.4761 32.7039H78.7308L69.2631 7.48729H60.819L51.3109 32.7039H58.4012L60.3274 27.0118H69.5904L71.4761 32.7039ZM64.9596 12.3409L68.2798 22.537H61.6393L64.9596 12.3409Z" fill="currentColor"/>
+<path d="M88.9366 27.6219H102.503V32.7039H81.8867V7.48729H88.9366V27.6219Z" fill="currentColor"/>
+<path d="M105.797 7.48729V32.7039H126.826V27.6219H112.846V22.4646H125.958V17.6876H112.846V12.5679H126.863V7.48729H105.797Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M143.038 7.48729C146.263 7.48729 148.77 8.19386 150.559 9.60701C152.348 11.0202 153.243 12.8989 153.243 15.2433C153.243 17.8162 152.355 19.7776 150.578 21.1276C149.794 21.7235 148.869 22.1879 147.803 22.5207L154.851 32.7039H147.063L141.288 23.4966H137.058V32.7039H130.131V7.48729H143.038ZM142.063 18.8352C143.429 18.8352 144.454 18.5803 145.137 18.0706C145.82 17.5608 146.162 16.7456 146.162 15.625C146.162 14.5303 145.82 13.7281 145.137 13.2183C144.454 12.7086 143.429 12.4537 142.063 12.4537H137.063V18.8352H142.063Z" fill="currentColor"/>
+<path d="M31.8685 20.1485C31.8685 24.3643 34.7919 27.2584 38.6135 27.2584C41.424 27.2584 43.5883 25.3782 44.488 22.4535H50.5296C49.4906 29.7875 44.7178 32.7387 38.6135 32.7387C30.8853 32.7387 25.5734 27.5954 25.5734 20.1485C25.5734 12.6724 30.8853 7.55692 38.6135 7.55692C43.3265 7.55692 48.1007 9.35771 49.9293 14.6793L44.261 16.5999C43.2554 14.1515 41.2123 13.0373 38.6135 13.0373C34.7919 13.0373 31.8685 15.9327 31.8685 20.1485Z" fill="currentColor"/>
+
+</svg><span class="brand-x">×</span><svg style="height:21px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Wispr Flow" viewBox="0 0 446 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.98429 0C4.02176 0 0 4.01378 0 8.96647V115.286C0 120.239 4.02176 124.252 8.98429 124.252C13.9468 124.252 17.9686 120.239 17.9686 115.286V8.96647C17.9686 4.01378 13.9468 0 8.98429 0Z" fill="currentColor"/>
+<path d="M62.9645 20.3242C58.002 20.3242 53.9802 24.338 53.9802 29.2907V94.1185C53.9802 99.0712 58.002 103.085 62.9645 103.085C67.9271 103.085 71.9488 99.0712 71.9488 94.1185V29.2907C71.9488 24.338 67.9271 20.3242 62.9645 20.3242Z" fill="currentColor"/>
+<path d="M35.976 56.9092C31.0135 56.9092 26.9917 60.923 26.9917 65.8756V102.832C26.9917 107.785 31.0135 111.799 35.976 111.799C40.9385 111.799 44.9603 107.785 44.9603 102.832V65.8756C44.9603 60.923 40.9385 56.9092 35.976 56.9092Z" fill="currentColor"/>
+<path d="M116.943 0C111.981 0 107.959 4.01378 107.959 8.96647V115.286C107.959 120.239 111.981 124.252 116.943 124.252C121.906 124.252 125.928 120.239 125.928 115.286V8.96647C125.928 4.01378 121.906 0 116.943 0Z" fill="currentColor"/>
+<path d="M89.9546 56.9092C84.9921 56.9092 80.9703 60.923 80.9703 65.8756V102.832C80.9703 107.785 84.9921 111.799 89.9546 111.799C94.9172 111.799 98.9389 107.785 98.9389 102.832V65.8756C98.9389 60.923 94.9172 56.9092 89.9546 56.9092Z" fill="currentColor"/>
+<path d="M363.109 108.35L342.66 43.3501H363.235L369.075 64.5384C370.602 70.1299 371.995 76.5033 373.01 82.9954C374.151 76.1074 374.789 73.6333 377.583 64.5384L384.061 43.3501H404.123L410.089 64.5384C410.727 66.7453 413.773 78.8388 414.411 82.9954C415.175 78.3143 418.22 66.874 418.858 64.5384L424.959 43.3501H445.66L423.432 108.35H405.274L399.173 87.6764C396.002 77.0179 394.348 69.3481 393.962 66.6167C393.449 69.3481 392.308 74.4151 388.248 88.0623L382.156 108.34H363.109V108.35Z" fill="currentColor"/>
+<path d="M272.51 76.0299C272.51 55.4399 287.62 41.6299 308.47 41.6299C329.32 41.6299 344.3 55.4399 344.3 76.0299C344.3 96.6199 329.19 110.3 308.47 110.3C287.75 110.3 272.51 96.6199 272.51 76.0299ZM292.7 75.8999C292.7 85.7999 299.08 92.3199 308.47 92.3199C317.86 92.3199 324.11 85.8099 324.11 75.8999C324.11 65.9899 317.73 59.6099 308.47 59.6099C299.21 59.6099 292.7 66.1199 292.7 75.8999Z" fill="currentColor"/>
+<path d="M230.13 72.15H191.53V108.77H171V15H230.68V34.01H191.52V53.65H230.12V72.15H230.13Z" fill="currentColor"/>
+<path d="M269.1 91.54H260.15C258.4 91.54 256.98 90.12 256.98 88.37V15H237.47V96.6C237.47 103.32 242.92 108.77 249.64 108.77H256.99H269.11V91.54H269.1Z" fill="currentColor"/>
+</svg></div>
+    <div class="slide-title-pill">Proposed Solution &amp; Uniqueness <span class="hack-tag">Who It Is For</span></div>
+    <div style="font-size:11px; font-weight:700; color:#1F6F4A;">Zero Secret Keys · Instant Boot</div>
+  </div>
+
+  <div class="col3">
+    <!-- Col 1: Solution Overview + Platform At A Glance -->
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="col-hdr" style="background:#0041CA; color:#FFFFFF;">Proposed Solution</div>
+      <div class="card" style="font-size:11.8px; line-height:1.45;">
+        <strong>VoiceKhata</strong> turns spoken Hindi, Hinglish, or English commands into structured double-entry khata ledgers, GST tax tags, payment reminders, and live CFO financial intelligence — booting cleanly with <strong>zero paid API keys</strong>.
       </div>
-      <div class="card">
-        <h3>2 · FastAPI + WS (:8000)</h3>
-        <p>Bi-directional <span class="mono">/ws/voice</span> + REST API. Compositional Indian numeral parser (<span class="mono">sawa/paune/dedh/lakh</span>) runs locally in ~4ms; upgrades to Groq Llama-3.3-70b if key is set.</p>
+
+      <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; background:#FFFFEB;">
+        <div style="font-size:13px; font-weight:800; color:#1A1A1A; text-align:center;">Platform At A Glance</div>
+
+        <div style="background:#F0D7FF; border:1px solid #3B2152; border-radius:10px; padding:8px 10px;">
+          <div style="font-size:10px; font-weight:800; color:#3B2152; margin-bottom:5px;">1 · MULTIMODAL INPUT</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:10.5px; font-weight:700;">
+            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">🎤 Hinglish Speech</div>
+            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">📷 Paper Khata Scan</div>
+            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">➗ GST / FX Prompts</div>
+            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">🌐 Offline PWA Queue</div>
+          </div>
+        </div>
+
+        <div style="background:#D6F0E0; border:1px solid #1F6F4A; border-radius:10px; padding:8px 10px;">
+          <div style="font-size:10px; font-weight:800; color:#034F46; margin-bottom:5px;">2 · VOICEKHATA SOVEREIGN CORE</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:10.5px; font-weight:700;">
+            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">Indian Numeral NLU</div>
+            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">30,433-Rec Indic KB</div>
+            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">Z-Score Watchdog</div>
+            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">Thompson Bandit</div>
+          </div>
+        </div>
+
+        <div style="background:#E3ECFF; border:1px solid #0041CA; border-radius:10px; padding:8px 10px;">
+          <div style="font-size:10px; font-weight:800; color:#00329C; margin-bottom:5px;">3 · HUMAN-VOICED ACTION</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:10.5px; font-weight:700;">
+            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">5 Live 3D Avatars</div>
+            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">24kHz Studio Audio</div>
+            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">NPCI UPI + WhatsApp</div>
+            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">CGST/SGST Invoices</div>
+          </div>
+        </div>
       </div>
-      <div class="card">
-        <h3>3 · SQLite WAL + Watchdog</h3>
-        <p>Atomic transactions across <span class="mono">LedgerEntry</span>, <span class="mono">Customer</span>, <span class="mono">StoreSettings</span> &amp; <span class="mono">AgentActionLog</span>. IST day boundaries + 60-min duplicate &amp; anomaly guard.</p>
+    </div>
+
+    <!-- Col 2: How It Solves + Target Users -->
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="col-hdr" style="background:#E8902C; color:#1A1A1A;">How It Solves &amp; Who It Is For</div>
+      <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+        <div style="display:flex; flex-direction:column; gap:8px; font-size:11.5px; line-height:1.42;">
+          <div>
+            <strong>1. Who It Is For (63M+ Indian SMBs):</strong> Neighborhood kirana stores (48M+), textile &amp; saree wholesalers (8M+), and rural/tier-2 traders needing zero-typing accounting, GST readiness, and formal loan eligibility.
+          </div>
+          <div>
+            <strong>2. Understands Real Bharat Speech:</strong> Parses fractional Hinglish &amp; Devanagari numerals (<em>sawa/paune/dedh/lakh</em>) and multi-entry commands in one breath with 6-second Undo safety.
+          </div>
+          <div>
+            <strong>3. Smart Udhaar Recovery:</strong> Contextual Thompson Sampling Bandit picks WhatsApp text, voice, or SMS tone + timing and opens pre-filled <code>upi://pay</code> links upon owner approval.
+          </div>
+          <div>
+            <strong>4. Zero-Cost Open-Knowledge Assistant:</strong> Answers any store P&amp;L query, live bank IFSC lookup, FX conversion, GST/EMI math, or general question across all 5 personas.
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:7px; border-top:1px solid var(--border); padding-top:10px;">
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px; font-weight:800;">
+            <span style="background:#0041CA;color:#fff;padding:3px 10px;border-radius:999px;font-family:monospace;">0 Keys</span>
+            <span>Boots cleanly via docker compose up</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px; font-weight:800;">
+            <span style="background:#1F6F4A;color:#fff;padding:3px 10px;border-radius:999px;font-family:monospace;">30,433</span>
+            <span>Indexed FMCG, Mandi, UPI &amp; HSN records</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px; font-weight:800;">
+            <span style="background:#E8902C;color:#1A1A1A;padding:3px 10px;border-radius:999px;font-family:monospace;">&lt;12ms</span>
+            <span>Deterministic NLU + SQLite WAL write</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Col 3: Innovation & Uniqueness -->
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="col-hdr" style="background:#1F6F4A; color:#FFFFFF;">Innovation &amp; Uniqueness</div>
+      <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+        <div style="display:flex; flex-direction:column; gap:9px; font-size:11.4px; line-height:1.4;">
+          <div>
+            <strong style="color:#0041CA;">🎭 5 Live 3D Avatar Team + Human Studio Voices:</strong><br/>
+            4 female &amp; 1 male specialists powered locally by 24 kHz uncompressed <strong>Kokoro-82M</strong> with Devanagari Hinglish prosody + Edge Neural HD fallback.
+          </div>
+          <div>
+            <strong style="color:#1F6F4A;">🛡️ Muneem Watchdog &amp; Paperclip Gates:</strong><br/>
+            60-minute duplicate trap, 28-day Z-score spike detector, agent credit budget caps, and mandatory owner approval before sending customer reminders.
+          </div>
+          <div>
+            <strong style="color:#8A4A00;">🔒 Local PII Scrubbing &amp; Safe Exports:</strong><br/>
+            Redacts accidental Aadhaar, PAN &amp; phone tokens before TTS/logs and neutralizes spreadsheet formula injection in CSV exports.
+          </div>
+          <div>
+            <strong style="color:#3B2152;">💳 Transaction-Native PayScore Meter:</strong><br/>
+            Live 0–100 creditworthiness index driven by repayment %, digital UPI mix, and logging regularity — mapping stores to ₹50K–₹3L MUDRA tiers.
+          </div>
+        </div>
+
+        <div style="background:#D6F0E0; border:1px solid #1F6F4A; border-radius:10px; padding:9px 12px; font-size:11.5px; font-weight:800; color:#034F46; text-align:center;">
+          Zero-Key Guaranteed · Automatically Upgrades if Groq LLM Key is Set
+        </div>
       </div>
     </div>
   </div>
-  <div class="footer"><span>VoiceKhata · Architecture</span><span>Slide 5 / 10</span></div>
+
+  <div class="footer-bar">
+    <span>VoiceKhata · Product &amp; Target Users</span>
+    <span>Supports Hindi, Hinglish, English &amp; Devanagari Input</span>
+    <span>Slide 3 / 8</span>
+  </div>
 </section>
 
+<!-- ══════════════════════ SLIDE 4: ARCHITECTURE & METHODOLOGY FLOWCHART ══════════════════════ -->
 <section class="slide">
-  <div>
-    <div class="kicker">05 · AI Business Team Control Plane</div>
-    <h2>5 Specialist Agents with Human-in-the-Loop Governance</h2>
-    <div class="grid-2">
-      <div class="card">
-        <h3>Autonomous Execution Layer</h3>
-        <ul>
-          <li><strong>Muneem Voice:</strong> Hinglish/Devanagari NLU + entity extraction</li>
-          <li><strong>GST Autopilot:</strong> Auto-tags HSN codes &amp; CGST/SGST splits</li>
-          <li><strong>Cashflow Forecaster:</strong> 30-day festival + restock projections</li>
-        </ul>
+  <div class="topbar">
+    <div class="brand-pair"><svg style="height:20px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Scaler" viewBox="0 0 190 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+<path d="M163.971 32.7039C163.939 32.5947 163.918 32.4828 163.907 32.3697C163.907 27.9482 163.907 23.5264 163.907 19.104C163.907 18.884 163.896 18.6625 163.907 18.4439C163.926 18.1682 164.052 17.911 164.259 17.728C165.162 16.8394 166.07 15.9565 166.968 15.0623C168.751 13.2815 170.531 11.497 172.308 9.70871C172.975 9.04113 173.646 8.3782 174.319 7.71991C174.419 7.637 174.525 7.56247 174.638 7.49707H189.015C189.057 7.61083 189.085 7.72908 189.1 7.84943C189.1 12.3303 189.1 16.8102 189.1 21.2892C189.106 21.3831 189.121 21.4763 189.143 21.5677V22.0092C188.994 22.1763 188.853 22.3518 188.696 22.5106C188.079 23.1327 187.46 23.752 186.838 24.3685C186.047 25.1498 185.246 25.9214 184.459 26.7055C182.59 28.568 180.724 30.4319 178.86 32.2973C178.721 32.4449 178.548 32.5758 178.392 32.7151L163.971 32.7039ZM178.482 31.1288L178.586 31.2026C178.883 30.8753 179.167 30.5341 179.477 30.2207C180.733 28.9626 181.992 27.7092 183.256 26.4604C183.325 26.396 183.38 26.3173 183.415 26.2297C183.451 26.1421 183.467 26.0478 183.462 25.9534C183.456 21.856 183.456 17.7591 183.462 13.6626C183.462 13.6181 183.462 13.5735 183.462 13.5234C183.47 13.3228 183.41 13.2309 183.174 13.2309C179.031 13.2393 174.888 13.2393 170.745 13.2309C170.65 13.2283 170.555 13.246 170.467 13.2827C170.379 13.3194 170.3 13.3744 170.235 13.444C168.756 14.9296 167.276 16.4096 165.795 17.884C165.747 17.9327 165.703 17.987 165.621 18.079H178.486L178.482 31.1288ZM174.164 25.342V22.7989C174.164 22.4382 174.15 22.4229 173.795 22.4229H168.731C168.664 22.4229 168.592 22.4312 168.532 22.4229C168.323 22.4229 168.254 22.5231 168.254 22.7251C168.259 24.4651 168.259 26.2041 168.254 27.9422C168.254 28.1623 168.344 28.2556 168.552 28.2514C168.809 28.2514 169.065 28.2319 169.323 28.2319C170.843 28.2319 172.362 28.2319 173.88 28.2319C174.159 28.2319 174.159 28.2319 174.159 27.945C174.159 27.0759 174.159 26.2064 174.159 25.3364" fill="#0041CA"/>
+<path d="M7.56694 14.1933C7.56694 15.3576 8.32737 16.0135 12.8593 16.8255H12.8621C21.9008 18.448 23.7114 21.1666 23.7114 25.0286C23.7114 27.3893 22.5735 32.8836 12.039 32.8836C8.06414 32.8836 1.22728 31.8488 0.0615682 24.9228L0.00585938 24.5913H6.42212L6.48619 24.7863C7.23547 27.0411 9.11704 28.0466 12.5877 28.0466C16.6725 28.0466 17.1447 26.6651 17.1447 25.6261C17.1447 24.1846 16.2213 23.2961 11.1769 22.4396C2.26207 20.9145 1.03369 17.8478 1.03369 14.7615C1.03369 10.1613 5.20906 7.18787 11.6727 7.18787C21.3061 7.18787 22.6041 12.7964 22.7755 14.515L22.8061 14.8269H16.4079L16.348 14.6208C15.9832 13.3381 15.1197 12.029 11.4916 12.029C9.70059 12.029 7.56694 12.4036 7.56694 14.1933Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M71.4761 32.7039H78.7308L69.2631 7.48729H60.819L51.3109 32.7039H58.4012L60.3274 27.0118H69.5904L71.4761 32.7039ZM64.9596 12.3409L68.2798 22.537H61.6393L64.9596 12.3409Z" fill="currentColor"/>
+<path d="M88.9366 27.6219H102.503V32.7039H81.8867V7.48729H88.9366V27.6219Z" fill="currentColor"/>
+<path d="M105.797 7.48729V32.7039H126.826V27.6219H112.846V22.4646H125.958V17.6876H112.846V12.5679H126.863V7.48729H105.797Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M143.038 7.48729C146.263 7.48729 148.77 8.19386 150.559 9.60701C152.348 11.0202 153.243 12.8989 153.243 15.2433C153.243 17.8162 152.355 19.7776 150.578 21.1276C149.794 21.7235 148.869 22.1879 147.803 22.5207L154.851 32.7039H147.063L141.288 23.4966H137.058V32.7039H130.131V7.48729H143.038ZM142.063 18.8352C143.429 18.8352 144.454 18.5803 145.137 18.0706C145.82 17.5608 146.162 16.7456 146.162 15.625C146.162 14.5303 145.82 13.7281 145.137 13.2183C144.454 12.7086 143.429 12.4537 142.063 12.4537H137.063V18.8352H142.063Z" fill="currentColor"/>
+<path d="M31.8685 20.1485C31.8685 24.3643 34.7919 27.2584 38.6135 27.2584C41.424 27.2584 43.5883 25.3782 44.488 22.4535H50.5296C49.4906 29.7875 44.7178 32.7387 38.6135 32.7387C30.8853 32.7387 25.5734 27.5954 25.5734 20.1485C25.5734 12.6724 30.8853 7.55692 38.6135 7.55692C43.3265 7.55692 48.1007 9.35771 49.9293 14.6793L44.261 16.5999C43.2554 14.1515 41.2123 13.0373 38.6135 13.0373C34.7919 13.0373 31.8685 15.9327 31.8685 20.1485Z" fill="currentColor"/>
+
+</svg><span class="brand-x">×</span><svg style="height:21px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Wispr Flow" viewBox="0 0 446 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.98429 0C4.02176 0 0 4.01378 0 8.96647V115.286C0 120.239 4.02176 124.252 8.98429 124.252C13.9468 124.252 17.9686 120.239 17.9686 115.286V8.96647C17.9686 4.01378 13.9468 0 8.98429 0Z" fill="currentColor"/>
+<path d="M62.9645 20.3242C58.002 20.3242 53.9802 24.338 53.9802 29.2907V94.1185C53.9802 99.0712 58.002 103.085 62.9645 103.085C67.9271 103.085 71.9488 99.0712 71.9488 94.1185V29.2907C71.9488 24.338 67.9271 20.3242 62.9645 20.3242Z" fill="currentColor"/>
+<path d="M35.976 56.9092C31.0135 56.9092 26.9917 60.923 26.9917 65.8756V102.832C26.9917 107.785 31.0135 111.799 35.976 111.799C40.9385 111.799 44.9603 107.785 44.9603 102.832V65.8756C44.9603 60.923 40.9385 56.9092 35.976 56.9092Z" fill="currentColor"/>
+<path d="M116.943 0C111.981 0 107.959 4.01378 107.959 8.96647V115.286C107.959 120.239 111.981 124.252 116.943 124.252C121.906 124.252 125.928 120.239 125.928 115.286V8.96647C125.928 4.01378 121.906 0 116.943 0Z" fill="currentColor"/>
+<path d="M89.9546 56.9092C84.9921 56.9092 80.9703 60.923 80.9703 65.8756V102.832C80.9703 107.785 84.9921 111.799 89.9546 111.799C94.9172 111.799 98.9389 107.785 98.9389 102.832V65.8756C98.9389 60.923 94.9172 56.9092 89.9546 56.9092Z" fill="currentColor"/>
+<path d="M363.109 108.35L342.66 43.3501H363.235L369.075 64.5384C370.602 70.1299 371.995 76.5033 373.01 82.9954C374.151 76.1074 374.789 73.6333 377.583 64.5384L384.061 43.3501H404.123L410.089 64.5384C410.727 66.7453 413.773 78.8388 414.411 82.9954C415.175 78.3143 418.22 66.874 418.858 64.5384L424.959 43.3501H445.66L423.432 108.35H405.274L399.173 87.6764C396.002 77.0179 394.348 69.3481 393.962 66.6167C393.449 69.3481 392.308 74.4151 388.248 88.0623L382.156 108.34H363.109V108.35Z" fill="currentColor"/>
+<path d="M272.51 76.0299C272.51 55.4399 287.62 41.6299 308.47 41.6299C329.32 41.6299 344.3 55.4399 344.3 76.0299C344.3 96.6199 329.19 110.3 308.47 110.3C287.75 110.3 272.51 96.6199 272.51 76.0299ZM292.7 75.8999C292.7 85.7999 299.08 92.3199 308.47 92.3199C317.86 92.3199 324.11 85.8099 324.11 75.8999C324.11 65.9899 317.73 59.6099 308.47 59.6099C299.21 59.6099 292.7 66.1199 292.7 75.8999Z" fill="currentColor"/>
+<path d="M230.13 72.15H191.53V108.77H171V15H230.68V34.01H191.52V53.65H230.12V72.15H230.13Z" fill="currentColor"/>
+<path d="M269.1 91.54H260.15C258.4 91.54 256.98 90.12 256.98 88.37V15H237.47V96.6C237.47 103.32 242.92 108.77 249.64 108.77H256.99H269.11V91.54H269.1Z" fill="currentColor"/>
+</svg></div>
+    <div class="slide-title-pill">System Architecture &amp; Pipeline <span class="hack-tag">FastAPI · Next.js 14 · WebGL</span></div>
+    <div style="font-size:11px; font-weight:700; color:#0041CA;">Bi-Directional WS + REST + MCP</div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 0.31fr 0.69fr; gap:16px; flex:1; min-height:0;">
+    <!-- Left Architecture Layers -->
+    <div class="card" style="background:#FFFFEB; display:flex; flex-direction:column; justify-content:space-between;">
+      <div style="font-size:13px; font-weight:800; color:#0041CA; border-bottom:1px solid var(--border); padding-bottom:6px;">5-Layer Architecture</div>
+      <div style="font-size:11.2px; line-height:1.38;">
+        <strong style="color:#0041CA;">1 · 3D Avatar &amp; Audio Edge</strong><br/>
+        Next.js 14 standalone (:3000), Three.js TalkingHead GLB rig, lip-sync visemes, Web Speech API &amp; offline PWA sync queue.
       </div>
-      <div class="card">
-        <h3>Safety &amp; Approval Gates (Paperclip Pattern)</h3>
-        <ul>
-          <li><strong>Udhaar Collector:</strong> Queues Hindi WhatsApp reminders in <span class="mono">awaiting_approval</span> — never blasts customers unapproved</li>
-          <li><strong>Muneem Watchdog:</strong> Flags duplicate entries within 60 mins &amp; abnormal expense spikes for owner confirmation</li>
-        </ul>
+      <div style="font-size:11.2px; line-height:1.38;">
+        <strong style="color:#1F6F4A;">2 · Compositional Hinglish NLU</strong><br/>
+        Multi-clause splitter, Indian fractional numerals, HSN/GST classifier + safe AST math/EMI/FX/Wikipedia universal resolver.
+      </div>
+      <div style="font-size:11.2px; line-height:1.38;">
+        <strong style="color:#8A4A00;">3 · 30,433-Record Indic KB</strong><br/>
+        Indexed FMCG FEFO SKUs, APMC Mandi commodities, NPCI UPI SLAs, cyber-scam defense, Jan Aushadhi &amp; IFSC/FX connectors.
+      </div>
+      <div style="font-size:11.2px; line-height:1.38;">
+        <strong style="color:#3B2152;">4 · Paperclip Agent Control Plane</strong><br/>
+        Budgeted 5-agent org chart, Z-score anomaly Watchdog, Beta Thompson Bandit &amp; FastMCP JSON-RPC 2.0 tool server.
+      </div>
+      <div style="font-size:11.2px; line-height:1.38;">
+        <strong style="color:#1A1A1A;">5 · SQLite WAL + Studio Audio</strong><br/>
+        Atomic ACID ledger persistence paired with 24 kHz Kokoro-82M / Edge Neural TTS synthesis &amp; 64-entry LRU cache.
+      </div>
+    </div>
+
+    <!-- Right: 7-Step Flow + 3 Visual Scene Cards -->
+    <div style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+      <div class="card" style="padding:12px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div style="font-size:14px; font-weight:800; color:#1A1A1A;">End-to-End Voice-to-Action Methodology Flowchart</div>
+          <span style="font-size:10px; font-weight:800; color:#034F46; background:#D6F0E0; padding:3px 9px; border-radius:999px;">PII-Safe · Offline-Ready · Approved</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:8px;">
+          <div style="background:#E3ECFF; border:1.5px solid #0041CA; border-radius:10px; padding:8px 6px; text-align:center;">
+            <div class="mono" style="font-size:10px; font-weight:800; color:#0041CA;">01</div>
+            <div style="font-size:10.5px; font-weight:800; margin:3px 0;">Speech / Scan</div>
+            <p style="font-size:9.3px; color:#3A3A3A;">Hindi mic, text dock, or bill photo</p>
+          </div>
+          <div style="background:#F0D7FF; border:1.5px solid #3B2152; border-radius:10px; padding:8px 6px; text-align:center;">
+            <div class="mono" style="font-size:10px; font-weight:800; color:#3B2152;">02</div>
+            <div style="font-size:10.5px; font-weight:800; margin:3px 0;">PII Guard</div>
+            <p style="font-size:9.3px; color:#3A3A3A;">Scrub Aadhaar, PAN &amp; phones</p>
+          </div>
+          <div style="background:#D6F0E0; border:1.5px solid #1F6F4A; border-radius:10px; padding:8px 6px; text-align:center;">
+            <div class="mono" style="font-size:10px; font-weight:800; color:#034F46;">03</div>
+            <div style="font-size:10.5px; font-weight:800; margin:3px 0;">Hinglish NLU</div>
+            <p style="font-size:9.3px; color:#3A3A3A;">Clauses, HSN &amp; numeral math</p>
+          </div>
+          <div style="background:#FFF3E0; border:1.5px solid #E8902C; border-radius:10px; padding:8px 6px; text-align:center;">
+            <div class="mono" style="font-size:10px; font-weight:800; color:#8A4A00;">04</div>
+            <div style="font-size:10.5px; font-weight:800; margin:3px 0;">SQLite WAL</div>
+            <p style="font-size:9.3px; color:#3A3A3A;">Atomic write + Z-score check</p>
+          </div>
+          <div style="background:#E3ECFF; border:1.5px solid #0041CA; border-radius:10px; padding:8px 6px; text-align:center;">
+            <div class="mono" style="font-size:10px; font-weight:800; color:#0041CA;">05</div>
+            <div style="font-size:10.5px; font-weight:800; margin:3px 0;">5-Agent Brain</div>
+            <p style="font-size:9.3px; color:#3A3A3A;">Watchdog, Bandit &amp; KB solve</p>
+          </div>
+          <div style="background:#F0D7FF; border:1.5px solid #3B2152; border-radius:10px; padding:8px 6px; text-align:center;">
+            <div class="mono" style="font-size:10px; font-weight:800; color:#3B2152;">06</div>
+            <div style="font-size:10.5px; font-weight:800; margin:3px 0;">Human Gate</div>
+            <p style="font-size:9.3px; color:#3A3A3A;">Batch confirm &amp; WhatsApp gate</p>
+          </div>
+          <div style="background:#D6F0E0; border:1.5px solid #1F6F4A; border-radius:10px; padding:8px 6px; text-align:center;">
+            <div class="mono" style="font-size:10px; font-weight:800; color:#034F46;">07</div>
+            <div style="font-size:10.5px; font-weight:800; margin:3px 0;">3D Studio Reply</div>
+            <p style="font-size:9.3px; color:#3A3A3A;">24kHz WAV + lip-sync + UPI</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom 3 Visual Preview Scenes -->
+      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; flex:1; min-height:0;">
+        <div class="card" style="padding:10px; display:flex; flex-direction:column; gap:7px;">
+          <div style="font-size:11.5px; font-weight:800; color:#0041CA;">1 · Counter Voice Capture</div>
+          <div class="photo-frame" style="flex:1;"><img src="deck_assets/kirana_merchant.jpg" alt="Kirana Shop Voice Input" /></div>
+          <div style="font-size:10px; color:#4A4A43;">Shopkeepers log sales mid-checkout via Chrome Web Speech or text.</div>
+        </div>
+        <div class="card" style="padding:10px; display:flex; flex-direction:column; gap:7px;">
+          <div style="font-size:11.5px; font-weight:800; color:#1F6F4A;">2 · 5-Avatar 3D Command Studio</div>
+          <div class="photo-frame" style="flex:1;"><img src="deck_assets/avatars_team_studio.jpg" alt="5 3D Avatar Team" /></div>
+          <div style="font-size:10px; color:#4A4A43;">Riya, Chetana, Kabir, Meera &amp; Kalpana lip-sync in Three.js WebGL.</div>
+        </div>
+        <div class="card" style="padding:10px; display:flex; flex-direction:column; gap:7px;">
+          <div style="font-size:11.5px; font-weight:800; color:#8A4A00;">3 · Instant NPCI UPI &amp; GST Bills</div>
+          <div class="photo-frame" style="flex:1;"><img src="deck_assets/textile_merchant_upi.jpg" alt="Textile Merchant UPI Payment" /></div>
+          <div style="font-size:10px; color:#4A4A43;">1-tap WhatsApp reminders &amp; printable CGST/SGST tax invoices.</div>
+        </div>
       </div>
     </div>
   </div>
-  <div class="footer"><span>VoiceKhata · Governance</span><span>Slide 6 / 10</span></div>
+
+  <div class="footer-bar">
+    <span>VoiceKhata · System Architecture &amp; Pipeline</span>
+    <span>Runs Offline with IndexedDB/localStorage Queue + Auto-Sync</span>
+    <span>Slide 4 / 8</span>
+  </div>
 </section>
 
+<!-- ══════════════════════ SLIDE 5: DEPENDENCIES & ZERO-KEY FALLBACKS ══════════════════════ -->
 <section class="slide">
-  <div>
-    <div class="kicker">06 · Dependencies &amp; Open-Source Stack</div>
-    <h2>Lean, Auditable, MIT-Licensed Foundations</h2>
-    <div class="grid-2">
-      <div class="card">
-        <h3>Core Packages</h3>
-        <ul>
-          <li><strong>Backend:</strong> FastAPI, Uvicorn, WebSockets, Pydantic v2, SQLAlchemy 2.0 (SQLite WAL), httpx, python-multipart</li>
-          <li><strong>Frontend:</strong> Next.js 14 (standalone), React 18, TypeScript, Tailwind CSS, Framer Motion, Lucide React</li>
-          <li><strong>Containerization:</strong> Non-root multi-stage Dockerfiles + <span class="mono">docker-compose.yml</span> healthchecks</li>
-        </ul>
+  <div class="topbar">
+    <div class="brand-pair"><svg style="height:20px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Scaler" viewBox="0 0 190 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+<path d="M163.971 32.7039C163.939 32.5947 163.918 32.4828 163.907 32.3697C163.907 27.9482 163.907 23.5264 163.907 19.104C163.907 18.884 163.896 18.6625 163.907 18.4439C163.926 18.1682 164.052 17.911 164.259 17.728C165.162 16.8394 166.07 15.9565 166.968 15.0623C168.751 13.2815 170.531 11.497 172.308 9.70871C172.975 9.04113 173.646 8.3782 174.319 7.71991C174.419 7.637 174.525 7.56247 174.638 7.49707H189.015C189.057 7.61083 189.085 7.72908 189.1 7.84943C189.1 12.3303 189.1 16.8102 189.1 21.2892C189.106 21.3831 189.121 21.4763 189.143 21.5677V22.0092C188.994 22.1763 188.853 22.3518 188.696 22.5106C188.079 23.1327 187.46 23.752 186.838 24.3685C186.047 25.1498 185.246 25.9214 184.459 26.7055C182.59 28.568 180.724 30.4319 178.86 32.2973C178.721 32.4449 178.548 32.5758 178.392 32.7151L163.971 32.7039ZM178.482 31.1288L178.586 31.2026C178.883 30.8753 179.167 30.5341 179.477 30.2207C180.733 28.9626 181.992 27.7092 183.256 26.4604C183.325 26.396 183.38 26.3173 183.415 26.2297C183.451 26.1421 183.467 26.0478 183.462 25.9534C183.456 21.856 183.456 17.7591 183.462 13.6626C183.462 13.6181 183.462 13.5735 183.462 13.5234C183.47 13.3228 183.41 13.2309 183.174 13.2309C179.031 13.2393 174.888 13.2393 170.745 13.2309C170.65 13.2283 170.555 13.246 170.467 13.2827C170.379 13.3194 170.3 13.3744 170.235 13.444C168.756 14.9296 167.276 16.4096 165.795 17.884C165.747 17.9327 165.703 17.987 165.621 18.079H178.486L178.482 31.1288ZM174.164 25.342V22.7989C174.164 22.4382 174.15 22.4229 173.795 22.4229H168.731C168.664 22.4229 168.592 22.4312 168.532 22.4229C168.323 22.4229 168.254 22.5231 168.254 22.7251C168.259 24.4651 168.259 26.2041 168.254 27.9422C168.254 28.1623 168.344 28.2556 168.552 28.2514C168.809 28.2514 169.065 28.2319 169.323 28.2319C170.843 28.2319 172.362 28.2319 173.88 28.2319C174.159 28.2319 174.159 28.2319 174.159 27.945C174.159 27.0759 174.159 26.2064 174.159 25.3364" fill="#0041CA"/>
+<path d="M7.56694 14.1933C7.56694 15.3576 8.32737 16.0135 12.8593 16.8255H12.8621C21.9008 18.448 23.7114 21.1666 23.7114 25.0286C23.7114 27.3893 22.5735 32.8836 12.039 32.8836C8.06414 32.8836 1.22728 31.8488 0.0615682 24.9228L0.00585938 24.5913H6.42212L6.48619 24.7863C7.23547 27.0411 9.11704 28.0466 12.5877 28.0466C16.6725 28.0466 17.1447 26.6651 17.1447 25.6261C17.1447 24.1846 16.2213 23.2961 11.1769 22.4396C2.26207 20.9145 1.03369 17.8478 1.03369 14.7615C1.03369 10.1613 5.20906 7.18787 11.6727 7.18787C21.3061 7.18787 22.6041 12.7964 22.7755 14.515L22.8061 14.8269H16.4079L16.348 14.6208C15.9832 13.3381 15.1197 12.029 11.4916 12.029C9.70059 12.029 7.56694 12.4036 7.56694 14.1933Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M71.4761 32.7039H78.7308L69.2631 7.48729H60.819L51.3109 32.7039H58.4012L60.3274 27.0118H69.5904L71.4761 32.7039ZM64.9596 12.3409L68.2798 22.537H61.6393L64.9596 12.3409Z" fill="currentColor"/>
+<path d="M88.9366 27.6219H102.503V32.7039H81.8867V7.48729H88.9366V27.6219Z" fill="currentColor"/>
+<path d="M105.797 7.48729V32.7039H126.826V27.6219H112.846V22.4646H125.958V17.6876H112.846V12.5679H126.863V7.48729H105.797Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M143.038 7.48729C146.263 7.48729 148.77 8.19386 150.559 9.60701C152.348 11.0202 153.243 12.8989 153.243 15.2433C153.243 17.8162 152.355 19.7776 150.578 21.1276C149.794 21.7235 148.869 22.1879 147.803 22.5207L154.851 32.7039H147.063L141.288 23.4966H137.058V32.7039H130.131V7.48729H143.038ZM142.063 18.8352C143.429 18.8352 144.454 18.5803 145.137 18.0706C145.82 17.5608 146.162 16.7456 146.162 15.625C146.162 14.5303 145.82 13.7281 145.137 13.2183C144.454 12.7086 143.429 12.4537 142.063 12.4537H137.063V18.8352H142.063Z" fill="currentColor"/>
+<path d="M31.8685 20.1485C31.8685 24.3643 34.7919 27.2584 38.6135 27.2584C41.424 27.2584 43.5883 25.3782 44.488 22.4535H50.5296C49.4906 29.7875 44.7178 32.7387 38.6135 32.7387C30.8853 32.7387 25.5734 27.5954 25.5734 20.1485C25.5734 12.6724 30.8853 7.55692 38.6135 7.55692C43.3265 7.55692 48.1007 9.35771 49.9293 14.6793L44.261 16.5999C43.2554 14.1515 41.2123 13.0373 38.6135 13.0373C34.7919 13.0373 31.8685 15.9327 31.8685 20.1485Z" fill="currentColor"/>
+
+</svg><span class="brand-x">×</span><svg style="height:21px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Wispr Flow" viewBox="0 0 446 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.98429 0C4.02176 0 0 4.01378 0 8.96647V115.286C0 120.239 4.02176 124.252 8.98429 124.252C13.9468 124.252 17.9686 120.239 17.9686 115.286V8.96647C17.9686 4.01378 13.9468 0 8.98429 0Z" fill="currentColor"/>
+<path d="M62.9645 20.3242C58.002 20.3242 53.9802 24.338 53.9802 29.2907V94.1185C53.9802 99.0712 58.002 103.085 62.9645 103.085C67.9271 103.085 71.9488 99.0712 71.9488 94.1185V29.2907C71.9488 24.338 67.9271 20.3242 62.9645 20.3242Z" fill="currentColor"/>
+<path d="M35.976 56.9092C31.0135 56.9092 26.9917 60.923 26.9917 65.8756V102.832C26.9917 107.785 31.0135 111.799 35.976 111.799C40.9385 111.799 44.9603 107.785 44.9603 102.832V65.8756C44.9603 60.923 40.9385 56.9092 35.976 56.9092Z" fill="currentColor"/>
+<path d="M116.943 0C111.981 0 107.959 4.01378 107.959 8.96647V115.286C107.959 120.239 111.981 124.252 116.943 124.252C121.906 124.252 125.928 120.239 125.928 115.286V8.96647C125.928 4.01378 121.906 0 116.943 0Z" fill="currentColor"/>
+<path d="M89.9546 56.9092C84.9921 56.9092 80.9703 60.923 80.9703 65.8756V102.832C80.9703 107.785 84.9921 111.799 89.9546 111.799C94.9172 111.799 98.9389 107.785 98.9389 102.832V65.8756C98.9389 60.923 94.9172 56.9092 89.9546 56.9092Z" fill="currentColor"/>
+<path d="M363.109 108.35L342.66 43.3501H363.235L369.075 64.5384C370.602 70.1299 371.995 76.5033 373.01 82.9954C374.151 76.1074 374.789 73.6333 377.583 64.5384L384.061 43.3501H404.123L410.089 64.5384C410.727 66.7453 413.773 78.8388 414.411 82.9954C415.175 78.3143 418.22 66.874 418.858 64.5384L424.959 43.3501H445.66L423.432 108.35H405.274L399.173 87.6764C396.002 77.0179 394.348 69.3481 393.962 66.6167C393.449 69.3481 392.308 74.4151 388.248 88.0623L382.156 108.34H363.109V108.35Z" fill="currentColor"/>
+<path d="M272.51 76.0299C272.51 55.4399 287.62 41.6299 308.47 41.6299C329.32 41.6299 344.3 55.4399 344.3 76.0299C344.3 96.6199 329.19 110.3 308.47 110.3C287.75 110.3 272.51 96.6199 272.51 76.0299ZM292.7 75.8999C292.7 85.7999 299.08 92.3199 308.47 92.3199C317.86 92.3199 324.11 85.8099 324.11 75.8999C324.11 65.9899 317.73 59.6099 308.47 59.6099C299.21 59.6099 292.7 66.1199 292.7 75.8999Z" fill="currentColor"/>
+<path d="M230.13 72.15H191.53V108.77H171V15H230.68V34.01H191.52V53.65H230.12V72.15H230.13Z" fill="currentColor"/>
+<path d="M269.1 91.54H260.15C258.4 91.54 256.98 90.12 256.98 88.37V15H237.47V96.6C237.47 103.32 242.92 108.77 249.64 108.77H256.99H269.11V91.54H269.1Z" fill="currentColor"/>
+</svg></div>
+    <div class="slide-title-pill">Voice Tools, AI Models &amp; Fallback Resilience <span class="hack-tag">Cost-Proof Stack</span></div>
+    <div style="font-size:11px; font-weight:700; color:#1F6F4A;">Zero API Lock-In Guaranteed</div>
+  </div>
+
+  <div class="col4">
+    <div class="pillar-col">
+      <div class="pillar-head" style="background:#0041CA;">1 · Frontend &amp; 3D Studio</div>
+      <div class="pillar-list">
+        <div><strong>Next.js 14 Standalone:</strong> React 18, TypeScript, Tailwind CSS on <code>:3000</code> inside Alpine Docker image.</div>
+        <div><strong>TalkingHead WebGL Engine:</strong> Five GLB avatars (<code>brunette</code>, <code>vroid</code>, <code>avatarsdk</code>, <code>avaturn</code>, <code>mpfb</code>) with 25 morphs &amp; FBX gestures.</div>
+        <div><strong>Browser Voice STT:</strong> Web Speech API (<code>hi-IN</code> &amp; <code>en-IN</code>) runs at $0 directly in Chrome/Brave/Edge.</div>
+        <div><strong>If Cloud / Network Drops:</strong> Offline queue in <code>localStorage</code> buffers entries cleanly and syncs on reconnect.</div>
       </div>
-      <div class="card">
-        <h3>MIT Open-Source Inspirations</h3>
-        <ul>
-          <li><span class="mono">ghostiee-11/munim-ai</span> (MIT) — Hindi SMB NLU taxonomy &amp; Soundbox simulator concept</li>
-          <li><span class="mono">livekit-examples/agent-starter-react</span> (MIT) — Reactive audio visualizer state concepts</li>
-          <li><span class="mono">paperclipai/paperclip</span> (MIT) — Operational agent control plane &amp; approval audit trails</li>
-        </ul>
+    </div>
+
+    <div class="pillar-col">
+      <div class="pillar-head" style="background:#1F6F4A;">2 · Human Voice Synthesis</div>
+      <div class="pillar-list">
+        <div><strong>Tier 1 — Kokoro-82M FP16:</strong> Open-weight local 24 kHz uncompressed WAV neural voices with Hinglish-Devanagari routing ($0 API cost).</div>
+        <div><strong>Tier 2 — Edge Neural HD:</strong> Zero-key fallback (<code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">Swara</code>, <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">Neerja+</code>, <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">Madhur</code>, <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">Neerja</code>, <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">Jenny</code>) bundled cleanly in Docker.</div>
+        <div><strong>Tier 3 — Native OS / Browser TTS:</strong> Automatic fallback to macOS <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">say</code> &amp; browser <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">SpeechSynthesis</code> if offline.</div>
+        <div><strong>Why Cost Can&apos;t Break Us:</strong> Zero dependency on paid ElevenLabs / OpenAI / Cartesia TTS billing walls.</div>
+      </div>
+    </div>
+
+    <div class="pillar-col">
+      <div class="pillar-head" style="background:#E8902C; color:#1A1A1A;">3 · Backend AI &amp; Knowledge</div>
+      <div class="pillar-list">
+        <div><strong>Zero-Key Hinglish NLU:</strong> Deterministic Indian numeral &amp; entity engine handles ~98% of store traffic in <strong>&lt;12ms</strong> at $0.</div>
+        <div><strong>Optional Cloud Upgrade:</strong> Plug in <code>GROQ_API_KEY</code> (Llama-3.3-70B &amp; Whisper) when extra LLM power is desired.</div>
+        <div><strong>If LLM Quotas/Billing Stop:</strong> Seamlessly drops back to local NLU, AST Math/EMI/GST solver, and curated KB with zero <code>401</code> crashes.</div>
+        <div><strong>Sovereign 30,433-Rec DB:</strong> Local in-memory token index + Wikipedia / DDG cached lookup with graceful offline fallback.</div>
+      </div>
+    </div>
+
+    <div class="pillar-col">
+      <div class="pillar-head" style="background:#1A1A1A;">4 · Infra, ML &amp; Protocols</div>
+      <div class="pillar-list">
+        <div><strong>FastAPI + SQLAlchemy 2.0:</strong> SQLite WAL persistence + WebSocket <code>/ws/voice</code> real-time event streaming on <code>:8000</code>.</div>
+        <div><strong>Statistical Watchdog &amp; ML:</strong> In-house Z-score spike audit + persistent Beta-Bernoulli Thompson Sampling Bandit.</div>
+        <div><strong>External Open APIs:</strong> Free Razorpay IFSC + Open FX APIs backed by 600s cache &amp; benchmark offline table.</div>
+        <div><strong>Docker Compose One-Cmd:</strong> Healthchecked containers with <code>.env.example</code> — verified cold public GitHub clone build!</div>
       </div>
     </div>
   </div>
-  <div class="footer"><span>VoiceKhata · Dependencies</span><span>Slide 7 / 10</span></div>
+
+  <div class="footer-bar">
+    <span>VoiceKhata · Dependencies &amp; What Happens If Services Get Costly</span>
+    <span>100% Functional With Zero Secret Keys · MIT Open-Source Core</span>
+    <span>Slide 5 / 8</span>
+  </div>
 </section>
 
+<!-- ══════════════════════ SLIDE 6: 5-AVATAR VOICE ROSTER & REAL PERSONAS ══════════════════════ -->
 <section class="slide">
-  <div>
-    <div class="kicker">07 · The Zero-Key &amp; Offline Advantage</div>
-    <h2>Why VoiceKhata Wins in Real Indian Markets</h2>
-    <div class="grid-3">
-      <div class="card">
-        <h3>Instant Evaluation</h3>
-        <p>Unlike cloud-locked prototypes that crash with <span class="mono">401 Unauthorized</span> without paid keys, <span class="mono">docker compose up --build</span> delivers 100% live voice, GST, and agent workflows immediately.</p>
+  <div class="topbar">
+    <div class="brand-pair"><svg style="height:20px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Scaler" viewBox="0 0 190 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+<path d="M163.971 32.7039C163.939 32.5947 163.918 32.4828 163.907 32.3697C163.907 27.9482 163.907 23.5264 163.907 19.104C163.907 18.884 163.896 18.6625 163.907 18.4439C163.926 18.1682 164.052 17.911 164.259 17.728C165.162 16.8394 166.07 15.9565 166.968 15.0623C168.751 13.2815 170.531 11.497 172.308 9.70871C172.975 9.04113 173.646 8.3782 174.319 7.71991C174.419 7.637 174.525 7.56247 174.638 7.49707H189.015C189.057 7.61083 189.085 7.72908 189.1 7.84943C189.1 12.3303 189.1 16.8102 189.1 21.2892C189.106 21.3831 189.121 21.4763 189.143 21.5677V22.0092C188.994 22.1763 188.853 22.3518 188.696 22.5106C188.079 23.1327 187.46 23.752 186.838 24.3685C186.047 25.1498 185.246 25.9214 184.459 26.7055C182.59 28.568 180.724 30.4319 178.86 32.2973C178.721 32.4449 178.548 32.5758 178.392 32.7151L163.971 32.7039ZM178.482 31.1288L178.586 31.2026C178.883 30.8753 179.167 30.5341 179.477 30.2207C180.733 28.9626 181.992 27.7092 183.256 26.4604C183.325 26.396 183.38 26.3173 183.415 26.2297C183.451 26.1421 183.467 26.0478 183.462 25.9534C183.456 21.856 183.456 17.7591 183.462 13.6626C183.462 13.6181 183.462 13.5735 183.462 13.5234C183.47 13.3228 183.41 13.2309 183.174 13.2309C179.031 13.2393 174.888 13.2393 170.745 13.2309C170.65 13.2283 170.555 13.246 170.467 13.2827C170.379 13.3194 170.3 13.3744 170.235 13.444C168.756 14.9296 167.276 16.4096 165.795 17.884C165.747 17.9327 165.703 17.987 165.621 18.079H178.486L178.482 31.1288ZM174.164 25.342V22.7989C174.164 22.4382 174.15 22.4229 173.795 22.4229H168.731C168.664 22.4229 168.592 22.4312 168.532 22.4229C168.323 22.4229 168.254 22.5231 168.254 22.7251C168.259 24.4651 168.259 26.2041 168.254 27.9422C168.254 28.1623 168.344 28.2556 168.552 28.2514C168.809 28.2514 169.065 28.2319 169.323 28.2319C170.843 28.2319 172.362 28.2319 173.88 28.2319C174.159 28.2319 174.159 28.2319 174.159 27.945C174.159 27.0759 174.159 26.2064 174.159 25.3364" fill="#0041CA"/>
+<path d="M7.56694 14.1933C7.56694 15.3576 8.32737 16.0135 12.8593 16.8255H12.8621C21.9008 18.448 23.7114 21.1666 23.7114 25.0286C23.7114 27.3893 22.5735 32.8836 12.039 32.8836C8.06414 32.8836 1.22728 31.8488 0.0615682 24.9228L0.00585938 24.5913H6.42212L6.48619 24.7863C7.23547 27.0411 9.11704 28.0466 12.5877 28.0466C16.6725 28.0466 17.1447 26.6651 17.1447 25.6261C17.1447 24.1846 16.2213 23.2961 11.1769 22.4396C2.26207 20.9145 1.03369 17.8478 1.03369 14.7615C1.03369 10.1613 5.20906 7.18787 11.6727 7.18787C21.3061 7.18787 22.6041 12.7964 22.7755 14.515L22.8061 14.8269H16.4079L16.348 14.6208C15.9832 13.3381 15.1197 12.029 11.4916 12.029C9.70059 12.029 7.56694 12.4036 7.56694 14.1933Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M71.4761 32.7039H78.7308L69.2631 7.48729H60.819L51.3109 32.7039H58.4012L60.3274 27.0118H69.5904L71.4761 32.7039ZM64.9596 12.3409L68.2798 22.537H61.6393L64.9596 12.3409Z" fill="currentColor"/>
+<path d="M88.9366 27.6219H102.503V32.7039H81.8867V7.48729H88.9366V27.6219Z" fill="currentColor"/>
+<path d="M105.797 7.48729V32.7039H126.826V27.6219H112.846V22.4646H125.958V17.6876H112.846V12.5679H126.863V7.48729H105.797Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M143.038 7.48729C146.263 7.48729 148.77 8.19386 150.559 9.60701C152.348 11.0202 153.243 12.8989 153.243 15.2433C153.243 17.8162 152.355 19.7776 150.578 21.1276C149.794 21.7235 148.869 22.1879 147.803 22.5207L154.851 32.7039H147.063L141.288 23.4966H137.058V32.7039H130.131V7.48729H143.038ZM142.063 18.8352C143.429 18.8352 144.454 18.5803 145.137 18.0706C145.82 17.5608 146.162 16.7456 146.162 15.625C146.162 14.5303 145.82 13.7281 145.137 13.2183C144.454 12.7086 143.429 12.4537 142.063 12.4537H137.063V18.8352H142.063Z" fill="currentColor"/>
+<path d="M31.8685 20.1485C31.8685 24.3643 34.7919 27.2584 38.6135 27.2584C41.424 27.2584 43.5883 25.3782 44.488 22.4535H50.5296C49.4906 29.7875 44.7178 32.7387 38.6135 32.7387C30.8853 32.7387 25.5734 27.5954 25.5734 20.1485C25.5734 12.6724 30.8853 7.55692 38.6135 7.55692C43.3265 7.55692 48.1007 9.35771 49.9293 14.6793L44.261 16.5999C43.2554 14.1515 41.2123 13.0373 38.6135 13.0373C34.7919 13.0373 31.8685 15.9327 31.8685 20.1485Z" fill="currentColor"/>
+
+</svg><span class="brand-x">×</span><svg style="height:21px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Wispr Flow" viewBox="0 0 446 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.98429 0C4.02176 0 0 4.01378 0 8.96647V115.286C0 120.239 4.02176 124.252 8.98429 124.252C13.9468 124.252 17.9686 120.239 17.9686 115.286V8.96647C17.9686 4.01378 13.9468 0 8.98429 0Z" fill="currentColor"/>
+<path d="M62.9645 20.3242C58.002 20.3242 53.9802 24.338 53.9802 29.2907V94.1185C53.9802 99.0712 58.002 103.085 62.9645 103.085C67.9271 103.085 71.9488 99.0712 71.9488 94.1185V29.2907C71.9488 24.338 67.9271 20.3242 62.9645 20.3242Z" fill="currentColor"/>
+<path d="M35.976 56.9092C31.0135 56.9092 26.9917 60.923 26.9917 65.8756V102.832C26.9917 107.785 31.0135 111.799 35.976 111.799C40.9385 111.799 44.9603 107.785 44.9603 102.832V65.8756C44.9603 60.923 40.9385 56.9092 35.976 56.9092Z" fill="currentColor"/>
+<path d="M116.943 0C111.981 0 107.959 4.01378 107.959 8.96647V115.286C107.959 120.239 111.981 124.252 116.943 124.252C121.906 124.252 125.928 120.239 125.928 115.286V8.96647C125.928 4.01378 121.906 0 116.943 0Z" fill="currentColor"/>
+<path d="M89.9546 56.9092C84.9921 56.9092 80.9703 60.923 80.9703 65.8756V102.832C80.9703 107.785 84.9921 111.799 89.9546 111.799C94.9172 111.799 98.9389 107.785 98.9389 102.832V65.8756C98.9389 60.923 94.9172 56.9092 89.9546 56.9092Z" fill="currentColor"/>
+<path d="M363.109 108.35L342.66 43.3501H363.235L369.075 64.5384C370.602 70.1299 371.995 76.5033 373.01 82.9954C374.151 76.1074 374.789 73.6333 377.583 64.5384L384.061 43.3501H404.123L410.089 64.5384C410.727 66.7453 413.773 78.8388 414.411 82.9954C415.175 78.3143 418.22 66.874 418.858 64.5384L424.959 43.3501H445.66L423.432 108.35H405.274L399.173 87.6764C396.002 77.0179 394.348 69.3481 393.962 66.6167C393.449 69.3481 392.308 74.4151 388.248 88.0623L382.156 108.34H363.109V108.35Z" fill="currentColor"/>
+<path d="M272.51 76.0299C272.51 55.4399 287.62 41.6299 308.47 41.6299C329.32 41.6299 344.3 55.4399 344.3 76.0299C344.3 96.6199 329.19 110.3 308.47 110.3C287.75 110.3 272.51 96.6199 272.51 76.0299ZM292.7 75.8999C292.7 85.7999 299.08 92.3199 308.47 92.3199C317.86 92.3199 324.11 85.8099 324.11 75.8999C324.11 65.9899 317.73 59.6099 308.47 59.6099C299.21 59.6099 292.7 66.1199 292.7 75.8999Z" fill="currentColor"/>
+<path d="M230.13 72.15H191.53V108.77H171V15H230.68V34.01H191.52V53.65H230.12V72.15H230.13Z" fill="currentColor"/>
+<path d="M269.1 91.54H260.15C258.4 91.54 256.98 90.12 256.98 88.37V15H237.47V96.6C237.47 103.32 242.92 108.77 249.64 108.77H256.99H269.11V91.54H269.1Z" fill="currentColor"/>
+</svg></div>
+    <div class="slide-title-pill">5-Avatar AI Team &amp; Human Voice Roster <span class="hack-tag">4 Female + 1 Male</span></div>
+    <div style="font-size:11px; font-weight:700; color:#3B2152;">RMS-Leveled ±0.4 dB Studio Team</div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 0.95fr 1.05fr; gap:16px; height:5.78in; min-height:0; overflow:hidden;">
+    <!-- Left 5 Avatar Persona Cards -->
+    <div style="display:flex; flex-direction:column; justify-content:space-between; gap:6px; height:100%;">
+      <div class="stage-card" style="border-color:#0041CA;">
+        <div class="stage-icon" style="background:#E3ECFF; color:#0041CA;">👩🏽‍💼</div>
+        <div>
+          <h4>Riya · AI Muneem CFO (Female · Hindi/Hinglish)</h4>
+          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">hf_alpha+af_heart</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">SwaraNeural</code> · Daily P&amp;L briefings, ledger routing &amp; executive strategy.</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>Offline Tier-2/3 Resilience</h3>
-        <p>PWA shell + <span class="mono">localStorage</span> queue captures spoken bills during dead-zone Wi-Fi drops and flushes cleanly when back online.</p>
+      <div class="stage-card" style="border-color:#1F6F4A;">
+        <div class="stage-icon" style="background:#D6F0E0; color:#034F46;">👩🏽‍💻</div>
+        <div>
+          <h4>Chetana · Fast Operations Lead (Female · en-IN)</h4>
+          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">af_bella+af_sky</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">NeerjaExpressiveNeural</code> · Lightning counter billing &amp; 4,752-SKU stock margins.</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>Zero-Cost WhatsApp &amp; UPI</h3>
-        <p>No paid Twilio/Paytm merchant onboarding needed on Day 1: native NPCI <span class="mono">upi://pay</span> &amp; <span class="mono">wa.me</span> deep links work on any shopkeeper&apos;s phone.</p>
+      <div class="stage-card" style="border-color:#1A1A1A;">
+        <div class="stage-icon" style="background:#E4E4EA; color:#1A1A1A;">👨🏽‍💼</div>
+        <div>
+          <h4>Kabir · Udhaar &amp; PayScore Lead (Male · Hindi/Hinglish)</h4>
+          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">hm_omega+am_michael</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">MadhurNeural</code> · Empathetic recovery reminders &amp; EMI/credit coaching.</p>
+        </div>
+      </div>
+      <div class="stage-card" style="border-color:#3B2152;">
+        <div class="stage-icon" style="background:#F0D7FF; color:#3B2152;">👩🏽‍🔬</div>
+        <div>
+          <h4>Meera · GST &amp; Tax Analyst (Female · en-IN)</h4>
+          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">bf_emma+af_nicole</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">NeerjaNeural</code> · Automatic HSN tagging, ITC reconciliation &amp; GSTR-3B audits.</p>
+        </div>
+      </div>
+      <div class="stage-card" style="border-color:#E8902C;">
+        <div class="stage-icon" style="background:#FFF3E0; color:#8A4A00;">👱🏽‍♀️</div>
+        <div>
+          <h4>Kalpana · Studio Strategist (Female · en-US)</h4>
+          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">af_heart+af_aoede</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">JennyNeural</code> · 30-day festival liquidity modeling, FX rates &amp; world Q&amp;A.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Team Studio Render + Real Life Shopkeeper Voice Proof -->
+    <div style="display:flex; flex-direction:column; gap:10px; height:100%; min-height:0;">
+      <div class="photo-frame" style="height:2.72in; flex-shrink:0; position:relative;">
+        <img src="deck_assets/avatars_team_studio.jpg" alt="5 3D AI Avatar Team Showcase" />
+        <div style="position:absolute; bottom:10px; left:12px; right:12px; background:rgba(26,26,26,0.88); color:#FFFFEB; padding:8px 12px; border-radius:10px; display:flex; justify-content:space-between; font-size:11px; font-weight:700;">
+          <span>VoiceKhata 3D Team: Riya, Chetana, Kabir, Meera &amp; Kalpana</span>
+          <span style="color:#6BD49F;">24 kHz WAV · Lip-Synced</span>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 0.9fr 1.1fr; gap:12px; flex:1; min-height:0;">
+        <div class="photo-frame" style="height:100%;"><img src="deck_assets/28f26dad834d.jpg" alt="Merchant speaking Hinglish to phone" /></div>
+        <div class="card" style="background:#FFFFEB; display:flex; flex-direction:column; justify-content:space-between;">
+          <div style="font-size:13px; font-weight:800; color:#0041CA;">Universal Prompt Engine Across Every Avatar</div>
+          <p style="font-size:11.2px; line-height:1.42; color:#2C2C2C;">
+            Switch to any character and ask literally anything — <strong>ledger sales</strong>, <strong>18% GST splits</strong>, <strong>EMI formulas</strong>, <strong>USD/SGD/INR rates</strong>, <strong>Tamil/Gujarati greetings</strong>, or <strong>open world trivia</strong>.
+          </p>
+          <div style="background:#D6F0E0; border:1px solid #1F6F4A; border-radius:8px; padding:7px 10px; font-size:10.5px; font-weight:800; color:#034F46;">
+            ⚡ Startup Pre-Warmed Cache + Fade-In Audio = Instant Natural Team Replies
+          </div>
+        </div>
       </div>
     </div>
   </div>
-  <div class="footer"><span>VoiceKhata · Competitive Edge</span><span>Slide 8 / 10</span></div>
+
+  <div class="footer-bar">
+    <span>VoiceKhata · 5 Distinct Human Neural Voices</span>
+    <span>Sentence-Level Hindi/Devanagari &amp; English Code-Switching</span>
+    <span>Slide 6 / 8</span>
+  </div>
 </section>
 
+<!-- ══════════════════════ SLIDE 7: TARGET USERS, BUSINESS MODEL & LAUNCH PLAN ══════════════════════ -->
 <section class="slide">
-  <div>
-    <div class="kicker">08 · India Launch Plan</div>
-    <h2>3-Phase Bottom-Up Go-To-Market</h2>
-    <div class="grid-3">
-      <div class="card">
-        <h3>Phase 1 (M1–M3)<br/>Kirana Cluster Pilots</h3>
-        <p>Deploy PWA + QR countertop stands across 2–3 dense urban retail &amp; textile hubs with local merchant associations. Zero hardware cost.</p>
+  <div class="topbar">
+    <div class="brand-pair"><svg style="height:20px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Scaler" viewBox="0 0 190 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+<path d="M163.971 32.7039C163.939 32.5947 163.918 32.4828 163.907 32.3697C163.907 27.9482 163.907 23.5264 163.907 19.104C163.907 18.884 163.896 18.6625 163.907 18.4439C163.926 18.1682 164.052 17.911 164.259 17.728C165.162 16.8394 166.07 15.9565 166.968 15.0623C168.751 13.2815 170.531 11.497 172.308 9.70871C172.975 9.04113 173.646 8.3782 174.319 7.71991C174.419 7.637 174.525 7.56247 174.638 7.49707H189.015C189.057 7.61083 189.085 7.72908 189.1 7.84943C189.1 12.3303 189.1 16.8102 189.1 21.2892C189.106 21.3831 189.121 21.4763 189.143 21.5677V22.0092C188.994 22.1763 188.853 22.3518 188.696 22.5106C188.079 23.1327 187.46 23.752 186.838 24.3685C186.047 25.1498 185.246 25.9214 184.459 26.7055C182.59 28.568 180.724 30.4319 178.86 32.2973C178.721 32.4449 178.548 32.5758 178.392 32.7151L163.971 32.7039ZM178.482 31.1288L178.586 31.2026C178.883 30.8753 179.167 30.5341 179.477 30.2207C180.733 28.9626 181.992 27.7092 183.256 26.4604C183.325 26.396 183.38 26.3173 183.415 26.2297C183.451 26.1421 183.467 26.0478 183.462 25.9534C183.456 21.856 183.456 17.7591 183.462 13.6626C183.462 13.6181 183.462 13.5735 183.462 13.5234C183.47 13.3228 183.41 13.2309 183.174 13.2309C179.031 13.2393 174.888 13.2393 170.745 13.2309C170.65 13.2283 170.555 13.246 170.467 13.2827C170.379 13.3194 170.3 13.3744 170.235 13.444C168.756 14.9296 167.276 16.4096 165.795 17.884C165.747 17.9327 165.703 17.987 165.621 18.079H178.486L178.482 31.1288ZM174.164 25.342V22.7989C174.164 22.4382 174.15 22.4229 173.795 22.4229H168.731C168.664 22.4229 168.592 22.4312 168.532 22.4229C168.323 22.4229 168.254 22.5231 168.254 22.7251C168.259 24.4651 168.259 26.2041 168.254 27.9422C168.254 28.1623 168.344 28.2556 168.552 28.2514C168.809 28.2514 169.065 28.2319 169.323 28.2319C170.843 28.2319 172.362 28.2319 173.88 28.2319C174.159 28.2319 174.159 28.2319 174.159 27.945C174.159 27.0759 174.159 26.2064 174.159 25.3364" fill="#0041CA"/>
+<path d="M7.56694 14.1933C7.56694 15.3576 8.32737 16.0135 12.8593 16.8255H12.8621C21.9008 18.448 23.7114 21.1666 23.7114 25.0286C23.7114 27.3893 22.5735 32.8836 12.039 32.8836C8.06414 32.8836 1.22728 31.8488 0.0615682 24.9228L0.00585938 24.5913H6.42212L6.48619 24.7863C7.23547 27.0411 9.11704 28.0466 12.5877 28.0466C16.6725 28.0466 17.1447 26.6651 17.1447 25.6261C17.1447 24.1846 16.2213 23.2961 11.1769 22.4396C2.26207 20.9145 1.03369 17.8478 1.03369 14.7615C1.03369 10.1613 5.20906 7.18787 11.6727 7.18787C21.3061 7.18787 22.6041 12.7964 22.7755 14.515L22.8061 14.8269H16.4079L16.348 14.6208C15.9832 13.3381 15.1197 12.029 11.4916 12.029C9.70059 12.029 7.56694 12.4036 7.56694 14.1933Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M71.4761 32.7039H78.7308L69.2631 7.48729H60.819L51.3109 32.7039H58.4012L60.3274 27.0118H69.5904L71.4761 32.7039ZM64.9596 12.3409L68.2798 22.537H61.6393L64.9596 12.3409Z" fill="currentColor"/>
+<path d="M88.9366 27.6219H102.503V32.7039H81.8867V7.48729H88.9366V27.6219Z" fill="currentColor"/>
+<path d="M105.797 7.48729V32.7039H126.826V27.6219H112.846V22.4646H125.958V17.6876H112.846V12.5679H126.863V7.48729H105.797Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M143.038 7.48729C146.263 7.48729 148.77 8.19386 150.559 9.60701C152.348 11.0202 153.243 12.8989 153.243 15.2433C153.243 17.8162 152.355 19.7776 150.578 21.1276C149.794 21.7235 148.869 22.1879 147.803 22.5207L154.851 32.7039H147.063L141.288 23.4966H137.058V32.7039H130.131V7.48729H143.038ZM142.063 18.8352C143.429 18.8352 144.454 18.5803 145.137 18.0706C145.82 17.5608 146.162 16.7456 146.162 15.625C146.162 14.5303 145.82 13.7281 145.137 13.2183C144.454 12.7086 143.429 12.4537 142.063 12.4537H137.063V18.8352H142.063Z" fill="currentColor"/>
+<path d="M31.8685 20.1485C31.8685 24.3643 34.7919 27.2584 38.6135 27.2584C41.424 27.2584 43.5883 25.3782 44.488 22.4535H50.5296C49.4906 29.7875 44.7178 32.7387 38.6135 32.7387C30.8853 32.7387 25.5734 27.5954 25.5734 20.1485C25.5734 12.6724 30.8853 7.55692 38.6135 7.55692C43.3265 7.55692 48.1007 9.35771 49.9293 14.6793L44.261 16.5999C43.2554 14.1515 41.2123 13.0373 38.6135 13.0373C34.7919 13.0373 31.8685 15.9327 31.8685 20.1485Z" fill="currentColor"/>
+
+</svg><span class="brand-x">×</span><svg style="height:21px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Wispr Flow" viewBox="0 0 446 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.98429 0C4.02176 0 0 4.01378 0 8.96647V115.286C0 120.239 4.02176 124.252 8.98429 124.252C13.9468 124.252 17.9686 120.239 17.9686 115.286V8.96647C17.9686 4.01378 13.9468 0 8.98429 0Z" fill="currentColor"/>
+<path d="M62.9645 20.3242C58.002 20.3242 53.9802 24.338 53.9802 29.2907V94.1185C53.9802 99.0712 58.002 103.085 62.9645 103.085C67.9271 103.085 71.9488 99.0712 71.9488 94.1185V29.2907C71.9488 24.338 67.9271 20.3242 62.9645 20.3242Z" fill="currentColor"/>
+<path d="M35.976 56.9092C31.0135 56.9092 26.9917 60.923 26.9917 65.8756V102.832C26.9917 107.785 31.0135 111.799 35.976 111.799C40.9385 111.799 44.9603 107.785 44.9603 102.832V65.8756C44.9603 60.923 40.9385 56.9092 35.976 56.9092Z" fill="currentColor"/>
+<path d="M116.943 0C111.981 0 107.959 4.01378 107.959 8.96647V115.286C107.959 120.239 111.981 124.252 116.943 124.252C121.906 124.252 125.928 120.239 125.928 115.286V8.96647C125.928 4.01378 121.906 0 116.943 0Z" fill="currentColor"/>
+<path d="M89.9546 56.9092C84.9921 56.9092 80.9703 60.923 80.9703 65.8756V102.832C80.9703 107.785 84.9921 111.799 89.9546 111.799C94.9172 111.799 98.9389 107.785 98.9389 102.832V65.8756C98.9389 60.923 94.9172 56.9092 89.9546 56.9092Z" fill="currentColor"/>
+<path d="M363.109 108.35L342.66 43.3501H363.235L369.075 64.5384C370.602 70.1299 371.995 76.5033 373.01 82.9954C374.151 76.1074 374.789 73.6333 377.583 64.5384L384.061 43.3501H404.123L410.089 64.5384C410.727 66.7453 413.773 78.8388 414.411 82.9954C415.175 78.3143 418.22 66.874 418.858 64.5384L424.959 43.3501H445.66L423.432 108.35H405.274L399.173 87.6764C396.002 77.0179 394.348 69.3481 393.962 66.6167C393.449 69.3481 392.308 74.4151 388.248 88.0623L382.156 108.34H363.109V108.35Z" fill="currentColor"/>
+<path d="M272.51 76.0299C272.51 55.4399 287.62 41.6299 308.47 41.6299C329.32 41.6299 344.3 55.4399 344.3 76.0299C344.3 96.6199 329.19 110.3 308.47 110.3C287.75 110.3 272.51 96.6199 272.51 76.0299ZM292.7 75.8999C292.7 85.7999 299.08 92.3199 308.47 92.3199C317.86 92.3199 324.11 85.8099 324.11 75.8999C324.11 65.9899 317.73 59.6099 308.47 59.6099C299.21 59.6099 292.7 66.1199 292.7 75.8999Z" fill="currentColor"/>
+<path d="M230.13 72.15H191.53V108.77H171V15H230.68V34.01H191.52V53.65H230.12V72.15H230.13Z" fill="currentColor"/>
+<path d="M269.1 91.54H260.15C258.4 91.54 256.98 90.12 256.98 88.37V15H237.47V96.6C237.47 103.32 242.92 108.77 249.64 108.77H256.99H269.11V91.54H269.1Z" fill="currentColor"/>
+</svg></div>
+    <div class="slide-title-pill">Launch Plan, Market &amp; Unit Economics <span class="hack-tag">Go-To-Market</span></div>
+    <div style="font-size:11px; font-weight:700; color:#8A4A00;">Zero Hardware · WhatsApp Viral Loop</div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 1.38fr 0.62fr; gap:16px; flex:1; min-height:0;">
+    <!-- Left Structured 10-Point GTM Matrix matching Slide 7 layout -->
+    <div style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+      <div style="display:grid; grid-template-columns: 1fr 0.72fr 1fr; gap:10px; align-items:center; flex:1;">
+        <!-- Left 01-04 -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="card" style="padding:8px 11px; border-left:4px solid #0041CA;">
+            <div style="font-size:11.5px; font-weight:800; color:#0041CA;">01 · 63M+ Indian SMBs (TAM)</div>
+            <p style="font-size:10px; color:#4A4A43;">Kiranas, textile shops, pharmacies &amp; local distributors across Tier 1–4 India.</p>
+          </div>
+          <div class="card" style="padding:8px 11px; border-left:4px solid #1F6F4A;">
+            <div style="font-size:11.5px; font-weight:800; color:#1F6F4A;">02 · 18M+ Voice Retailers (SAM)</div>
+            <p style="font-size:10px; color:#4A4A43;">Smartphone + UPI QR merchants seeking faster khata &amp; GST tracking.</p>
+          </div>
+          <div class="card" style="padding:8px 11px; border-left:4px solid #3B2152;">
+            <div style="font-size:11.5px; font-weight:800; color:#3B2152;">03 · $0/mo Core COGS</div>
+            <p style="font-size:10px; color:#4A4A43;">Zero-key Hinglish NLU &amp; local PWA keep core accounting free forever.</p>
+          </div>
+          <div class="card" style="padding:8px 11px; border-left:4px solid #E8902C;">
+            <div style="font-size:11.5px; font-weight:800; color:#8A4A00;">04 · 30,433-Rec Offline KB</div>
+            <p style="font-size:10px; color:#4A4A43;">Instant mandi rates, UPI errors &amp; FEFO shelf alerts work without paid APIs.</p>
+          </div>
+        </div>
+
+        <!-- Center Engine Hub -->
+        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;">
+          <div style="width:170px; height:170px; border-radius:50%; background:linear-gradient(135deg,#FFFFEB,#E3ECFF); border:4px solid #0041CA; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:14px; box-shadow:0 8px 20px rgba(0,65,202,0.16);">
+            <div style="font-size:14px; font-weight:900; color:#1A1A1A;">VoiceKhata Growth Flywheel</div>
+            <div style="font-size:10px; color:#0041CA; font-weight:800; margin-top:4px;">Merchants + CAs + NBFCs</div>
+          </div>
+          <div style="background:#1A1A1A; color:#FFFFEB; border-radius:10px; padding:7px 10px; font-size:10px; font-weight:700; text-align:center;">
+            10 · Verified Pytest + Live GitHub Repo
+          </div>
+        </div>
+
+        <!-- Right 05-09 Launch Phases -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="card" style="padding:8px 11px; border-right:4px solid #0041CA;">
+            <div style="font-size:11.5px; font-weight:800; color:#0041CA;">05 · Phase 1 (M1–M3): Cluster Pilots</div>
+            <p style="font-size:10px; color:#4A4A43;">Deploy countertop QR + PWA onboarding across 2–3 dense Jaipur &amp; Mumbai markets.</p>
+          </div>
+          <div class="card" style="padding:8px 11px; border-right:4px solid #1F6F4A;">
+            <div style="font-size:11.5px; font-weight:800; color:#1F6F4A;">06 · Phase 2 (M4–M8): Viral Loop</div>
+            <p style="font-size:10px; color:#4A4A43;">Every owner-approved WhatsApp UPI bill spreads VoiceKhata to buyer &amp; supplier stores.</p>
+          </div>
+          <div class="card" style="padding:8px 11px; border-right:4px solid #3B2152;">
+            <div style="font-size:11.5px; font-weight:800; color:#3B2152;">07 · CA Partner GSTR-3B Funnel</div>
+            <p style="font-size:10px; color:#4A4A43;">Co-distribute sanitized GSTR CSV bundles with local tax practitioners.</p>
+          </div>
+          <div class="card" style="padding:8px 11px; border-right:4px solid #E8902C;">
+            <div style="font-size:11.5px; font-weight:800; color:#8A4A00;">08 · Phase 3 (M9–M18): Credit Rails</div>
+            <p style="font-size:10px; color:#4A4A43;">Partner NBFCs offer pre-approved MUDRA/SVANidhi capital backed by PayScore.</p>
+          </div>
+        </div>
       </div>
-      <div class="card">
-        <h3>Phase 2 (M4–M8)<br/>WhatsApp &amp; CA Viral Loop</h3>
-        <p>Every owner-approved Udhaar WhatsApp bill introduces VoiceKhata to neighboring shops; partner with regional tax practitioners for GSTR-3B CSVs.</p>
-      </div>
-      <div class="card">
-        <h3>Phase 3 (M9–M18)<br/>Pro SaaS &amp; Credit Rails</h3>
-        <p>Free zero-key core forever. Pro tier (₹99–₹299/mo) for automated WhatsApp Cloud sync + regional LLMs, plus NBFC MUDRA/SVANidhi credit referrals via PayScore.</p>
+
+      <!-- Bottom Revenue Cards -->
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+        <div class="card" style="background:#E3ECFF; border-color:#0041CA; padding:10px 14px;">
+          <div style="font-size:12.5px; font-weight:800; color:#00329C;">Freemium Forever → Pro SaaS (₹0 → ₹149/mo)</div>
+          <p style="font-size:10.5px; color:#1A1A1A; margin-top:2px;">Free zero-key ledger forever; Pro tier unlocks multi-staff sync, Cloud LLM voice boost &amp; automated Meta WhatsApp webhooks.</p>
+        </div>
+        <div class="card" style="background:#D6F0E0; border-color:#1F6F4A; padding:10px 14px;">
+          <div style="font-size:12.5px; font-weight:800; color:#034F46;">Embedded PayScore Credit Origination (1.5% Take)</div>
+          <p style="font-size:10.5px; color:#1A1A1A; margin-top:2px;">85%+ gross margin on NBFC working-capital referrals using verified digital UPI + repayment discipline telemetry.</p>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="footer"><span>VoiceKhata · Launch Plan</span><span>Slide 9 / 10</span></div>
-</section>
 
-<section class="slide">
-  <div>
-    <div class="kicker">09 · Roadmap &amp; Summary</div>
-    <h2>Every Indian Shopkeeper Deserves an AI CFO</h2>
-    <div class="grid-2">
-      <div class="card">
-        <h3>Verified Working Today</h3>
-        <ul>
-          <li>Zero-key Hinglish &amp; Devanagari compositional NLU</li>
-          <li>Multi-command batch voice + Snap-a-Khata demo OCR</li>
-          <li>Printable CGST/SGST invoices + formula-safe CSV export</li>
-          <li>5-agent Control Plane + Muneem Watchdog + automated pytest suite</li>
+    <!-- Right ROI Case + Real Life Textile Photo -->
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <div class="photo-frame" style="height:2.15in;"><img src="deck_assets/textile_merchant_upi.jpg" alt="Jaipur Textile Store UPI Payment" /></div>
+      <div class="card" style="flex:1; background:#E8902C; color:#1A1A1A; border:none; display:flex; flex-direction:column; justify-content:space-between; padding:15px;">
+        <div>
+          <div style="font-size:15px; font-weight:900; margin-bottom:6px;">Real Shopkeeper ROI Case</div>
+          <p style="font-size:11.3px; line-height:1.45; font-weight:500;">
+            A Jaipur textile merchant checks out customers manually and forgets ₹12,000/month in slow credit. With <strong>VoiceKhata</strong>:
+          </p>
+        </div>
+        <ul style="font-size:11px; line-height:1.45; padding-left:16px; font-weight:700;">
+          <li>Speaks <em>"Priya Textiles se sawa teen hazaar UPI mila"</em> in 2 sec</li>
+          <li>Watchdog blocks duplicate ₹4,500 billing before loss</li>
+          <li>Kabir drafts polite WhatsApp UPI link (2x faster recovery)</li>
+          <li>PayScore 76/100 unlocks ₹1.5L working-capital headroom</li>
         </ul>
-      </div>
-      <div class="card">
-        <h3>Next Milestones</h3>
-        <ul>
-          <li>Plug-in <strong>Bhashini / Sarvam AI</strong> STT/TTS for Tamil, Telugu, Marathi, Bengali &amp; Gujarati</li>
-          <li>Account Aggregator / OCEN credit rail integration</li>
-          <li>Live Meta WhatsApp Business Cloud webhook loop</li>
-        </ul>
+        <div style="background:#1A1A1A; color:#FFFFEB; border-radius:8px; padding:7px 10px; font-size:11px; font-weight:800; text-align:center;">
+          Zero Hardware · Starts Under 60 Seconds
+        </div>
       </div>
     </div>
-    <p class="lead" style="margin-top:26px; font-weight:700; color:#fff;">
-      Run it in one command: <span class="mono" style="font-size:20px;">docker compose up --build</span> &rarr; <span class="mono" style="font-size:20px;">http://localhost:3000</span>
-    </p>
   </div>
-  <div class="footer"><span>VoiceKhata · बोल हिसाब</span><span>Slide 10 / 10</span></div>
+
+  <div class="footer-bar">
+    <span>VoiceKhata · Launch Strategy &amp; Economics</span>
+    <span>Free Zero-Key Core + Pro SaaS + PayScore Credit Rails</span>
+    <span>Slide 7 / 8</span>
+  </div>
+</section>
+
+<!-- ══════════════════════ SLIDE 8: THANK YOU & DOCKER RUN ══════════════════════ -->
+<section class="slide" style="padding:0.42in 0.48in 0.24in;">
+  <div style="display:grid; grid-template-columns: 1.05fr 0.95fr; gap:26px; flex:1; align-items:center;">
+    <div style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+      <div>
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:24px;">
+          <svg style="height:36px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Scaler" viewBox="0 0 190 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+<path d="M163.971 32.7039C163.939 32.5947 163.918 32.4828 163.907 32.3697C163.907 27.9482 163.907 23.5264 163.907 19.104C163.907 18.884 163.896 18.6625 163.907 18.4439C163.926 18.1682 164.052 17.911 164.259 17.728C165.162 16.8394 166.07 15.9565 166.968 15.0623C168.751 13.2815 170.531 11.497 172.308 9.70871C172.975 9.04113 173.646 8.3782 174.319 7.71991C174.419 7.637 174.525 7.56247 174.638 7.49707H189.015C189.057 7.61083 189.085 7.72908 189.1 7.84943C189.1 12.3303 189.1 16.8102 189.1 21.2892C189.106 21.3831 189.121 21.4763 189.143 21.5677V22.0092C188.994 22.1763 188.853 22.3518 188.696 22.5106C188.079 23.1327 187.46 23.752 186.838 24.3685C186.047 25.1498 185.246 25.9214 184.459 26.7055C182.59 28.568 180.724 30.4319 178.86 32.2973C178.721 32.4449 178.548 32.5758 178.392 32.7151L163.971 32.7039ZM178.482 31.1288L178.586 31.2026C178.883 30.8753 179.167 30.5341 179.477 30.2207C180.733 28.9626 181.992 27.7092 183.256 26.4604C183.325 26.396 183.38 26.3173 183.415 26.2297C183.451 26.1421 183.467 26.0478 183.462 25.9534C183.456 21.856 183.456 17.7591 183.462 13.6626C183.462 13.6181 183.462 13.5735 183.462 13.5234C183.47 13.3228 183.41 13.2309 183.174 13.2309C179.031 13.2393 174.888 13.2393 170.745 13.2309C170.65 13.2283 170.555 13.246 170.467 13.2827C170.379 13.3194 170.3 13.3744 170.235 13.444C168.756 14.9296 167.276 16.4096 165.795 17.884C165.747 17.9327 165.703 17.987 165.621 18.079H178.486L178.482 31.1288ZM174.164 25.342V22.7989C174.164 22.4382 174.15 22.4229 173.795 22.4229H168.731C168.664 22.4229 168.592 22.4312 168.532 22.4229C168.323 22.4229 168.254 22.5231 168.254 22.7251C168.259 24.4651 168.259 26.2041 168.254 27.9422C168.254 28.1623 168.344 28.2556 168.552 28.2514C168.809 28.2514 169.065 28.2319 169.323 28.2319C170.843 28.2319 172.362 28.2319 173.88 28.2319C174.159 28.2319 174.159 28.2319 174.159 27.945C174.159 27.0759 174.159 26.2064 174.159 25.3364" fill="#0041CA"/>
+<path d="M7.56694 14.1933C7.56694 15.3576 8.32737 16.0135 12.8593 16.8255H12.8621C21.9008 18.448 23.7114 21.1666 23.7114 25.0286C23.7114 27.3893 22.5735 32.8836 12.039 32.8836C8.06414 32.8836 1.22728 31.8488 0.0615682 24.9228L0.00585938 24.5913H6.42212L6.48619 24.7863C7.23547 27.0411 9.11704 28.0466 12.5877 28.0466C16.6725 28.0466 17.1447 26.6651 17.1447 25.6261C17.1447 24.1846 16.2213 23.2961 11.1769 22.4396C2.26207 20.9145 1.03369 17.8478 1.03369 14.7615C1.03369 10.1613 5.20906 7.18787 11.6727 7.18787C21.3061 7.18787 22.6041 12.7964 22.7755 14.515L22.8061 14.8269H16.4079L16.348 14.6208C15.9832 13.3381 15.1197 12.029 11.4916 12.029C9.70059 12.029 7.56694 12.4036 7.56694 14.1933Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M71.4761 32.7039H78.7308L69.2631 7.48729H60.819L51.3109 32.7039H58.4012L60.3274 27.0118H69.5904L71.4761 32.7039ZM64.9596 12.3409L68.2798 22.537H61.6393L64.9596 12.3409Z" fill="currentColor"/>
+<path d="M88.9366 27.6219H102.503V32.7039H81.8867V7.48729H88.9366V27.6219Z" fill="currentColor"/>
+<path d="M105.797 7.48729V32.7039H126.826V27.6219H112.846V22.4646H125.958V17.6876H112.846V12.5679H126.863V7.48729H105.797Z" fill="currentColor"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M143.038 7.48729C146.263 7.48729 148.77 8.19386 150.559 9.60701C152.348 11.0202 153.243 12.8989 153.243 15.2433C153.243 17.8162 152.355 19.7776 150.578 21.1276C149.794 21.7235 148.869 22.1879 147.803 22.5207L154.851 32.7039H147.063L141.288 23.4966H137.058V32.7039H130.131V7.48729H143.038ZM142.063 18.8352C143.429 18.8352 144.454 18.5803 145.137 18.0706C145.82 17.5608 146.162 16.7456 146.162 15.625C146.162 14.5303 145.82 13.7281 145.137 13.2183C144.454 12.7086 143.429 12.4537 142.063 12.4537H137.063V18.8352H142.063Z" fill="currentColor"/>
+<path d="M31.8685 20.1485C31.8685 24.3643 34.7919 27.2584 38.6135 27.2584C41.424 27.2584 43.5883 25.3782 44.488 22.4535H50.5296C49.4906 29.7875 44.7178 32.7387 38.6135 32.7387C30.8853 32.7387 25.5734 27.5954 25.5734 20.1485C25.5734 12.6724 30.8853 7.55692 38.6135 7.55692C43.3265 7.55692 48.1007 9.35771 49.9293 14.6793L44.261 16.5999C43.2554 14.1515 41.2123 13.0373 38.6135 13.0373C34.7919 13.0373 31.8685 15.9327 31.8685 20.1485Z" fill="currentColor"/>
+
+</svg>
+          <span style="font-size:28px; font-weight:800; color:#0041CA;">×</span>
+          <svg style="height:38px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Wispr Flow" viewBox="0 0 446 125" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.98429 0C4.02176 0 0 4.01378 0 8.96647V115.286C0 120.239 4.02176 124.252 8.98429 124.252C13.9468 124.252 17.9686 120.239 17.9686 115.286V8.96647C17.9686 4.01378 13.9468 0 8.98429 0Z" fill="currentColor"/>
+<path d="M62.9645 20.3242C58.002 20.3242 53.9802 24.338 53.9802 29.2907V94.1185C53.9802 99.0712 58.002 103.085 62.9645 103.085C67.9271 103.085 71.9488 99.0712 71.9488 94.1185V29.2907C71.9488 24.338 67.9271 20.3242 62.9645 20.3242Z" fill="currentColor"/>
+<path d="M35.976 56.9092C31.0135 56.9092 26.9917 60.923 26.9917 65.8756V102.832C26.9917 107.785 31.0135 111.799 35.976 111.799C40.9385 111.799 44.9603 107.785 44.9603 102.832V65.8756C44.9603 60.923 40.9385 56.9092 35.976 56.9092Z" fill="currentColor"/>
+<path d="M116.943 0C111.981 0 107.959 4.01378 107.959 8.96647V115.286C107.959 120.239 111.981 124.252 116.943 124.252C121.906 124.252 125.928 120.239 125.928 115.286V8.96647C125.928 4.01378 121.906 0 116.943 0Z" fill="currentColor"/>
+<path d="M89.9546 56.9092C84.9921 56.9092 80.9703 60.923 80.9703 65.8756V102.832C80.9703 107.785 84.9921 111.799 89.9546 111.799C94.9172 111.799 98.9389 107.785 98.9389 102.832V65.8756C98.9389 60.923 94.9172 56.9092 89.9546 56.9092Z" fill="currentColor"/>
+<path d="M363.109 108.35L342.66 43.3501H363.235L369.075 64.5384C370.602 70.1299 371.995 76.5033 373.01 82.9954C374.151 76.1074 374.789 73.6333 377.583 64.5384L384.061 43.3501H404.123L410.089 64.5384C410.727 66.7453 413.773 78.8388 414.411 82.9954C415.175 78.3143 418.22 66.874 418.858 64.5384L424.959 43.3501H445.66L423.432 108.35H405.274L399.173 87.6764C396.002 77.0179 394.348 69.3481 393.962 66.6167C393.449 69.3481 392.308 74.4151 388.248 88.0623L382.156 108.34H363.109V108.35Z" fill="currentColor"/>
+<path d="M272.51 76.0299C272.51 55.4399 287.62 41.6299 308.47 41.6299C329.32 41.6299 344.3 55.4399 344.3 76.0299C344.3 96.6199 329.19 110.3 308.47 110.3C287.75 110.3 272.51 96.6199 272.51 76.0299ZM292.7 75.8999C292.7 85.7999 299.08 92.3199 308.47 92.3199C317.86 92.3199 324.11 85.8099 324.11 75.8999C324.11 65.9899 317.73 59.6099 308.47 59.6099C299.21 59.6099 292.7 66.1199 292.7 75.8999Z" fill="currentColor"/>
+<path d="M230.13 72.15H191.53V108.77H171V15H230.68V34.01H191.52V53.65H230.12V72.15H230.13Z" fill="currentColor"/>
+<path d="M269.1 91.54H260.15C258.4 91.54 256.98 90.12 256.98 88.37V15H237.47V96.6C237.47 103.32 242.92 108.77 249.64 108.77H256.99H269.11V91.54H269.1Z" fill="currentColor"/>
+</svg>
+        </div>
+        <div style="font-size:12px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#0041CA; margin-bottom:10px;">
+          India Runs on Voice · Submission Ready
+        </div>
+        <h2 class="serif" style="font-size:66px; line-height:1.0; color:#1A1A1A; letter-spacing:-0.02em;">
+          Thank You.
+        </h2>
+        <p style="font-size:18px; color:#4A4A43; margin-top:12px; line-height:1.45;">
+          Every Indian shopkeeper deserves an AI CFO that speaks their language — built from scratch during the hackathon with zero paid API walls.
+        </p>
+      </div>
+
+      <div class="card" style="background:#1A1A1A; color:#FFFFEB; padding:18px 20px; border-radius:16px;">
+        <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.1em; color:#6BD49F; font-weight:800; margin-bottom:8px;">
+          One-Command Verification for Judges
+        </div>
+        <div class="mono" style="font-size:13.5px; color:#FFFFEB; line-height:1.6;">
+          git clone https://github.com/Aarush-bigO/VoiceKhata.git<br/>
+          cd VoiceKhata &amp;&amp; docker compose up --build<br/>
+          <span style="color:#6BD49F;">→ Live App at http://localhost:3000 (0 secret keys needed)</span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:12px; font-size:11.5px; font-weight:700;">
+        <span style="background:#D6F0E0; color:#034F46; padding:5px 11px; border-radius:8px; border:1px solid #6BD49F;">12/12 Pytest Suites Passed</span>
+        <span style="background:#E3ECFF; color:#00329C; padding:5px 11px; border-radius:8px; border:1px solid #0041CA;">12,361+ Handwritten LOC</span>
+        <span style="background:#FFF3E0; color:#8A4A00; padding:5px 11px; border-radius:8px; border:1px solid #E8902C;">Public MIT Repo</span>
+      </div>
+    </div>
+
+    <!-- 4 Real-Life Editorial Visual Tiles -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:14px; height:5.8in;">
+      <div class="photo-frame"><img src="deck_assets/kirana_merchant.jpg" alt="Kirana Merchant" /></div>
+      <div class="photo-frame" style="background:#0B1320;"><img src="deck_assets/avatars_team_studio.jpg" style="object-fit:contain;" alt="5 3D AI Avatars" /></div>
+      <div class="photo-frame"><img src="deck_assets/textile_merchant_upi.jpg" alt="Textile Store UPI" /></div>
+      <div class="photo-frame"><img src="deck_assets/7f306d9a6785.jpg" alt="India Runs on Voice Bharat" /></div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <span>VoiceKhata · बोल हिसाब (Aarush Bharti)</span>
+    <span>Scaler × Wispr Flow Hackathon 2026</span>
+    <span>Slide 8 / 8</span>
+  </div>
 </section>
 
 </body>
