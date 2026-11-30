@@ -477,11 +477,11 @@ class TtsRequest(BaseModel):
 
 
 PERSONA_TTS_PROFILES: dict[str, dict[str, str]] = {
-    "Riya": {"neural": "hi-IN-SwaraNeural", "voice": "Lekha", "rate": "182"},
-    "Chetana": {"neural": "en-IN-NeerjaExpressiveNeural", "voice": "Tara", "rate": "196"},
-    "Kabir": {"neural": "hi-IN-MadhurNeural", "voice": "Rishi", "rate": "172"},
-    "Meera": {"neural": "en-IN-NeerjaNeural", "voice": "Vani", "rate": "184"},
-    "Kalpana": {"neural": "en-US-AvaMultilingualNeural", "voice": "Samantha", "rate": "176"},
+    "Riya": {"neural": "hi-IN-SwaraNeural", "neural_rate": "-3%", "neural_volume": "+18%", "voice": "Lekha", "rate": "182"},
+    "Chetana": {"neural": "en-IN-NeerjaExpressiveNeural", "neural_rate": "+2%", "neural_volume": "+4%", "voice": "Tara", "rate": "196"},
+    "Kabir": {"neural": "hi-IN-MadhurNeural", "neural_rate": "-4%", "neural_volume": "-18%", "voice": "Rishi", "rate": "172"},
+    "Meera": {"neural": "en-IN-NeerjaNeural", "neural_rate": "-2%", "neural_volume": "+12%", "voice": "Vani", "rate": "184"},
+    "Kalpana": {"neural": "en-US-AvaMultilingualNeural", "neural_rate": "-4%", "neural_volume": "-4%", "voice": "Samantha", "rate": "176"},
 }
 _TTS_CACHE: OrderedDict[tuple[str, str], tuple[bytes, str, str]] = OrderedDict()
 _TTS_CACHE_MAX = 64
@@ -966,11 +966,13 @@ async def process_voice(voice_input: VoiceInput, db: Session = Depends(get_db)):
     return await execute_voice_command(cleaned, voice_input.language, db)
 
 
-async def _synthesize_edge_neural_mp3(spoken: str, neural_voice: str) -> Optional[bytes]:
-    """Synthesize natural human Neural HD speech via Microsoft Edge neural voices."""
+async def _synthesize_edge_neural_mp3(
+    spoken: str, neural_voice: str, rate: str = "+0%", volume: str = "+0%"
+) -> Optional[bytes]:
+    """Synthesize loudness-matched human Neural HD speech via Microsoft Edge neural voices."""
     if edge_tts is None:
         return None
-    comm = edge_tts.Communicate(spoken, neural_voice)
+    comm = edge_tts.Communicate(spoken, neural_voice, rate=rate, volume=volume)
     chunks: list[bytes] = []
     async for msg in comm.stream():
         if msg.get("type") == "audio":
@@ -1045,7 +1047,12 @@ async def synthesize_character_tts(req: TtsRequest):
 
     try:
         audio_bytes = await asyncio.wait_for(
-            _synthesize_edge_neural_mp3(spoken, profile["neural"]),
+            _synthesize_edge_neural_mp3(
+                spoken,
+                profile["neural"],
+                rate=profile.get("neural_rate", "+0%"),
+                volume=profile.get("neural_volume", "+0%"),
+            ),
             timeout=7.5,
         )
     except Exception:

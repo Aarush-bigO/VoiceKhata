@@ -66,7 +66,7 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
       pitch: 1.04,
       rate: 1.0,
       voiceLabel: "Swara · hi-IN",
-      greeting: "Namaste! Main Riya hoon, aapki AI Muneem CFO. Boliye aaj kya hisaab likhna hai?",
+      greeting: "Namaste! Main Riya hoon, aapki Muneem CFO. Boliye, aaj kya hisaab likhna hai?",
     },
     config: {
       url: "/avatars/brunette.glb",
@@ -86,7 +86,7 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
       pitch: 1.12,
       rate: 1.04,
       voiceLabel: "Neerja+ · en-IN",
-      greeting: "Hi! I am Chetana — ready to log your daily sales and fast inventory right away.",
+      greeting: "Hey there! I am Chetana. Tell me any quick sale or stock item, and I will log it right away.",
     },
     config: {
       url: "/avatars/vroid.glb",
@@ -117,7 +117,7 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
       pitch: 0.92,
       rate: 0.98,
       voiceLabel: "Madhur · hi-IN",
-      greeting: "Namaste! Main Kabir hoon. Udhaar vasooli aur PayScore growth ke liye boliye.",
+      greeting: "Namaste! Main Kabir hoon. Udhaar vasooli aur PayScore badhaane ke liye, bas naam boliye.",
     },
     config: {
       url: "/avatars/avatarsdk.glb",
@@ -147,7 +147,7 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
       pitch: 1.06,
       rate: 0.98,
       voiceLabel: "Neerja · en-IN",
-      greeting: "Hello! I am Meera — I handle your GSTR-3B filings, HSN matching, and GST invoices.",
+      greeting: "Hi! I am Meera, handling your GST invoices, HSN matching, and GSTR-3B returns seamlessly.",
     },
     config: {
       url: "/avatars/avaturn.glb",
@@ -179,7 +179,7 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
       pitch: 1.0,
       rate: 0.96,
       voiceLabel: "Ava · Studio",
-      greeting: "Good day! I am Kalpana, your VoiceKhata Bespoke Studio advisor.",
+      greeting: "Good day! I am Kalpana, your studio financial advisor. Ask me for any forecast or team briefing.",
     },
     config: {
       url: "/avatars/mpfb.glb",

@@ -46,6 +46,7 @@ import {
   postBatchEntries,
   postScanSample,
   postVoiceText,
+  preloadCharacterGreetings,
   rejectAgentAction,
   remindCustomer,
   resetDemoData,
@@ -518,7 +519,11 @@ export default function VoiceKhataPage() {
   }, []);
 
   useEffect(() => {
+    const warmTimer = window.setTimeout(() => {
+      preloadCharacterGreetings();
+    }, 1200);
     return () => {
+      window.clearTimeout(warmTimer);
       stopMicMeter();
       if (recognitionRef.current) {
         recognitionRef.current.onresult = null;

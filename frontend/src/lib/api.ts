@@ -10,7 +10,7 @@ import type {
   ParsedVoiceEntities,
   StoreSettings,
 } from "./types";
-import { getPersonaById } from "./avatar/avatarConfig";
+import { AVATAR_PERSONAS, getPersonaById } from "./avatar/avatarConfig";
 
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -301,6 +301,59 @@ function getAvailableVoices(): SpeechSynthesisVoice[] {
 let activeAudioEl: HTMLAudioElement | null = null;
 let activeAudioUrl: string | null = null;
 let speechSeq = 0;
+const clientTtsAudioCache = new Map<string, Blob>();
+const CLIENT_TTS_CACHE_MAX = 32;
+let greetingsPreloaded = false;
+
+function rememberTtsBlob(key: string, blob: Blob) {
+  if (clientTtsAudioCache.has(key)) {
+    clientTtsAudioCache.delete(key);
+  }
+  clientTtsAudioCache.set(key, blob);
+  while (clientTtsAudioCache.size > CLIENT_TTS_CACHE_MAX) {
+    const oldest = clientTtsAudioCache.keys().next().value;
+    if (oldest) clientTtsAudioCache.delete(oldest);
+    else break;
+  }
+}
+
+function fadeInAudio(audio: HTMLAudioElement, targetVolume = 0.94, durationMs = 45) {
+  audio.volume = 0.05;
+  const start = performance.now();
+  const step = (now: number) => {
+    if (activeAudioEl !== audio) return;
+    const t = Math.min(1, (now - start) / durationMs);
+    audio.volume = 0.05 + (targetVolume - 0.05) * t;
+    if (t < 1) window.requestAnimationFrame(step);
+  };
+  window.requestAnimationFrame(step);
+}
+
+export function preloadCharacterGreetings() {
+  if (typeof window === "undefined" || greetingsPreloaded) return;
+  greetingsPreloaded = true;
+  for (const persona of AVATAR_PERSONAS) {
+    const cacheKey = `${persona.id}::${persona.voice.greeting.trim()}`;
+    if (clientTtsAudioCache.has(cacheKey)) continue;
+    fetch(`${API_BASE}/api/tts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: persona.voice.greeting,
+        persona_id: persona.id,
+        language: persona.voice.lang,
+      }),
+    })
+      .then(async (resp) => {
+        if (!resp.ok) return;
+        const blob = await resp.blob();
+        if (blob.size > 0) rememberTtsBlob(cacheKey, blob);
+      })
+      .catch(() => {
+        // Silent background warmup failure is safe to ignore
+      });
+  }
+}
 
 export function stopAllSpeech() {
   speechSeq += 1;
@@ -395,8 +448,48 @@ export function speakAsCharacter(
     onEnd?.();
   };
 
+  const cacheKey = `${personaId}::${text.trim()}`;
+  const playBlob = async (blob: Blob) => {
+    if (seq !== speechSeq) {
+      finish();
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    activeAudioUrl = url;
+    const audio = new Audio(url);
+    activeAudioEl = audio;
+    const safetyId = window.setTimeout(finish, 35000);
+    audio.onended = () => {
+      window.clearTimeout(safetyId);
+      if (seq === speechSeq) stopAllSpeech();
+      finish();
+    };
+    audio.onerror = () => {
+      window.clearTimeout(safetyId);
+      if (seq === speechSeq) {
+        speakWithBrowserFallback(text, personaId, language, seq, finish);
+      } else {
+        finish();
+      }
+    };
+    fadeInAudio(audio);
+    await audio.play();
+  };
+
+  const cachedBlob = clientTtsAudioCache.get(cacheKey);
+  if (cachedBlob) {
+    void playBlob(cachedBlob).catch(() => {
+      if (seq !== speechSeq) {
+        finish();
+        return;
+      }
+      speakWithBrowserFallback(text, personaId, language, seq, finish);
+    });
+    return;
+  }
+
   const controller = new AbortController();
-  const abortTimer = window.setTimeout(() => controller.abort(), 4500);
+  const abortTimer = window.setTimeout(() => controller.abort(), 9000);
 
   fetch(`${API_BASE}/api/tts`, {
     method: "POST",
@@ -408,29 +501,8 @@ export function speakAsCharacter(
       window.clearTimeout(abortTimer);
       if (!resp.ok) throw new Error(`TTS HTTP ${resp.status}`);
       const blob = await resp.blob();
-      if (seq !== speechSeq) {
-        finish();
-        return;
-      }
-      const url = URL.createObjectURL(blob);
-      activeAudioUrl = url;
-      const audio = new Audio(url);
-      activeAudioEl = audio;
-      const safetyId = window.setTimeout(finish, 15000);
-      audio.onended = () => {
-        window.clearTimeout(safetyId);
-        if (seq === speechSeq) stopAllSpeech();
-        finish();
-      };
-      audio.onerror = () => {
-        window.clearTimeout(safetyId);
-        if (seq === speechSeq) {
-          speakWithBrowserFallback(text, personaId, language, seq, finish);
-        } else {
-          finish();
-        }
-      };
-      await audio.play();
+      if (blob.size > 0) rememberTtsBlob(cacheKey, blob);
+      await playBlob(blob);
     })
     .catch(() => {
       window.clearTimeout(abortTimer);

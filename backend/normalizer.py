@@ -143,7 +143,7 @@ class IndicTextNormalizer:
                 placeholders[token] = tag
                 text = text.replace(tag, token)
 
-        # ── Step 3: Strip Markdown formatting symbols ────────────────────
+        # ── Step 3: Strip Markdown & unreadable UI glyphs for smooth speech ──
         # Remove bold/italic markers
         text = re.sub(r"\*{1,3}(.+?)\*{1,3}", r"\1", text)
         # Remove headers
@@ -158,6 +158,18 @@ class IndicTextNormalizer:
         text = re.sub(r"[~]+", "", text)
         # Remove bullet points
         text = re.sub(r"^[-*+]\s+", "", text, flags=re.MULTILINE)
+        # Strip emojis/pictographs so neural TTS never stumbles or clicks
+        text = re.sub(r"[\U00010000-\U0010ffff\u2600-\u27bf\ufe0f]", "", text)
+        # Turn visual dividers / dashes / arrows into natural breath pauses
+        text = re.sub(r"\s*[—–•·|→➔]+\s*", ", ", text)
+        # Spoken expansion for Indian tax & fintech acronyms
+        text = re.sub(r"\bGSTR-3B\b", "G S T R three B", text, flags=re.IGNORECASE)
+        text = re.sub(r"\bGSTR-2B\b", "G S T R two B", text, flags=re.IGNORECASE)
+        text = re.sub(r"\bGSTR-1\b", "G S T R one", text, flags=re.IGNORECASE)
+        text = re.sub(r"\bHSN/SAC\b", "H S N and S A C", text, flags=re.IGNORECASE)
+        text = re.sub(r"\bHSN\b", "H S N", text)
+        text = re.sub(r"\bCFO\b", "C F O", text)
+        text = re.sub(r"\bUPI/Cash\b", "UPI or Cash", text, flags=re.IGNORECASE)
 
         # ── Step 4: Expand Indian currency ───────────────────────────────
         def _expand_rupees(match):
