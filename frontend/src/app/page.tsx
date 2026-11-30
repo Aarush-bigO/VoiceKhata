@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { UnifiedVoiceBar } from "@/components/UnifiedVoiceBar";
+import type { AvatarReactionCue } from "@/components/Avatar3DStage";
 import { BentoTabs, type AppTab } from "@/components/BentoTabs";
 import { AgentControlPlane } from "@/components/AgentControlPlane";
 import { InvoiceModal } from "@/components/InvoiceModal";
@@ -140,6 +141,7 @@ export default function VoiceKhataPage() {
   const [busyCustomerId, setBusyCustomerId] = useState<number | null>(null);
   const [busyAgentLogId, setBusyAgentLogId] = useState<number | null>(null);
   const [busyAgentSlug, setBusyAgentSlug] = useState<string | null>(null);
+  const [avatarReaction, setAvatarReaction] = useState<AvatarReactionCue | null>(null);
 
   const activeTabRef = useRef<AppTab>("khata");
   const analyticsDirtyRef = useRef<{ gst: boolean; forecast: boolean }>({
@@ -165,6 +167,13 @@ export default function VoiceKhataPage() {
   useEffect(() => {
     document.documentElement.lang = language === "hi-IN" ? "hi" : "en-IN";
   }, [language]);
+
+  const triggerAvatarReaction = useCallback(
+    (cue: Omit<AvatarReactionCue, "id">) => {
+      setAvatarReaction({ id: Date.now() + Math.random(), ...cue });
+    },
+    []
+  );
 
   const showToast = useCallback(
     (message: string, tone: ToastState["tone"] = "info", onUndo?: () => Promise<void>) => {
@@ -325,6 +334,7 @@ export default function VoiceKhataPage() {
             if (msg.type === "error") {
               setStage("idle");
               playTransactionChime("error", ttsMutedRef.current);
+              triggerAvatarReaction({ gesture: "thumbdown", emoji: "😬" });
               showToast(msg.detail || "Voice processing error", "error");
               return;
             }
@@ -334,15 +344,23 @@ export default function VoiceKhataPage() {
               setStage("idle");
               setBatchTitle("Confirm Multi-Command Voice Entries");
               setBatchItems(msg.actions);
+              triggerAvatarReaction({ gesture: "handup", mood: "happy", emoji: "🤔" });
               if (msg.response) {
                 setLastVoiceReply(msg.response);
                 maybeSpeak(msg.response);
               }
             } else if (msg.type === "entry_created" || msg.type === "query_result") {
               if (msg.stats) setStats(msg.stats);
+              const hasWarn = Array.isArray(msg.warnings) && msg.warnings.length > 0;
               if (msg.entry) {
                 const isSaleOrPay = msg.entry.entry_type === "sale" || msg.entry.entry_type === "payment";
                 playTransactionChime(isSaleOrPay ? "sale" : "credit", ttsMutedRef.current);
+                triggerAvatarReaction({
+                  gesture: hasWarn ? "shrug" : isSaleOrPay ? "thumbup" : "ok",
+                  mood: hasWarn ? "fear" : isSaleOrPay ? "happy" : "neutral",
+                  emoji: hasWarn ? "😱" : isSaleOrPay ? "😊" : "👍",
+                  speakText: msg.response,
+                });
                 const createdId = msg.entry.id;
                 showToast(
                   `Logged: ${msg.entry.customer_name} • ${formatINR(msg.entry.total_amount)}`,
@@ -352,6 +370,8 @@ export default function VoiceKhataPage() {
                     await loadAllData();
                   }
                 );
+              } else if (msg.response) {
+                triggerAvatarReaction({ gesture: "ok", mood: "happy", speakText: msg.response });
               }
               if (msg.response) {
                 setLastVoiceReply(msg.response);
@@ -385,7 +405,7 @@ export default function VoiceKhataPage() {
       if (reconnectTimer) window.clearTimeout(reconnectTimer);
       wsRef.current?.close();
     };
-  }, [loadAllData, maybeSpeak, showToast]);
+  }, [loadAllData, maybeSpeak, showToast, triggerAvatarReaction]);
 
   const stopMicMeter = useCallback(() => {
     if (audioRafRef.current) window.cancelAnimationFrame(audioRafRef.current);
@@ -465,7 +485,14 @@ export default function VoiceKhataPage() {
         if (res.stats) setStats(res.stats);
         if (res.entry) {
           const isSaleOrPay = res.entry.entry_type === "sale" || res.entry.entry_type === "payment";
+          const hasWarn = Array.isArray(res.warnings) && res.warnings.length > 0;
           playTransactionChime(isSaleOrPay ? "sale" : "credit", ttsMutedRef.current);
+          triggerAvatarReaction({
+            gesture: hasWarn ? "shrug" : isSaleOrPay ? "thumbup" : "ok",
+            mood: hasWarn ? "fear" : isSaleOrPay ? "happy" : "neutral",
+            emoji: hasWarn ? "😱" : isSaleOrPay ? "😊" : "👍",
+            speakText: res.response,
+          });
           const createdId = res.entry.id;
           showToast(
             `Logged: ${res.entry.customer_name} • ${formatINR(res.entry.total_amount)}`,
@@ -475,6 +502,8 @@ export default function VoiceKhataPage() {
               await loadAllData();
             }
           );
+        } else {
+          triggerAvatarReaction({ gesture: "ok", mood: "happy", speakText: res.response });
         }
         setLastVoiceReply(res.response);
         setStage("speaking");
@@ -482,6 +511,7 @@ export default function VoiceKhataPage() {
         await loadAllData();
       } catch (err) {
         setStage("idle");
+        triggerAvatarReaction({ gesture: "thumbdown", emoji: "😬" });
         if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
           showToast(`Validation error: ${err.message}`, "error");
           return;
@@ -491,7 +521,7 @@ export default function VoiceKhataPage() {
         showToast("Backend unreachable — queued locally for auto-sync.", "info");
       }
     },
-    [language, loadAllData, maybeSpeak, showToast]
+    [language, loadAllData, maybeSpeak, showToast, triggerAvatarReaction]
   );
 
   const startVoiceCapture = useCallback(() => {
@@ -654,11 +684,13 @@ export default function VoiceKhataPage() {
       const res = await settleCustomer(id);
       const msg = `${res.customer} ka ${formatINR(res.amount)} jama ho gaya!`;
       setLastVoiceReply(msg);
+      triggerAvatarReaction({ gesture: "namaste", mood: "happy", emoji: "🤩", speakText: msg });
       playTransactionChime("sale", ttsMutedRef.current);
       maybeSpeak(msg);
       showToast(msg, "success");
       await loadAllData();
     } catch {
+      triggerAvatarReaction({ gesture: "thumbdown", emoji: "😬" });
       showToast("Failed to settle customer payment.", "error");
     } finally {
       setBusyCustomerId(null);
@@ -669,6 +701,7 @@ export default function VoiceKhataPage() {
     setBusyCustomerId(id);
     try {
       const res = await remindCustomer(id);
+      triggerAvatarReaction({ gesture: "handup", mood: "neutral", emoji: "👍" });
       showToast(`${res.tone} WhatsApp reminder logged for ${res.customer}`, "success");
       if (res.whatsapp_url) {
         window.open(res.whatsapp_url, "_blank", "noopener,noreferrer");
@@ -685,6 +718,7 @@ export default function VoiceKhataPage() {
     setBusyAgentLogId(logId);
     try {
       const res = await approveAgentAction(logId);
+      triggerAvatarReaction({ gesture: "thumbup", mood: "happy", emoji: "👍" });
       showToast("Agent action approved & dispatched!", "success");
       if (res.whatsapp_url) {
         window.open(res.whatsapp_url, "_blank", "noopener,noreferrer");
@@ -701,6 +735,7 @@ export default function VoiceKhataPage() {
     setBusyAgentLogId(logId);
     try {
       await rejectAgentAction(logId);
+      triggerAvatarReaction({ gesture: "shrug", emoji: "😏" });
       showToast("Agent alert dismissed.", "info");
       await loadAllData();
     } catch {
@@ -714,6 +749,7 @@ export default function VoiceKhataPage() {
     setBusyAgentSlug(slug);
     try {
       const res = await toggleAgentStatus(slug, nextStatus);
+      triggerAvatarReaction({ gesture: nextStatus === "active" ? "ok" : "handup" });
       showToast(`${res.agent.name} ${nextStatus === "paused" ? "paused" : "resumed"}.`, "info");
       await loadAllData();
     } catch (err) {
@@ -727,12 +763,14 @@ export default function VoiceKhataPage() {
     setBusyAgentSlug(slug);
     try {
       const res = await triggerAgentHeartbeat(slug);
+      triggerAvatarReaction({ gesture: "ok", mood: "happy", emoji: "😊" });
       showToast(`${res.agent.name}: ${res.log.action_title}`, "success");
       await loadAllData();
     } catch (err) {
+      triggerAvatarReaction({ gesture: "thumbdown", emoji: "😬" });
       showToast(err instanceof ApiError ? err.message : "Heartbeat failed to run.", "error");
     } finally {
-      setBusyAgentSlug(null);
+      setBusyAgentSlug(slug);
     }
   };
 
@@ -764,6 +802,12 @@ export default function VoiceKhataPage() {
     try {
       const res = await fetchBriefing();
       setLastVoiceReply(res.briefing_text);
+      triggerAvatarReaction({
+        gesture: "namaste",
+        mood: "happy",
+        emoji: "🙏",
+        speakText: res.briefing_text,
+      });
       setStage("speaking");
       maybeSpeak(res.briefing_text, () => setStage("idle"));
     } catch {
@@ -970,6 +1014,7 @@ export default function VoiceKhataPage() {
             transcript={transcript}
             parsed={parsed}
             speechSupported={speechSupported}
+            avatarReaction={avatarReaction}
             voiceInputRef={voiceInputRef}
             onToggleMic={handleToggleMic}
             onStartHoldMic={startVoiceCapture}

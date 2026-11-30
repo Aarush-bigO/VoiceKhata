@@ -1,11 +1,36 @@
 "use client";
 
 import React, { useEffect, useId, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
-import { Camera, FileSpreadsheet, Loader2, Mic, MicOff, Send, Sparkles, Volume2 } from "lucide-react";
+import {
+  Camera,
+  FileSpreadsheet,
+  Loader2,
+  Mic,
+  MicOff,
+  Orbit,
+  Send,
+  Sparkles,
+  UserRound,
+  Volume2,
+} from "lucide-react";
 import { AuraVisualizer } from "./AuraVisualizer";
+import type { AvatarReactionCue } from "./Avatar3DStage";
 import type { ParsedVoiceEntities, VoiceStage } from "@/lib/types";
 import { formatINR } from "@/lib/api";
+
+const Avatar3DStage = dynamic(
+  () => import("./Avatar3DStage").then((m) => m.Avatar3DStage),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="mx-auto flex h-[340px] w-full max-w-4xl items-center justify-center rounded-2xl border border-white/10 bg-[#0d101d] text-xs text-zinc-400">
+        Initializing 3D Avatar Engine...
+      </div>
+    ),
+  }
+);
 
 const HINGLISH_EXAMPLES = [
   "Sharma ji ko 800 rupay ka atta udhaar diya",
@@ -65,6 +90,7 @@ interface UnifiedVoiceBarProps {
   transcript: string;
   parsed: ParsedVoiceEntities | null;
   speechSupported: boolean;
+  avatarReaction?: AvatarReactionCue | null;
   voiceInputRef: React.RefObject<HTMLInputElement>;
   onToggleMic: () => void;
   onStartHoldMic?: () => void;
@@ -80,6 +106,7 @@ export function UnifiedVoiceBar({
   transcript,
   parsed,
   speechSupported,
+  avatarReaction = null,
   voiceInputRef,
   onToggleMic,
   onStartHoldMic,
@@ -88,6 +115,7 @@ export function UnifiedVoiceBar({
   onScanSample,
 }: UnifiedVoiceBarProps) {
   const [textInput, setTextInput] = useState("");
+  const [visualMode, setVisualMode] = useState<"3d" | "orb">("3d");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const holdTimerRef = useRef<number | null>(null);
   const didHoldRef = useRef(false);
@@ -139,8 +167,42 @@ export function UnifiedVoiceBar({
           sales, <span className="text-orange-300 font-medium">udhaar</span>, GST &amp; AI collections in real time.
         </p>
 
-        <div className="mt-5 w-full">
-          <AuraVisualizer stage={stage} audioLevelRef={audioLevelRef} language={language} />
+        {/* Switcher between full 3D TalkingHead Avatar and minimal 2D Aura Orb */}
+        <div className="mt-4 inline-flex items-center gap-1 rounded-xl border border-white/15 bg-black/50 p-1 text-xs">
+          <button
+            type="button"
+            aria-pressed={visualMode === "3d"}
+            onClick={() => setVisualMode("3d")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 font-medium transition ${
+              visualMode === "3d"
+                ? "bg-orange-600 text-white"
+                : "text-zinc-300 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
+            3D Avatar Studio
+          </button>
+          <button
+            type="button"
+            aria-pressed={visualMode === "orb"}
+            onClick={() => setVisualMode("orb")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 font-medium transition ${
+              visualMode === "orb"
+                ? "bg-orange-600 text-white"
+                : "text-zinc-300 hover:bg-white/10 hover:text-white"
+            }`}
+          >
+            <Orbit className="h-3.5 w-3.5" aria-hidden="true" />
+            Classic Orb
+          </button>
+        </div>
+
+        <div className="mt-4 w-full">
+          {visualMode === "3d" ? (
+            <Avatar3DStage stage={stage} reaction={avatarReaction} />
+          ) : (
+            <AuraVisualizer stage={stage} audioLevelRef={audioLevelRef} language={language} />
+          )}
         </div>
 
         {/* Hero Mic Button + Unified Input Pill + Snap-a-Khata */}

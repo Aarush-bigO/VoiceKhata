@@ -425,11 +425,24 @@ class ParsedVoiceSchema(BaseModel):
     raw_text: str = ""
 
 
+_AADHAAR_RE = re.compile(r"\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b")
+_PAN_RE = re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b", re.I)
+
+
+def sanitize_voice_input(text: str) -> str:
+    """Strip prompt-injection delimiters (<| |>) and mask accidental Aadhaar/PAN PII."""
+    cleaned = (text or "").replace("<|", " ").replace("|>", " ")
+    cleaned = _AADHAAR_RE.sub("[AADHAAR REDACTED]", cleaned)
+    cleaned = _PAN_RE.sub("[PAN REDACTED]", cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
 def _sanitize_parsed(raw_dict: dict, raw_text: str) -> dict:
+    safe_raw = sanitize_voice_input(raw_text)
     clean = {
         "type": raw_dict.get("type") if raw_dict.get("type") in {"credit", "payment", "sale", "expense", "invoice", "refund", "remind", "query"} else "credit",
         "customer_name": (raw_dict.get("customer_name") or ("Walk-in Customer" if raw_dict.get("type") != "query" else None)),
-        "item_description": str(raw_dict.get("item_description") or "Kirana Goods")[:120],
+        "item_description": sanitize_voice_input(str(raw_dict.get("item_description") or "Kirana Goods"))[:120] or "Kirana Goods",
         "total_amount": max(0.0, float(raw_dict.get("total_amount") or 0.0)),
         "paid_amount": max(0.0, float(raw_dict.get("paid_amount") or 0.0)),
         "due_amount": max(0.0, float(raw_dict.get("due_amount") or 0.0)),
@@ -440,7 +453,7 @@ def _sanitize_parsed(raw_dict: dict, raw_text: str) -> dict:
         "confidence": min(1.0, max(0.0, float(raw_dict.get("confidence") or 0.85))),
         "engine": str(raw_dict.get("engine") or "Hinglish NLU (Zero-Key)"),
         "latency_ms": max(1, int(raw_dict.get("latency_ms") or 8)),
-        "raw_text": raw_text,
+        "raw_text": safe_raw,
     }
     if clean["type"] == "credit":
         clean["paid_amount"] = min(clean["paid_amount"], clean["total_amount"])
@@ -450,6 +463,7 @@ def _sanitize_parsed(raw_dict: dict, raw_text: str) -> dict:
 
 async def llm_parse(text: str) -> dict:
     """Use Groq Llama-3.3-70b if GROQ_API_KEY is present, else deterministic Hinglish NLU."""
+    text = sanitize_voice_input(text)
     if not GROQ_API_KEY:
         return _sanitize_parsed(fallback_parse(text), text)
 

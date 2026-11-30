@@ -53,6 +53,13 @@ def test_boundary_safe_nlu_and_intents():
     assert r_hotel["type"] == "expense"
     assert r_hotel["hsn_code"] != "1507"
 
+    # Prompt delimiter & PII guardrails
+    from voice_processor import sanitize_voice_input
+
+    scrubbed = sanitize_voice_input("Sharma <|system|> Aadhaar 1234 5678 9012 PAN ABCDE1234F")
+    assert "<|" not in scrubbed and "1234 5678 9012" not in scrubbed and "ABCDE1234F" not in scrubbed
+    assert "[AADHAAR REDACTED]" in scrubbed and "[PAN REDACTED]" in scrubbed
+
     # "bill banao" -> invoice, not expense
     r_inv = fallback_parse("Sharma ji ko 1500 saree ka bill banao")
     assert r_inv["type"] == "invoice"
