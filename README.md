@@ -90,7 +90,7 @@ flowchart TB
         UI["Obsidian Hero Stage & Bento Drawer Tabs"]
         AVATAR["Three.js TalkingHead WebGL Engine (5 GLB Avatars)"]
         STT["Web Speech API (hi-IN / en-IN STT)"]
-        OFFLINE["IndexedDB / localStorage Offline Queue"]
+        OFFLINE["localStorage Offline Queue"]
     end
 
     subgraph BE["Backend Intelligence Core (:8000 - FastAPI)"]
@@ -470,7 +470,7 @@ erDiagram
 * **Safe AST Math Evaluator (`universal_brain.py`):** Computes GST percentages, shop margins, and EMI formulas using a strict Python `ast` whitelist (never `eval()`).
 * **Duplicate & Fraud Watchdog (`watchdog.py`):** Automatically flags identical entries within a 60-minute window, statistical Z-score amount spikes, and odd-hour anomalies.
 * **Human-in-the-Loop Financial Gates:** Multi-command batches open `BatchPreviewDialog` first; credit reminders pause at `awaiting_approval` until clicked by the owner.
-* **Offline PWA Queue & Zero-Key Failover:** Drops gracefully from `Groq` -> Local NLU, `Kokoro-82M` -> `Edge Neural` -> Native TTS, and Cloud -> `IndexedDB`/`localStorage` offline queue.
+* **Offline PWA Queue & Zero-Key Failover:** Drops gracefully from `Groq` -> Local NLU, `Kokoro-82M` -> `Edge Neural` -> Native TTS, and Cloud -> `localStorage` offline queue.
 
 ---
 
