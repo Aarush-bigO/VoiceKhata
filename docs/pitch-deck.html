@@ -41,7 +41,7 @@
     background: var(--cream);
     display: flex;
     flex-direction: column;
-    padding: 0.28in 0.42in 0.24in;
+    padding: 0.20in 0.30in 0.16in;
   }
   .slide:last-child { page-break-after: auto; }
   .serif { font-family: Georgia, "DM Serif Display", "Times New Roman", serif; }
@@ -52,14 +52,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 10px;
+    padding-bottom: 7px;
     border-bottom: 2px solid var(--cobalt);
-    margin-bottom: 14px;
+    margin-bottom: 10px;
   }
   .brand-pair { display: flex; align-items: center; gap: 12px; }
   .brand-x { font-weight: 800; font-size: 16px; color: var(--cobalt); }
   .slide-title-pill {
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 800;
     color: var(--ink);
     letter-spacing: -0.01em;
@@ -68,10 +68,10 @@
     gap: 10px;
   }
   .hack-tag {
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.11em;
+    letter-spacing: 0.1em;
     background: var(--ink);
     color: var(--paper);
     padding: 4px 10px;
@@ -81,7 +81,7 @@
     background: #FFFFFF;
     border: 1.5px solid var(--border);
     border-radius: 14px;
-    padding: 13px 15px;
+    padding: 12px 14px;
     box-shadow: 0 3px 10px rgba(26,26,26,0.04);
   }
   .photo-frame {
@@ -99,11 +99,12 @@
   }
   .footer-bar {
     margin-top: auto;
-    padding-top: 8px;
+    padding-top: 6px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 10.5px;
+    font-size: 11px;
+    font-weight: 600;
     color: var(--muted);
     border-top: 1px solid var(--border);
   }
@@ -111,25 +112,25 @@
   /* SLIDE 1: COVER */
   .cover-top {
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 22px;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 20px;
     background: linear-gradient(135deg, #FFFFEB 0%, #E3ECFF 100%);
     border-radius: 18px;
-    padding: 22px 26px;
+    padding: 18px 22px;
     border: 1.5px solid var(--cobalt);
-    height: 4.02in;
+    height: 4.18in;
     overflow: hidden;
   }
   .cover-mosaic {
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 10px;
+    gap: 9px;
     height: 100%;
     min-height: 0;
   }
   .cover-body {
-    padding: 14px 4px 4px;
+    padding: 10px 2px 4px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -137,39 +138,40 @@
     gap: 10px;
   }
   .cover-meta-line {
-    font-size: 16px;
-    line-height: 1.48;
+    font-size: 17.2px;
+    line-height: 1.46;
     color: var(--ink);
   }
 
   /* STAGE CARDS (Slide 2 & 6) */
   .stage-card {
+    flex: 1;
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 12px;
     background: #FFFFFF;
     border: 2px solid var(--cobalt);
-    border-radius: 18px;
-    padding: 10px 14px;
+    border-radius: 16px;
+    padding: 9px 14px;
     box-shadow: 3px 4px 0 rgba(0,65,202,0.12);
   }
   .stage-icon {
-    width: 38px; height: 38px; border-radius: 10px;
+    width: 40px; height: 40px; border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
-    font-weight: 800; font-size: 14.5px; flex-shrink: 0;
+    font-weight: 800; font-size: 15.5px; flex-shrink: 0;
   }
-  .stage-card h4 { font-size: 13.5px; font-weight: 800; margin-bottom: 2px; }
-  .stage-card p { font-size: 11.4px; line-height: 1.38; color: var(--muted); }
+  .stage-card h4 { font-size: 14.5px; font-weight: 800; margin-bottom: 3px; }
+  .stage-card p { font-size: 12.4px; line-height: 1.38; color: var(--muted); }
 
   /* SLIDE 3 3-COL */
-  .col3 { display: grid; grid-template-columns: 0.95fr 1.05fr 1.0fr; gap: 16px; flex: 1; min-height: 0; }
+  .col3 { display: grid; grid-template-columns: 0.96fr 1.04fr 1.0fr; gap: 13px; flex: 1; min-height: 0; }
   .col-hdr {
-    font-size: 16px; font-weight: 800; padding: 8px 14px; border-radius: 8px;
-    text-align: center; margin-bottom: 10px;
+    font-size: 16.5px; font-weight: 800; padding: 8px 14px; border-radius: 8px;
+    text-align: center; margin-bottom: 0;
   }
 
   /* SLIDE 5 4-PILLAR CARDS */
-  .col4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; flex: 1; min-height: 0; }
+  .col4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; flex: 1; min-height: 0; }
   .pillar-col {
     background: #FFFFFF;
     border: 1.5px solid var(--border);
@@ -179,24 +181,36 @@
     overflow: hidden;
   }
   .pillar-head {
-    padding: 10px 12px;
+    padding: 9px 12px;
     color: #FFFFFF;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 800;
     text-align: center;
   }
-  .pillar-list { padding: 11px 13px; display: flex; flex-direction: column; gap: 8px; font-size: 11.2px; line-height: 1.38; }
+  .pillar-list { padding: 10px 11px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .pillar-item {
+    flex: 1;
+    background: #F7F6F1;
+    border: 1px solid rgba(26,26,26,0.11);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12.4px;
+    line-height: 1.38;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
   .pillar-list strong { color: var(--ink); }
 </style>
 </head>
 <body>
 
 <!-- ══════════════════════ SLIDE 1: COVER ══════════════════════ -->
-<section class="slide" style="padding: 0.34in 0.44in 0.24in;">
+<section class="slide" style="padding: 0.22in 0.30in 0.16in;">
   <div class="cover-top">
     <div style="display:flex; flex-direction:column; justify-content:space-between;">
       <div>
-        <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:12px;">
           <svg style="height:36px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Scaler" viewBox="0 0 190 40" fill="none" xmlns="http://www.w3.org/2000/svg">
 
 <path d="M163.971 32.7039C163.939 32.5947 163.918 32.4828 163.907 32.3697C163.907 27.9482 163.907 23.5264 163.907 19.104C163.907 18.884 163.896 18.6625 163.907 18.4439C163.926 18.1682 164.052 17.911 164.259 17.728C165.162 16.8394 166.07 15.9565 166.968 15.0623C168.751 13.2815 170.531 11.497 172.308 9.70871C172.975 9.04113 173.646 8.3782 174.319 7.71991C174.419 7.637 174.525 7.56247 174.638 7.49707H189.015C189.057 7.61083 189.085 7.72908 189.1 7.84943C189.1 12.3303 189.1 16.8102 189.1 21.2892C189.106 21.3831 189.121 21.4763 189.143 21.5677V22.0092C188.994 22.1763 188.853 22.3518 188.696 22.5106C188.079 23.1327 187.46 23.752 186.838 24.3685C186.047 25.1498 185.246 25.9214 184.459 26.7055C182.59 28.568 180.724 30.4319 178.86 32.2973C178.721 32.4449 178.548 32.5758 178.392 32.7151L163.971 32.7039ZM178.482 31.1288L178.586 31.2026C178.883 30.8753 179.167 30.5341 179.477 30.2207C180.733 28.9626 181.992 27.7092 183.256 26.4604C183.325 26.396 183.38 26.3173 183.415 26.2297C183.451 26.1421 183.467 26.0478 183.462 25.9534C183.456 21.856 183.456 17.7591 183.462 13.6626C183.462 13.6181 183.462 13.5735 183.462 13.5234C183.47 13.3228 183.41 13.2309 183.174 13.2309C179.031 13.2393 174.888 13.2393 170.745 13.2309C170.65 13.2283 170.555 13.246 170.467 13.2827C170.379 13.3194 170.3 13.3744 170.235 13.444C168.756 14.9296 167.276 16.4096 165.795 17.884C165.747 17.9327 165.703 17.987 165.621 18.079H178.486L178.482 31.1288ZM174.164 25.342V22.7989C174.164 22.4382 174.15 22.4229 173.795 22.4229H168.731C168.664 22.4229 168.592 22.4312 168.532 22.4229C168.323 22.4229 168.254 22.5231 168.254 22.7251C168.259 24.4651 168.259 26.2041 168.254 27.9422C168.254 28.1623 168.344 28.2556 168.552 28.2514C168.809 28.2514 169.065 28.2319 169.323 28.2319C170.843 28.2319 172.362 28.2319 173.88 28.2319C174.159 28.2319 174.159 28.2319 174.159 27.945C174.159 27.0759 174.159 26.2064 174.159 25.3364" fill="#0041CA"/>
@@ -224,16 +238,30 @@
         <div style="display:inline-flex; align-items:center; gap:8px; background:#1A1A1A; color:#FFFFEB; padding:5px 12px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:12px;">
           India Runs on Voice · Buildathon 2026
         </div>
-        <h1 class="serif" style="font-size:48px; line-height:1.05; color:#1A1A1A; letter-spacing:-0.02em;">
+        <h1 class="serif" style="font-size:52px; line-height:1.03; color:#1A1A1A; letter-spacing:-0.02em;">
           VoiceKhata <span style="color:#0041CA;">· बोल हिसाब</span>
         </h1>
-        <p style="font-size:17px; color:#3A3A3A; margin-top:8px; font-weight:600;">
+        <p style="font-size:18px; color:#2C2C2C; margin-top:8px; font-weight:600; line-height:1.35;">
           Zero-Key Hinglish Voice AI CFO &amp; 5-Avatar Command Studio for 63M+ Indian SMBs
         </p>
       </div>
-      <div style="display:flex; align-items:center; gap:14px; font-size:12px; color:#4A4A43; font-weight:600;">
-        <span style="background:#D6F0E0; color:#034F46; padding:4px 10px; border-radius:8px; border:1px solid #6BD49F;">Theme: Livelihoods &amp; Small Business</span>
-        <span style="background:#FFFFFF; color:#1A1A1A; padding:4px 10px; border-radius:8px; border:1px solid rgba(26,26,26,0.2);">Docker Compose on :3000 &amp; :8000</span>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+        <div style="background:#fff; border:1px solid rgba(0,65,202,0.25); border-radius:10px; padding:8px 10px;">
+          <div class="mono" style="font-size:17px; font-weight:900; color:#0041CA;">63M+</div>
+          <div style="font-size:11px; font-weight:700; color:#4A4A43;">Target SMBs</div>
+        </div>
+        <div style="background:#fff; border:1px solid rgba(31,111,74,0.3); border-radius:10px; padding:8px 10px;">
+          <div class="mono" style="font-size:17px; font-weight:900; color:#1F6F4A;">&lt;12ms</div>
+          <div style="font-size:11px; font-weight:700; color:#4A4A43;">Zero-Key NLU</div>
+        </div>
+        <div style="background:#fff; border:1px solid rgba(59,33,82,0.28); border-radius:10px; padding:8px 10px;">
+          <div class="mono" style="font-size:17px; font-weight:900; color:#3B2152;">24 kHz</div>
+          <div style="font-size:11px; font-weight:700; color:#4A4A43;">5 Live 3D Voices</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; font-size:12.5px; color:#4A4A43; font-weight:700;">
+        <span style="background:#D6F0E0; color:#034F46; padding:5px 12px; border-radius:8px; border:1px solid #6BD49F;">Theme: Livelihoods &amp; Small Business</span>
+        <span style="background:#FFFFFF; color:#1A1A1A; padding:5px 12px; border-radius:8px; border:1px solid rgba(26,26,26,0.2);">Docker Compose on :3000 &amp; :8000</span>
       </div>
     </div>
 
@@ -355,15 +383,15 @@
 
     <!-- Right Charts + Documentary Reality Photo -->
     <div style="display:flex; flex-direction:column; gap:12px;">
-      <div style="display:grid; grid-template-columns: 1.05fr 0.95fr; gap:12px; height:2.55in;">
+      <div style="display:grid; grid-template-columns: 1.05fr 0.95fr; gap:12px; height:2.75in;">
         <!-- Donut Chart Card -->
         <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
           <div>
-            <div style="font-size:13px; font-weight:800; color:#1A1A1A;">Where Kirana Shop Time &amp; Margin Bleeds</div>
-            <div style="font-size:10px; color:#4A4A43;">Estimated daily friction breakdown per retailer</div>
+            <div style="font-size:14.5px; font-weight:800; color:#1A1A1A;">Where Kirana Shop Time &amp; Margin Bleeds</div>
+            <div style="font-size:11.5px; color:#4A4A43;">Estimated daily friction breakdown per retailer</div>
           </div>
           <div style="display:flex; align-items:center; gap:14px;">
-            <svg viewBox="0 0 120 120" style="width:128px; height:128px; flex-shrink:0;">
+            <svg viewBox="0 0 120 120" style="width:138px; height:138px; flex-shrink:0;">
               <circle cx="60" cy="60" r="44" fill="none" stroke="#E5E7EB" stroke-width="18"/>
               <circle cx="60" cy="60" r="44" fill="none" stroke="#0041CA" stroke-width="18" stroke-dasharray="165 276" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
               <circle cx="60" cy="60" r="44" fill="none" stroke="#1F6F4A" stroke-width="18" stroke-dasharray="69 276" stroke-dashoffset="-165" transform="rotate(-90 60 60)"/>
@@ -371,13 +399,13 @@
               <text x="60" y="57" text-anchor="middle" font-size="16" font-weight="800" fill="#1A1A1A">75%</text>
               <text x="60" y="70" text-anchor="middle" font-size="8" font-weight="700" fill="#4A4A43">UNLOGGED</text>
             </svg>
-            <div style="font-size:11px; display:flex; flex-direction:column; gap:7px;">
-              <div><span style="display:inline-block;width:10px;height:10px;background:#0041CA;border-radius:2px;margin-right:6px;"></span><strong>60%</strong> Unrecorded Credit</div>
-              <div><span style="display:inline-block;width:10px;height:10px;background:#1F6F4A;border-radius:2px;margin-right:6px;"></span><strong>25%</strong> Manual Bill Entry</div>
-              <div><span style="display:inline-block;width:10px;height:10px;background:#E8902C;border-radius:2px;margin-right:6px;"></span><strong>15%</strong> Late GST Recon</div>
+            <div style="font-size:12.5px; display:flex; flex-direction:column; gap:8px;">
+              <div><span style="display:inline-block;width:11px;height:11px;background:#0041CA;border-radius:2px;margin-right:6px;"></span><strong>60%</strong> Unrecorded Credit</div>
+              <div><span style="display:inline-block;width:11px;height:11px;background:#1F6F4A;border-radius:2px;margin-right:6px;"></span><strong>25%</strong> Manual Bill Entry</div>
+              <div><span style="display:inline-block;width:11px;height:11px;background:#E8902C;border-radius:2px;margin-right:6px;"></span><strong>15%</strong> Late GST Recon</div>
             </div>
           </div>
-          <div style="font-size:10.5px; background:#E3ECFF; color:#00329C; padding:6px 10px; border-radius:8px; font-weight:700;">
+          <div style="font-size:11.8px; background:#E3ECFF; color:#00329C; padding:7px 10px; border-radius:8px; font-weight:700;">
             Zero-key voice capture converts chaos into live SQLite ledger rows in &lt;0.6s.
           </div>
         </div>
@@ -385,7 +413,7 @@
         <!-- Real Documentary Photo -->
         <div class="photo-frame" style="height:100%; position:relative;">
           <img src="deck_assets/real/real_bahi_khata.jpg" alt="Genuine Indian handwritten paper bahi-khata ledger register" />
-          <div style="position:absolute; bottom:8px; left:8px; right:8px; background:rgba(26,26,26,0.88); color:#FFFFEB; padding:6px 10px; border-radius:8px; font-size:10.5px; font-weight:600;">
+          <div style="position:absolute; bottom:8px; left:8px; right:8px; background:rgba(26,26,26,0.88); color:#FFFFEB; padding:7px 10px; border-radius:8px; font-size:11.5px; font-weight:600;">
             Reality Today: Handwritten paper bahi-khata registers &amp; manual credit reconciliation
           </div>
         </div>
@@ -395,36 +423,36 @@
       <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <div>
-            <div style="font-size:14px; font-weight:800; color:#1A1A1A;">Top Adoption Barriers in Micro-Retail Accounting Tools</div>
-            <div style="font-size:10.5px; color:#4A4A43;">Why 63M+ Indian SMBs abandon English desktop &amp; API-walled apps</div>
+            <div style="font-size:15.5px; font-weight:800; color:#1A1A1A;">Top Adoption Barriers in Micro-Retail Accounting Tools</div>
+            <div style="font-size:12px; color:#4A4A43;">Why 63M+ Indian SMBs abandon English desktop &amp; API-walled apps</div>
           </div>
-          <span style="font-size:10.5px; font-weight:800; color:#0041CA; background:#E3ECFF; padding:4px 9px; border-radius:999px;">India Runs on Voice</span>
+          <span style="font-size:11.5px; font-weight:800; color:#0041CA; background:#E3ECFF; padding:5px 11px; border-radius:999px;">India Runs on Voice</span>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:10px; margin-top:4px;">
-          <div style="display:grid; grid-template-columns: 2.1in 1fr 48px; align-items:center; gap:10px; font-size:11.5px; font-weight:700;">
-            <span>Hinglish / Regional Speech Friction</span>
-            <div style="background:#ECEAE4; height:18px; border-radius:6px; overflow:hidden;"><div style="width:82%; height:100%; background:#0041CA; border-radius:6px;"></div></div>
+        <div style="display:flex; flex-direction:column; gap:11px;">
+          <div style="display:grid; grid-template-columns: 2.3in 1fr 48px; align-items:center; gap:10px; font-size:12.8px; font-weight:700;">
+            <span>Hinglish / Regional Speech</span>
+            <div style="background:#ECEAE4; height:22px; border-radius:6px; overflow:hidden;"><div style="width:82%; height:100%; background:#0041CA; border-radius:6px;"></div></div>
             <span class="mono">82%</span>
           </div>
-          <div style="display:grid; grid-template-columns: 2.1in 1fr 48px; align-items:center; gap:10px; font-size:11.5px; font-weight:700;">
-            <span>Paid API Key / SaaS Cost Walls</span>
-            <div style="background:#ECEAE4; height:18px; border-radius:6px; overflow:hidden;"><div style="width:74%; height:100%; background:#E8902C; border-radius:6px;"></div></div>
+          <div style="display:grid; grid-template-columns: 2.3in 1fr 48px; align-items:center; gap:10px; font-size:12.8px; font-weight:700;">
+            <span>Paid API Key / SaaS Cost</span>
+            <div style="background:#ECEAE4; height:22px; border-radius:6px; overflow:hidden;"><div style="width:74%; height:100%; background:#E8902C; border-radius:6px;"></div></div>
             <span class="mono">74%</span>
           </div>
-          <div style="display:grid; grid-template-columns: 2.1in 1fr 48px; align-items:center; gap:10px; font-size:11.5px; font-weight:700;">
+          <div style="display:grid; grid-template-columns: 2.3in 1fr 48px; align-items:center; gap:10px; font-size:12.8px; font-weight:700;">
             <span>Awkward Udhaar Collection</span>
-            <div style="background:#ECEAE4; height:18px; border-radius:6px; overflow:hidden;"><div style="width:68%; height:100%; background:#1F6F4A; border-radius:6px;"></div></div>
+            <div style="background:#ECEAE4; height:22px; border-radius:6px; overflow:hidden;"><div style="width:68%; height:100%; background:#1F6F4A; border-radius:6px;"></div></div>
             <span class="mono">68%</span>
           </div>
-          <div style="display:grid; grid-template-columns: 2.1in 1fr 48px; align-items:center; gap:10px; font-size:11.5px; font-weight:700;">
-            <span>Manual HSN &amp; GSTR-3B Errors</span>
-            <div style="background:#ECEAE4; height:18px; border-radius:6px; overflow:hidden;"><div style="width:61%; height:100%; background:#3B2152; border-radius:6px;"></div></div>
+          <div style="display:grid; grid-template-columns: 2.3in 1fr 48px; align-items:center; gap:10px; font-size:12.8px; font-weight:700;">
+            <span>Manual HSN &amp; GSTR-3B</span>
+            <div style="background:#ECEAE4; height:22px; border-radius:6px; overflow:hidden;"><div style="width:61%; height:100%; background:#3B2152; border-radius:6px;"></div></div>
             <span class="mono">61%</span>
           </div>
         </div>
 
-        <div class="serif" style="font-size:16.5px; color:#0041CA; text-align:right; font-style:italic; font-weight:700;">
+        <div class="serif" style="font-size:18px; color:#0041CA; text-align:right; font-style:italic; font-weight:700;">
           "Commerce happens out loud in Hinglish. Accounting finally speaks back."
         </div>
       </div>
@@ -468,81 +496,81 @@
 
   <div class="col3">
     <!-- Col 1: Solution Overview + Platform At A Glance -->
-    <div style="display:flex; flex-direction:column; gap:10px;">
+    <div style="display:flex; flex-direction:column; gap:8px;">
       <div class="col-hdr" style="background:#0041CA; color:#FFFFFF;">Proposed Solution</div>
-      <div class="card" style="font-size:11.8px; line-height:1.45;">
+      <div class="card" style="font-size:13px; line-height:1.45;">
         <strong>VoiceKhata</strong> turns spoken Hindi, Hinglish, or English commands into structured double-entry khata ledgers, GST tax tags, payment reminders, and live CFO financial intelligence — booting cleanly with <strong>zero paid API keys</strong>.
       </div>
 
-      <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; background:#FFFFEB;">
-        <div style="font-size:13px; font-weight:800; color:#1A1A1A; text-align:center;">Platform At A Glance</div>
+      <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; background:#FFFFEB; gap:7px;">
+        <div style="font-size:14.5px; font-weight:800; color:#1A1A1A; text-align:center;">Platform At A Glance</div>
 
         <div style="background:#F0D7FF; border:1px solid #3B2152; border-radius:10px; padding:8px 10px;">
-          <div style="font-size:10px; font-weight:800; color:#3B2152; margin-bottom:5px;">1 · MULTIMODAL INPUT</div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:10.5px; font-weight:700;">
-            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">🎤 Hinglish Speech</div>
-            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">📷 Paper Khata Scan</div>
-            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">➗ GST / FX Prompts</div>
-            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">🌐 Offline PWA Queue</div>
+          <div style="font-size:11.5px; font-weight:800; color:#3B2152; margin-bottom:5px;">1 · MULTIMODAL INPUT</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:11.8px; font-weight:700;">
+            <div style="background:#fff;padding:6px 4px;border-radius:6px;text-align:center;">🎤 Hinglish Speech</div>
+            <div style="background:#fff;padding:6px 4px;border-radius:6px;text-align:center;">📷 Paper Khata Scan</div>
+            <div style="background:#fff;padding:6px 4px;border-radius:6px;text-align:center;">➗ GST / FX Prompts</div>
+            <div style="background:#fff;padding:6px 4px;border-radius:6px;text-align:center;">🌐 Offline PWA Queue</div>
           </div>
         </div>
 
         <div style="background:#D6F0E0; border:1px solid #1F6F4A; border-radius:10px; padding:8px 10px;">
-          <div style="font-size:10px; font-weight:800; color:#034F46; margin-bottom:5px;">2 · VOICEKHATA SOVEREIGN CORE</div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:10.5px; font-weight:700;">
-            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">Indian Numeral NLU</div>
-            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">30,433-Rec Indic KB</div>
-            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">Z-Score Watchdog</div>
-            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">Thompson Bandit</div>
+          <div style="font-size:11.5px; font-weight:800; color:#034F46; margin-bottom:5px;">2 · VOICEKHATA SOVEREIGN CORE</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:11.8px; font-weight:700;">
+            <div style="background:#fff;padding:6px 4px;border-radius:6px;text-align:center;">Indian Numeral NLU</div>
+            <div style="background:#fff;padding:6px 4px;border-radius:6px;text-align:center;">30,433-Rec Indic KB</div>
+            <div style="background:#fff;padding:6px 4px;border-radius:6px;text-align:center;">Z-Score Watchdog</div>
+            <div style="background:#fff;padding:6px 4px;border-radius:6px;text-align:center;">Thompson Bandit</div>
           </div>
         </div>
 
         <div style="background:#E3ECFF; border:1px solid #0041CA; border-radius:10px; padding:8px 10px;">
-          <div style="font-size:10px; font-weight:800; color:#00329C; margin-bottom:5px;">3 · HUMAN-VOICED ACTION</div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:10.5px; font-weight:700;">
-            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">5 Live 3D Avatars</div>
-            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">24kHz Studio Audio</div>
-            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">NPCI UPI + WhatsApp</div>
-            <div style="background:#fff;padding:5px;border-radius:6px;text-align:center;">CGST/SGST Invoices</div>
+          <div style="font-size:11.5px; font-weight:800; color:#00329C; margin-bottom:5px;">3 · HUMAN-VOICED ACTION</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:11.8px; font-weight:700;">
+            <div style="background:#fff;padding:6px 4px;border-radius:6px;text-align:center;">5 Live 3D Avatars</div>
+            <div style="background:#fff;padding:6px 4px;border-radius:6px;text-align:center;">24kHz Studio Audio</div>
+            <div style="background:#fff;padding:6px 4px;border-radius:6px;text-align:center;">NPCI UPI + WhatsApp</div>
+            <div style="background:#fff;padding:6px 4px;border-radius:6px;text-align:center;">CGST/SGST Invoices</div>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Col 2: How It Solves + Target Users -->
-    <div style="display:flex; flex-direction:column; gap:10px;">
+    <div style="display:flex; flex-direction:column; gap:8px;">
       <div class="col-hdr" style="background:#E8902C; color:#1A1A1A;">How It Solves &amp; Who It Is For</div>
       <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
-        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:8px; flex:1;">
-          <div style="background:#F8F6F0; border:1px solid var(--border); border-left:3.5px solid #0041CA; border-radius:10px; padding:9px 11px;">
-            <div style="font-size:12px; font-weight:800; color:#1A1A1A; margin-bottom:2px;">1. Who It Is For · 63M+ Indian SMBs</div>
-            <div style="font-size:11.2px; line-height:1.4; color:#333;">Neighborhood kirana stores (48M+), textile &amp; saree wholesalers (8M+), and rural/tier-2 traders needing zero-typing accounting, GST readiness &amp; loan eligibility.</div>
+        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:7px; flex:1;">
+          <div style="flex:1; background:#F8F6F0; border:1px solid var(--border); border-left:4px solid #0041CA; border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13.2px; font-weight:800; color:#1A1A1A; margin-bottom:2px;">1. Who It Is For · 63M+ Indian SMBs</div>
+            <div style="font-size:12.2px; line-height:1.4; color:#2C2C2C;">Kirana stores (48M+), textile &amp; saree wholesalers (8M+), and rural/tier-2 traders needing zero-typing accounting, GST &amp; formal loans.</div>
           </div>
-          <div style="background:#F8F6F0; border:1px solid var(--border); border-left:3.5px solid #1F6F4A; border-radius:10px; padding:9px 11px;">
-            <div style="font-size:12px; font-weight:800; color:#1A1A1A; margin-bottom:2px;">2. Understands Real Bharat Speech</div>
-            <div style="font-size:11.2px; line-height:1.4; color:#333;">Parses fractional Hinglish &amp; Devanagari numerals (<em>sawa, paune, dedh, dhai, lakh</em>) and multi-clause commands in one breath with 6-second Undo safety.</div>
+          <div style="flex:1; background:#F8F6F0; border:1px solid var(--border); border-left:4px solid #1F6F4A; border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13.2px; font-weight:800; color:#1A1A1A; margin-bottom:2px;">2. Understands Real Bharat Speech</div>
+            <div style="font-size:12.2px; line-height:1.4; color:#2C2C2C;">Parses fractional Hinglish &amp; Devanagari numerals (<em>sawa, paune, dedh, dhai, lakh</em>) and multi-clause commands with 6-second Undo safety.</div>
           </div>
-          <div style="background:#F8F6F0; border:1px solid var(--border); border-left:3.5px solid #E8902C; border-radius:10px; padding:9px 11px;">
-            <div style="font-size:12px; font-weight:800; color:#1A1A1A; margin-bottom:2px;">3. Smart Udhaar Recovery Bandit</div>
-            <div style="font-size:11.2px; line-height:1.4; color:#333;">Contextual Beta Thompson Sampling picks WhatsApp text, voice, or SMS tone + timing and generates pre-filled <code>upi://pay</code> links upon owner approval.</div>
+          <div style="flex:1; background:#F8F6F0; border:1px solid var(--border); border-left:4px solid #E8902C; border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13.2px; font-weight:800; color:#1A1A1A; margin-bottom:2px;">3. Smart Udhaar Recovery Bandit</div>
+            <div style="font-size:12.2px; line-height:1.4; color:#2C2C2C;">Beta Thompson Sampling picks WhatsApp, voice, or SMS tone + timing and generates pre-filled <code>upi://pay</code> links upon owner approval.</div>
           </div>
-          <div style="background:#F8F6F0; border:1px solid var(--border); border-left:3.5px solid #3B2152; border-radius:10px; padding:9px 11px;">
-            <div style="font-size:12px; font-weight:800; color:#1A1A1A; margin-bottom:2px;">4. Universal Open-Knowledge CFO</div>
-            <div style="font-size:11.2px; line-height:1.4; color:#333;">Answers store P&amp;L queries, live Razorpay IFSC bank lookups, FX conversion, GST/EMI formulas &amp; Wikipedia/DDG queries cleanly across all 5 avatars.</div>
+          <div style="flex:1; background:#F8F6F0; border:1px solid var(--border); border-left:4px solid #3B2152; border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13.2px; font-weight:800; color:#1A1A1A; margin-bottom:2px;">4. Universal Open-Knowledge CFO</div>
+            <div style="font-size:12.2px; line-height:1.4; color:#2C2C2C;">Answers P&amp;L queries, live Razorpay IFSC lookups, FX conversion, GST/EMI math &amp; Wikipedia/DDG queries cleanly across all 5 avatars.</div>
           </div>
         </div>
 
         <div style="background:#1A1A1A; color:#FFFFEB; border-radius:10px; padding:10px 12px; display:flex; flex-direction:column; gap:6px;">
-          <div style="display:flex; align-items:center; gap:9px; font-size:11.5px; font-weight:800;">
-            <span style="background:#0041CA;color:#fff;padding:2px 9px;border-radius:999px;font-family:monospace;min-width:58px;text-align:center;">0 Keys</span>
+          <div style="display:flex; align-items:center; gap:9px; font-size:12.5px; font-weight:800;">
+            <span style="background:#0041CA;color:#fff;padding:2px 9px;border-radius:999px;font-family:monospace;min-width:62px;text-align:center;">0 Keys</span>
             <span>Boots cleanly via docker compose up</span>
           </div>
-          <div style="display:flex; align-items:center; gap:9px; font-size:11.5px; font-weight:800;">
-            <span style="background:#1F6F4A;color:#fff;padding:2px 9px;border-radius:999px;font-family:monospace;min-width:58px;text-align:center;">30,433</span>
+          <div style="display:flex; align-items:center; gap:9px; font-size:12.5px; font-weight:800;">
+            <span style="background:#1F6F4A;color:#fff;padding:2px 9px;border-radius:999px;font-family:monospace;min-width:62px;text-align:center;">30,433</span>
             <span>Indexed FMCG, Mandi, UPI &amp; HSN records</span>
           </div>
-          <div style="display:flex; align-items:center; gap:9px; font-size:11.5px; font-weight:800;">
-            <span style="background:#E8902C;color:#1A1A1A;padding:2px 9px;border-radius:999px;font-family:monospace;min-width:58px;text-align:center;">&lt;12ms</span>
+          <div style="display:flex; align-items:center; gap:9px; font-size:12.5px; font-weight:800;">
+            <span style="background:#E8902C;color:#1A1A1A;padding:2px 9px;border-radius:999px;font-family:monospace;min-width:62px;text-align:center;">&lt;12ms</span>
             <span>Deterministic NLU + SQLite WAL write</span>
           </div>
         </div>
@@ -550,29 +578,29 @@
     </div>
 
     <!-- Col 3: Innovation & Uniqueness -->
-    <div style="display:flex; flex-direction:column; gap:10px;">
+    <div style="display:flex; flex-direction:column; gap:8px;">
       <div class="col-hdr" style="background:#1F6F4A; color:#FFFFFF;">Innovation &amp; Uniqueness</div>
       <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
-        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:8px; flex:1;">
-          <div style="background:#E3ECFF; border:1px solid rgba(0,65,202,0.28); border-radius:10px; padding:9px 11px;">
-            <div style="font-size:12px; font-weight:800; color:#00329C; margin-bottom:2px;">🎭 5 Live 3D Avatar Team + Neural Voices</div>
-            <div style="font-size:11.2px; line-height:1.4; color:#1A1A1A;">4 female &amp; 1 male specialists powered locally by 24 kHz uncompressed <strong>Kokoro-82M</strong> with Devanagari prosody + Edge Neural HD fallback (±0.4 dB RMS).</div>
+        <div style="display:flex; flex-direction:column; justify-content:space-between; gap:7px; flex:1;">
+          <div style="flex:1; background:#E3ECFF; border:1px solid rgba(0,65,202,0.28); border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13.2px; font-weight:800; color:#00329C; margin-bottom:2px;">🎭 5 Live 3D Avatar Team + Neural Voices</div>
+            <div style="font-size:12.2px; line-height:1.4; color:#1A1A1A;">4 female &amp; 1 male specialists powered locally by 24 kHz uncompressed <strong>Kokoro-82M</strong> with Devanagari prosody + Edge Neural HD (±0.4 dB RMS).</div>
           </div>
-          <div style="background:#D6F0E0; border:1px solid rgba(31,111,74,0.3); border-radius:10px; padding:9px 11px;">
-            <div style="font-size:12px; font-weight:800; color:#034F46; margin-bottom:2px;">🛡️ Muneem Watchdog &amp; Paperclip Gates</div>
-            <div style="font-size:11.2px; line-height:1.4; color:#1A1A1A;">60-minute duplicate trap, 28-day Z-score spike detector (Z &gt; 2.5σ), agent credit budget caps &amp; mandatory owner approval before customer WhatsApp sends.</div>
+          <div style="flex:1; background:#D6F0E0; border:1px solid rgba(31,111,74,0.3); border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13.2px; font-weight:800; color:#034F46; margin-bottom:2px;">🛡️ Muneem Watchdog &amp; Paperclip Gates</div>
+            <div style="font-size:12.2px; line-height:1.4; color:#1A1A1A;">60-minute duplicate trap, 28-day Z-score spike detector (Z &gt; 2.5σ), agent credit budget caps &amp; owner approval before WhatsApp sends.</div>
           </div>
-          <div style="background:#FFF3E0; border:1px solid rgba(232,144,44,0.38); border-radius:10px; padding:9px 11px;">
-            <div style="font-size:12px; font-weight:800; color:#8A4A00; margin-bottom:2px;">🔒 Local PII Scrubbing &amp; Safe Exports</div>
-            <div style="font-size:11.2px; line-height:1.4; color:#1A1A1A;">Redacts Aadhaar, PAN &amp; phone numbers prior to TTS/telemetry and neutralizes spreadsheet formula injection (<code>=,+,-,@</code>) across CSV exports.</div>
+          <div style="flex:1; background:#FFF3E0; border:1px solid rgba(232,144,44,0.38); border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13.2px; font-weight:800; color:#8A4A00; margin-bottom:2px;">🔒 Local PII Scrubbing &amp; Safe Exports</div>
+            <div style="font-size:12.2px; line-height:1.4; color:#1A1A1A;">Redacts Aadhaar, PAN &amp; phone tokens prior to TTS/telemetry and neutralizes spreadsheet formula injection (<code>=,+,-,@</code>) across CSV exports.</div>
           </div>
-          <div style="background:#F0D7FF; border:1px solid rgba(59,33,82,0.3); border-radius:10px; padding:9px 11px;">
-            <div style="font-size:12px; font-weight:800; color:#3B2152; margin-bottom:2px;">💳 Transaction-Native PayScore Meter</div>
-            <div style="font-size:11.2px; line-height:1.4; color:#1A1A1A;">Live 0–100 creditworthiness index driven by repayment %, digital UPI mix &amp; logging regularity — mapping stores to ₹50K–₹3L MUDRA tiers.</div>
+          <div style="flex:1; background:#F0D7FF; border:1px solid rgba(59,33,82,0.3); border-radius:10px; padding:9px 12px; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13.2px; font-weight:800; color:#3B2152; margin-bottom:2px;">💳 Transaction-Native PayScore Meter</div>
+            <div style="font-size:12.2px; line-height:1.4; color:#1A1A1A;">Live 0–100 creditworthiness index driven by repayment %, digital UPI mix &amp; logging regularity — mapping stores to ₹50K–₹3L MUDRA tiers.</div>
           </div>
         </div>
 
-        <div style="background:#D6F0E0; border:1.5px solid #1F6F4A; border-radius:10px; padding:10px 12px; font-size:11.5px; font-weight:800; color:#034F46; text-align:center;">
+        <div style="background:#D6F0E0; border:1.5px solid #1F6F4A; border-radius:10px; padding:10px 12px; font-size:12.5px; font-weight:800; color:#034F46; text-align:center;">
           Zero-Key Guaranteed · Automatically Upgrades if Groq LLM Key is Set
         </div>
       </div>
@@ -614,100 +642,100 @@
     <div style="font-size:11px; font-weight:700; color:#0041CA;">Bi-Directional WS + REST + MCP</div>
   </div>
 
-  <div style="display:grid; grid-template-columns: 0.31fr 0.69fr; gap:16px; flex:1; min-height:0;">
+  <div style="display:grid; grid-template-columns: 0.32fr 0.68fr; gap:14px; flex:1; min-height:0;">
     <!-- Left Architecture Layers -->
-    <div class="card" style="background:#FFFFEB; display:flex; flex-direction:column; justify-content:space-between;">
-      <div style="font-size:13px; font-weight:800; color:#0041CA; border-bottom:1px solid var(--border); padding-bottom:6px;">5-Layer Architecture</div>
-      <div style="font-size:11.2px; line-height:1.38;">
-        <strong style="color:#0041CA;">1 · 3D Avatar &amp; Audio Edge</strong><br/>
-        Next.js 14 standalone (:3000), Three.js TalkingHead GLB rig, lip-sync visemes, Web Speech API &amp; offline PWA sync queue.
+    <div class="card" style="background:#FFFFEB; display:flex; flex-direction:column; justify-content:space-between; gap:7px; padding:11px 12px;">
+      <div style="font-size:14.5px; font-weight:800; color:#0041CA; border-bottom:1.5px solid rgba(0,65,202,0.2); padding-bottom:5px;">5-Layer Architecture</div>
+      <div style="flex:1; background:#fff; border:1px solid rgba(0,65,202,0.2); border-radius:9px; padding:7px 10px; font-size:12px; line-height:1.36; display:flex; flex-direction:column; justify-content:center;">
+        <strong style="color:#0041CA; font-size:12.8px;">1 · 3D Avatar &amp; Audio Edge</strong>
+        Next.js 14 standalone (:3000), Three.js TalkingHead GLB rig, lip-sync visemes, Web Speech API &amp; offline PWA sync.
       </div>
-      <div style="font-size:11.2px; line-height:1.38;">
-        <strong style="color:#1F6F4A;">2 · Compositional Hinglish NLU</strong><br/>
-        Multi-clause splitter, Indian fractional numerals, HSN/GST classifier + safe AST math/EMI/FX/Wikipedia universal resolver.
+      <div style="flex:1; background:#fff; border:1px solid rgba(31,111,74,0.22); border-radius:9px; padding:7px 10px; font-size:12px; line-height:1.36; display:flex; flex-direction:column; justify-content:center;">
+        <strong style="color:#1F6F4A; font-size:12.8px;">2 · Compositional Hinglish NLU</strong>
+        Multi-clause splitter, Indian fractional numerals, HSN/GST classifier + safe AST math/EMI/FX/Wiki solver.
       </div>
-      <div style="font-size:11.2px; line-height:1.38;">
-        <strong style="color:#8A4A00;">3 · 30,433-Record Indic KB</strong><br/>
-        Indexed FMCG FEFO SKUs, APMC Mandi commodities, NPCI UPI SLAs, cyber-scam defense, Jan Aushadhi &amp; IFSC/FX connectors.
+      <div style="flex:1; background:#fff; border:1px solid rgba(232,144,44,0.3); border-radius:9px; padding:7px 10px; font-size:12px; line-height:1.36; display:flex; flex-direction:column; justify-content:center;">
+        <strong style="color:#8A4A00; font-size:12.8px;">3 · 30,433-Record Indic KB</strong>
+        Indexed FMCG FEFO SKUs, APMC Mandi commodities, NPCI UPI SLAs, cyber defense &amp; IFSC/FX connectors.
       </div>
-      <div style="font-size:11.2px; line-height:1.38;">
-        <strong style="color:#3B2152;">4 · Paperclip Agent Control Plane</strong><br/>
-        Budgeted 5-agent org chart, Z-score anomaly Watchdog, Beta Thompson Bandit &amp; FastMCP JSON-RPC 2.0 tool server.
+      <div style="flex:1; background:#fff; border:1px solid rgba(59,33,82,0.25); border-radius:9px; padding:7px 10px; font-size:12px; line-height:1.36; display:flex; flex-direction:column; justify-content:center;">
+        <strong style="color:#3B2152; font-size:12.8px;">4 · Paperclip Agent Control Plane</strong>
+        Budgeted 5-agent org chart, Z-score anomaly Watchdog, Beta Thompson Bandit &amp; FastMCP JSON-RPC 2.0 server.
       </div>
-      <div style="font-size:11.2px; line-height:1.38;">
-        <strong style="color:#1A1A1A;">5 · SQLite WAL + Studio Audio</strong><br/>
-        Atomic ACID ledger persistence paired with 24 kHz Kokoro-82M / Edge Neural TTS synthesis &amp; 64-entry LRU cache.
+      <div style="flex:1; background:#fff; border:1px solid rgba(26,26,26,0.18); border-radius:9px; padding:7px 10px; font-size:12px; line-height:1.36; display:flex; flex-direction:column; justify-content:center;">
+        <strong style="color:#1A1A1A; font-size:12.8px;">5 · SQLite WAL + Studio Audio</strong>
+        Atomic ACID ledger persistence paired with 24 kHz Kokoro-82M / Edge Neural TTS &amp; 64-entry LRU audio cache.
       </div>
     </div>
 
     <!-- Right: 7-Step Flow + 3 Visual Scene Cards -->
-    <div style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
-      <div class="card" style="padding:12px 14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <div style="font-size:14px; font-weight:800; color:#1A1A1A;">End-to-End Voice-to-Action Methodology Flowchart</div>
-          <span style="font-size:10px; font-weight:800; color:#034F46; background:#D6F0E0; padding:3px 9px; border-radius:999px;">PII-Safe · Offline-Ready · Approved</span>
+    <div style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+      <div class="card" style="padding:11px 13px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="font-size:15.5px; font-weight:800; color:#1A1A1A;">End-to-End Voice-to-Action Methodology Flowchart</div>
+          <span style="font-size:11px; font-weight:800; color:#034F46; background:#D6F0E0; padding:3px 10px; border-radius:999px;">PII-Safe · Offline-Ready · Approved</span>
         </div>
 
-        <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:8px;">
-          <div style="background:#E3ECFF; border:1.5px solid #0041CA; border-radius:10px; padding:8px 6px; text-align:center;">
-            <div class="mono" style="font-size:10px; font-weight:800; color:#0041CA;">01</div>
-            <div style="font-size:10.5px; font-weight:800; margin:3px 0;">Speech / Scan</div>
-            <p style="font-size:9.3px; color:#3A3A3A;">Hindi mic, text dock, or bill photo</p>
+        <div style="display:grid; grid-template-columns: repeat(7, 1fr); gap:7px;">
+          <div style="background:#E3ECFF; border:1.5px solid #0041CA; border-radius:10px; padding:7px 5px; text-align:center;">
+            <div class="mono" style="font-size:11px; font-weight:800; color:#0041CA;">01</div>
+            <div style="font-size:11.5px; font-weight:800; margin:2px 0;">Speech / Scan</div>
+            <p style="font-size:10.3px; color:#2C2C2C;">Hindi mic, dock, or bill scan</p>
           </div>
-          <div style="background:#F0D7FF; border:1.5px solid #3B2152; border-radius:10px; padding:8px 6px; text-align:center;">
-            <div class="mono" style="font-size:10px; font-weight:800; color:#3B2152;">02</div>
-            <div style="font-size:10.5px; font-weight:800; margin:3px 0;">PII Guard</div>
-            <p style="font-size:9.3px; color:#3A3A3A;">Scrub Aadhaar, PAN &amp; phones</p>
+          <div style="background:#F0D7FF; border:1.5px solid #3B2152; border-radius:10px; padding:7px 5px; text-align:center;">
+            <div class="mono" style="font-size:11px; font-weight:800; color:#3B2152;">02</div>
+            <div style="font-size:11.5px; font-weight:800; margin:2px 0;">PII Guard</div>
+            <p style="font-size:10.3px; color:#2C2C2C;">Scrub Aadhaar, PAN &amp; phones</p>
           </div>
-          <div style="background:#D6F0E0; border:1.5px solid #1F6F4A; border-radius:10px; padding:8px 6px; text-align:center;">
-            <div class="mono" style="font-size:10px; font-weight:800; color:#034F46;">03</div>
-            <div style="font-size:10.5px; font-weight:800; margin:3px 0;">Hinglish NLU</div>
-            <p style="font-size:9.3px; color:#3A3A3A;">Clauses, HSN &amp; numeral math</p>
+          <div style="background:#D6F0E0; border:1.5px solid #1F6F4A; border-radius:10px; padding:7px 5px; text-align:center;">
+            <div class="mono" style="font-size:11px; font-weight:800; color:#034F46;">03</div>
+            <div style="font-size:11.5px; font-weight:800; margin:2px 0;">Hinglish NLU</div>
+            <p style="font-size:10.3px; color:#2C2C2C;">Clauses, HSN &amp; numerals</p>
           </div>
-          <div style="background:#FFF3E0; border:1.5px solid #E8902C; border-radius:10px; padding:8px 6px; text-align:center;">
-            <div class="mono" style="font-size:10px; font-weight:800; color:#8A4A00;">04</div>
-            <div style="font-size:10.5px; font-weight:800; margin:3px 0;">SQLite WAL</div>
-            <p style="font-size:9.3px; color:#3A3A3A;">Atomic write + Z-score check</p>
+          <div style="background:#FFF3E0; border:1.5px solid #E8902C; border-radius:10px; padding:7px 5px; text-align:center;">
+            <div class="mono" style="font-size:11px; font-weight:800; color:#8A4A00;">04</div>
+            <div style="font-size:11.5px; font-weight:800; margin:2px 0;">SQLite WAL</div>
+            <p style="font-size:10.3px; color:#2C2C2C;">Atomic write + Z-score check</p>
           </div>
-          <div style="background:#E3ECFF; border:1.5px solid #0041CA; border-radius:10px; padding:8px 6px; text-align:center;">
-            <div class="mono" style="font-size:10px; font-weight:800; color:#0041CA;">05</div>
-            <div style="font-size:10.5px; font-weight:800; margin:3px 0;">5-Agent Brain</div>
-            <p style="font-size:9.3px; color:#3A3A3A;">Watchdog, Bandit &amp; KB solve</p>
+          <div style="background:#E3ECFF; border:1.5px solid #0041CA; border-radius:10px; padding:7px 5px; text-align:center;">
+            <div class="mono" style="font-size:11px; font-weight:800; color:#0041CA;">05</div>
+            <div style="font-size:11.5px; font-weight:800; margin:2px 0;">5-Agent Brain</div>
+            <p style="font-size:10.3px; color:#2C2C2C;">Watchdog, Bandit &amp; KB</p>
           </div>
-          <div style="background:#F0D7FF; border:1.5px solid #3B2152; border-radius:10px; padding:8px 6px; text-align:center;">
-            <div class="mono" style="font-size:10px; font-weight:800; color:#3B2152;">06</div>
-            <div style="font-size:10.5px; font-weight:800; margin:3px 0;">Human Gate</div>
-            <p style="font-size:9.3px; color:#3A3A3A;">Batch confirm &amp; WhatsApp gate</p>
+          <div style="background:#F0D7FF; border:1.5px solid #3B2152; border-radius:10px; padding:7px 5px; text-align:center;">
+            <div class="mono" style="font-size:11px; font-weight:800; color:#3B2152;">06</div>
+            <div style="font-size:11.5px; font-weight:800; margin:2px 0;">Human Gate</div>
+            <p style="font-size:10.3px; color:#2C2C2C;">Batch confirm &amp; UPI gate</p>
           </div>
-          <div style="background:#D6F0E0; border:1.5px solid #1F6F4A; border-radius:10px; padding:8px 6px; text-align:center;">
-            <div class="mono" style="font-size:10px; font-weight:800; color:#034F46;">07</div>
-            <div style="font-size:10.5px; font-weight:800; margin:3px 0;">3D Studio Reply</div>
-            <p style="font-size:9.3px; color:#3A3A3A;">24kHz WAV + lip-sync + UPI</p>
+          <div style="background:#D6F0E0; border:1.5px solid #1F6F4A; border-radius:10px; padding:7px 5px; text-align:center;">
+            <div class="mono" style="font-size:11px; font-weight:800; color:#034F46;">07</div>
+            <div style="font-size:11.5px; font-weight:800; margin:2px 0;">3D Studio Reply</div>
+            <p style="font-size:10.3px; color:#2C2C2C;">24kHz WAV + lip-sync</p>
           </div>
         </div>
 
-        <div style="margin-top:9px; background:#0B0C10; color:#FFFFEB; border-radius:9px; padding:7px 11px; font-size:10.5px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="margin-top:8px; background:#0B0C10; color:#FFFFEB; border-radius:9px; padding:8px 12px; font-size:11.5px; display:flex; justify-content:space-between; align-items:center;">
           <span><strong style="color:#6BD49F;">LIVE TRACE:</strong> <em>"Sold 4200 Basmati Rice to Patel Kirana via GPay"</em></span>
-          <span class="mono" style="color:#A5C0FF;">NLU &lt;12ms → SQLite WAL SALE ₹4,200 → PayScore 96/100 + 24kHz Riya</span>
+          <span class="mono" style="color:#A5C0FF;">NLU &lt;12ms → SQLite SALE ₹4,200 → PayScore 96/100</span>
         </div>
       </div>
 
-      <!-- Bottom 3 Visual Preview Scenes (wider middle aspect ratio for crisp full-bleed Obsidian UI) -->
-      <div style="display:grid; grid-template-columns: 0.84fr 1.48fr 0.84fr; gap:12px; flex:1; min-height:0;">
-        <div class="card" style="padding:10px; display:flex; flex-direction:column; gap:7px;">
-          <div style="font-size:11.5px; font-weight:800; color:#0041CA;">1 · Counter Voice Reality</div>
+      <!-- Bottom 3 Visual Preview Scenes -->
+      <div style="display:grid; grid-template-columns: 0.84fr 1.48fr 0.84fr; gap:11px; flex:1; min-height:0;">
+        <div class="card" style="padding:9px; display:flex; flex-direction:column; gap:6px;">
+          <div style="font-size:12.5px; font-weight:800; color:#0041CA;">1 · Counter Voice Reality</div>
           <div class="photo-frame" style="flex:1;"><img src="deck_assets/real/real_grocery_interaction.jpg" alt="Real Indian neighborhood grocery checkout" /></div>
-          <div style="font-size:10px; color:#4A4A43;">Shopkeepers log sales mid-checkout via Chrome Web Speech or text.</div>
+          <div style="font-size:11.2px; color:#2C2C2C;">Shopkeepers log sales mid-checkout via Chrome Web Speech or text.</div>
         </div>
-        <div class="card" style="padding:10px; display:flex; flex-direction:column; gap:7px;">
-          <div style="font-size:11.5px; font-weight:800; color:#1F6F4A;">2 · Obsidian 3D VoiceKhata Studio (localhost:3000)</div>
+        <div class="card" style="padding:9px; display:flex; flex-direction:column; gap:6px;">
+          <div style="font-size:12.5px; font-weight:800; color:#1F6F4A;">2 · Obsidian 3D VoiceKhata Studio (localhost:3000)</div>
           <div class="photo-frame" style="flex:1; background:#0B0C10;"><img src="deck_assets/real/real_obsidian_hero.jpg" style="object-fit:cover; object-position:center 46%;" alt="Real Obsidian VoiceKhata 3D Studio showing Patel Kirana SALE and PayScore 96/100" /></div>
-          <div style="font-size:10px; color:#4A4A43;">Live Riya 3D WebGL stage, command bar, Undo safety &amp; PayScore telemetry.</div>
+          <div style="font-size:11.2px; color:#2C2C2C;">Live Riya 3D WebGL stage, command bar, Undo safety &amp; PayScore telemetry.</div>
         </div>
-        <div class="card" style="padding:10px; display:flex; flex-direction:column; gap:7px;">
-          <div style="font-size:11.5px; font-weight:800; color:#8A4A00;">3 · Instant NPCI UPI &amp; GST</div>
+        <div class="card" style="padding:9px; display:flex; flex-direction:column; gap:6px;">
+          <div style="font-size:12.5px; font-weight:800; color:#8A4A00;">3 · Instant NPCI UPI &amp; GST</div>
           <div class="photo-frame" style="flex:1;"><img src="deck_assets/real/real_street_vendor.jpg" style="object-position:center 28%;" alt="Real Indian market stall with hanging UPI QR" /></div>
-          <div style="font-size:10px; color:#4A4A43;">1-tap WhatsApp UPI QR reminders &amp; printable CGST/SGST tax invoices.</div>
+          <div style="font-size:11.2px; color:#2C2C2C;">1-tap WhatsApp UPI QR reminders &amp; printable CGST/SGST tax invoices.</div>
         </div>
       </div>
     </div>
@@ -751,56 +779,56 @@
   <div class="col4">
     <div class="pillar-col">
       <div class="pillar-head" style="background:#0041CA;">1 · Frontend &amp; 3D Studio</div>
-      <div class="pillar-list" style="flex:1; justify-content:space-between; font-size:11.5px; line-height:1.42;">
-        <div><strong>Next.js 14 Standalone:</strong> React 18, TypeScript, Tailwind CSS on <code>:3000</code> inside Alpine Docker image.</div>
-        <div><strong>TalkingHead WebGL Engine:</strong> Five GLB avatars (<code>brunette</code>, <code>vroid</code>, <code>avatarsdk</code>, <code>avaturn</code>, <code>mpfb</code>) with 25 morphs &amp; FBX gestures.</div>
-        <div><strong>Browser Voice STT:</strong> Web Speech API (<code>hi-IN</code> &amp; <code>en-IN</code>) runs at $0 directly in Chrome/Brave/Edge.</div>
-        <div><strong>If Cloud / Network Drops:</strong> Offline queue in <code>localStorage</code> buffers entries cleanly and syncs on reconnect.</div>
-        <div style="background:#E3ECFF; border:1px solid rgba(0,65,202,0.3); border-radius:10px; padding:8px 10px;">
-          <div style="font-size:10.5px; font-weight:800; color:#00329C;">RESILIENCE GUARANTEE</div>
-          <div style="font-size:10.5px; color:#1A1A1A; margin-top:2px;">Instant 60fps Obsidian UI loads on cold start in &lt;3s with offline PWA sync queue.</div>
+      <div class="pillar-list">
+        <div class="pillar-item"><div><strong>Next.js 14 Standalone:</strong> React 18, TypeScript &amp; Tailwind CSS on <code>:3000</code> inside an Alpine Docker container.</div></div>
+        <div class="pillar-item"><div><strong>TalkingHead WebGL Engine:</strong> Five GLB avatars (<code>brunette</code>, <code>vroid</code>, <code>avatarsdk</code>, <code>avaturn</code>, <code>mpfb</code>) with 25 morphs &amp; FBX gestures.</div></div>
+        <div class="pillar-item"><div><strong>Browser Voice STT:</strong> Web Speech API (<code>hi-IN</code> &amp; <code>en-IN</code>) runs at $0 directly inside Chrome/Brave/Edge.</div></div>
+        <div class="pillar-item"><div><strong>If Cloud / Network Drops:</strong> Offline queue in <code>localStorage</code> buffers entries cleanly and syncs on reconnect.</div></div>
+        <div style="background:#E3ECFF; border:1px solid rgba(0,65,202,0.35); border-radius:10px; padding:9px 11px;">
+          <div style="font-size:11.5px; font-weight:800; color:#00329C;">RESILIENCE GUARANTEE</div>
+          <div style="font-size:11.5px; color:#1A1A1A; margin-top:2px;">Instant 60fps Obsidian UI loads on cold start in &lt;3s with offline PWA sync queue.</div>
         </div>
       </div>
     </div>
 
     <div class="pillar-col">
       <div class="pillar-head" style="background:#1F6F4A;">2 · Human Voice Synthesis</div>
-      <div class="pillar-list" style="flex:1; justify-content:space-between; font-size:11.5px; line-height:1.42;">
-        <div><strong>Tier 1 — Kokoro-82M FP16:</strong> Open-weight local 24 kHz uncompressed WAV neural voices with Hinglish-Devanagari routing ($0 API cost).</div>
-        <div><strong>Tier 2 — Edge Neural HD:</strong> Zero-key fallback (<code>Swara</code>, <code>Neerja+</code>, <code>Madhur</code>, <code>Neerja</code>, <code>Jenny</code>) bundled cleanly in Docker.</div>
-        <div><strong>Tier 3 — Native OS / Browser TTS:</strong> Automatic fallback to macOS <code>say</code> &amp; browser <code>SpeechSynthesis</code> if offline.</div>
-        <div><strong>Why Cost Can&apos;t Break Us:</strong> Zero dependency on paid ElevenLabs / OpenAI / Cartesia TTS billing walls.</div>
-        <div style="background:#D6F0E0; border:1px solid rgba(31,111,74,0.35); border-radius:10px; padding:8px 10px;">
-          <div style="font-size:10.5px; font-weight:800; color:#034F46;">3-TIER VOICE LADDER</div>
-          <div style="font-size:10.5px; color:#1A1A1A; margin-top:2px;">Kokoro-82M → Edge Neural → Native OS TTS · &lt;150ms auto-failover · $0/mo.</div>
+      <div class="pillar-list">
+        <div class="pillar-item"><div><strong>Tier 1 — Kokoro-82M FP16:</strong> Open-weight local 24 kHz uncompressed WAV neural voices with Hinglish-Devanagari routing ($0 API cost).</div></div>
+        <div class="pillar-item"><div><strong>Tier 2 — Edge Neural HD:</strong> Zero-key fallback (<code>Swara</code>, <code>Neerja+</code>, <code>Madhur</code>, <code>Neerja</code>, <code>Jenny</code>) bundled cleanly in Docker.</div></div>
+        <div class="pillar-item"><div><strong>Tier 3 — Native OS / Browser TTS:</strong> Automatic fallback to macOS <code>say</code> &amp; browser <code>SpeechSynthesis</code> if offline.</div></div>
+        <div class="pillar-item"><div><strong>Why Cost Can&apos;t Break Us:</strong> Zero dependency on paid ElevenLabs / OpenAI / Cartesia TTS billing walls.</div></div>
+        <div style="background:#D6F0E0; border:1px solid rgba(31,111,74,0.4); border-radius:10px; padding:9px 11px;">
+          <div style="font-size:11.5px; font-weight:800; color:#034F46;">3-TIER VOICE LADDER</div>
+          <div style="font-size:11.5px; color:#1A1A1A; margin-top:2px;">Kokoro-82M → Edge Neural → Native OS TTS · &lt;150ms auto-failover · $0/mo.</div>
         </div>
       </div>
     </div>
 
     <div class="pillar-col">
       <div class="pillar-head" style="background:#E8902C; color:#1A1A1A;">3 · Backend AI &amp; Knowledge</div>
-      <div class="pillar-list" style="flex:1; justify-content:space-between; font-size:11.5px; line-height:1.42;">
-        <div><strong>Zero-Key Hinglish NLU:</strong> Deterministic Indian numeral &amp; entity engine handles ~98% of store traffic in <strong>&lt;12ms</strong> at $0.</div>
-        <div><strong>Optional Cloud Upgrade:</strong> Plug in <code>GROQ_API_KEY</code> (Llama-3.3-70B &amp; Whisper) when extra LLM power is desired.</div>
-        <div><strong>If LLM Quotas/Billing Stop:</strong> Seamlessly drops back to local NLU, AST Math/EMI/GST solver, and curated KB with zero <code>401</code> crashes.</div>
-        <div><strong>Sovereign 30,433-Rec DB:</strong> Local in-memory token index + Wikipedia / DDG cached lookup with graceful offline fallback.</div>
-        <div style="background:#FFF3E0; border:1px solid rgba(232,144,44,0.45); border-radius:10px; padding:8px 10px;">
-          <div style="font-size:10.5px; font-weight:800; color:#8A4A00;">NO API KEY = NO PROBLEM</div>
-          <div style="font-size:10.5px; color:#1A1A1A; margin-top:2px;">98% intent coverage runs locally in Python (&lt;12ms); Groq only enhances long-tail prose.</div>
+      <div class="pillar-list">
+        <div class="pillar-item"><div><strong>Zero-Key Hinglish NLU:</strong> Deterministic Indian numeral &amp; entity engine handles ~98% of store traffic in <strong>&lt;12ms</strong> at $0.</div></div>
+        <div class="pillar-item"><div><strong>Optional Cloud Upgrade:</strong> Plug in <code>GROQ_API_KEY</code> (Llama-3.3-70B &amp; Whisper) when extra LLM power is desired.</div></div>
+        <div class="pillar-item"><div><strong>If LLM Quotas/Billing Stop:</strong> Seamlessly drops back to local NLU, AST Math/EMI/GST solver, and curated KB with zero <code>401</code> crashes.</div></div>
+        <div class="pillar-item"><div><strong>Sovereign 30,433-Rec DB:</strong> Local in-memory token index + Wikipedia / DDG cached lookup with graceful offline fallback.</div></div>
+        <div style="background:#FFF3E0; border:1px solid rgba(232,144,44,0.5); border-radius:10px; padding:9px 11px;">
+          <div style="font-size:11.5px; font-weight:800; color:#8A4A00;">NO API KEY = NO PROBLEM</div>
+          <div style="font-size:11.5px; color:#1A1A1A; margin-top:2px;">98% intent coverage runs locally in Python (&lt;12ms); Groq only enhances long-tail prose.</div>
         </div>
       </div>
     </div>
 
     <div class="pillar-col">
       <div class="pillar-head" style="background:#1A1A1A;">4 · Infra, ML &amp; Protocols</div>
-      <div class="pillar-list" style="flex:1; justify-content:space-between; font-size:11.5px; line-height:1.42;">
-        <div><strong>FastAPI + SQLAlchemy 2.0:</strong> SQLite WAL persistence + WebSocket <code>/ws/voice</code> real-time event streaming on <code>:8000</code>.</div>
-        <div><strong>Statistical Watchdog &amp; ML:</strong> In-house Z-score spike audit + persistent Beta-Bernoulli Thompson Sampling Bandit.</div>
-        <div><strong>External Open APIs:</strong> Free Razorpay IFSC + Open FX APIs backed by 600s cache &amp; benchmark offline table.</div>
-        <div><strong>Docker Compose One-Cmd:</strong> Healthchecked containers with <code>.env.example</code> — verified cold public GitHub clone build!</div>
-        <div style="background:#1A1A1A; color:#FFFFEB; border-radius:10px; padding:8px 10px;">
-          <div style="font-size:10.5px; font-weight:800; color:#6BD49F;">PRODUCTION CHECKS</div>
-          <div style="font-size:10.5px; margin-top:2px;">12/12 Pytest suites pass · FastMCP JSON-RPC 2.0 · Zero secret keys required.</div>
+      <div class="pillar-list">
+        <div class="pillar-item"><div><strong>FastAPI + SQLAlchemy 2.0:</strong> SQLite WAL persistence + WebSocket <code>/ws/voice</code> real-time event streaming on <code>:8000</code>.</div></div>
+        <div class="pillar-item"><div><strong>Statistical Watchdog &amp; ML:</strong> In-house Z-score spike audit + persistent Beta-Bernoulli Thompson Sampling Bandit.</div></div>
+        <div class="pillar-item"><div><strong>External Open APIs:</strong> Free Razorpay IFSC + Open FX APIs backed by 600s cache &amp; benchmark offline table.</div></div>
+        <div class="pillar-item"><div><strong>Docker Compose One-Cmd:</strong> Healthchecked containers with <code>.env.example</code> — verified cold public GitHub clone build!</div></div>
+        <div style="background:#1A1A1A; color:#FFFFEB; border-radius:10px; padding:9px 11px;">
+          <div style="font-size:11.5px; font-weight:800; color:#6BD49F;">PRODUCTION CHECKS</div>
+          <div style="font-size:11.5px; margin-top:2px;">12/12 Pytest suites pass · FastMCP JSON-RPC 2.0 · Zero secret keys required.</div>
         </div>
       </div>
     </div>
@@ -841,49 +869,49 @@
     <div style="font-size:11px; font-weight:700; color:#3B2152;">RMS-Leveled ±0.4 dB Studio Team</div>
   </div>
 
-  <div style="display:grid; grid-template-columns: 0.95fr 1.05fr; gap:16px; height:5.78in; min-height:0; overflow:hidden;">
+  <div style="display:grid; grid-template-columns: 0.96fr 1.04fr; gap:14px; flex:1; min-height:0; overflow:hidden;">
     <!-- Left 5 Avatar Persona Cards -->
-    <div style="display:flex; flex-direction:column; justify-content:space-between; gap:6px; height:100%;">
+    <div style="display:flex; flex-direction:column; justify-content:space-between; gap:8px; height:100%;">
       <div class="stage-card" style="border-color:#0041CA;">
         <div class="stage-icon" style="background:#E3ECFF; color:#0041CA;">👩🏽‍💼</div>
         <div>
           <h4>Riya · AI Muneem CFO (Female · Hindi/Hinglish)</h4>
-          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">hf_alpha+af_heart</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">SwaraNeural</code> · Daily P&amp;L briefings, ledger routing &amp; executive strategy.</p>
+          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:11.2px;">hf_alpha+af_heart</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:11.2px;">SwaraNeural</code> · Daily P&amp;L briefings, ledger routing &amp; strategy.</p>
         </div>
       </div>
       <div class="stage-card" style="border-color:#1F6F4A;">
         <div class="stage-icon" style="background:#D6F0E0; color:#034F46;">👩🏽‍💻</div>
         <div>
           <h4>Chetana · Fast Operations Lead (Female · en-IN)</h4>
-          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">af_bella+af_sky</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">NeerjaExpressiveNeural</code> · Lightning counter billing &amp; 4,752-SKU stock margins.</p>
+          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:11.2px;">af_bella+af_sky</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:11.2px;">NeerjaExpressiveNeural</code> · Counter billing &amp; 4,752-SKU stock margins.</p>
         </div>
       </div>
       <div class="stage-card" style="border-color:#1A1A1A;">
         <div class="stage-icon" style="background:#E4E4EA; color:#1A1A1A;">👨🏽‍💼</div>
         <div>
           <h4>Kabir · Udhaar &amp; PayScore Lead (Male · Hindi/Hinglish)</h4>
-          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">hm_omega+am_michael</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">MadhurNeural</code> · Empathetic recovery reminders &amp; EMI/credit coaching.</p>
+          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:11.2px;">hm_omega+am_michael</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:11.2px;">MadhurNeural</code> · Recovery reminders &amp; EMI/credit coaching.</p>
         </div>
       </div>
       <div class="stage-card" style="border-color:#3B2152;">
         <div class="stage-icon" style="background:#F0D7FF; color:#3B2152;">👩🏽‍🔬</div>
         <div>
           <h4>Meera · GST &amp; Tax Analyst (Female · en-IN)</h4>
-          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">bf_emma+af_nicole</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">NeerjaNeural</code> · Automatic HSN tagging, ITC reconciliation &amp; GSTR-3B audits.</p>
+          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:11.2px;">bf_emma+af_nicole</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:11.2px;">NeerjaNeural</code> · HSN tagging, ITC reconciliation &amp; GSTR-3B audits.</p>
         </div>
       </div>
       <div class="stage-card" style="border-color:#E8902C;">
         <div class="stage-icon" style="background:#FFF3E0; color:#8A4A00;">👱🏽‍♀️</div>
         <div>
           <h4>Kalpana · Studio Strategist (Female · en-US)</h4>
-          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">af_heart+af_aoede</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:10.3px;">JennyNeural</code> · 30-day festival liquidity modeling, FX rates &amp; world Q&amp;A.</p>
+          <p>Kokoro <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:11.2px;">af_heart+af_aoede</code> / Edge <code style="background:#F1F0EC;color:#1A1A1A;padding:1px 5px;border-radius:4px;font-size:11.2px;">JennyNeural</code> · 30-day festival liquidity, FX rates &amp; world Q&amp;A.</p>
         </div>
       </div>
     </div>
 
     <!-- Right 5 Real .glb 3D Renders + Live Dashboard Proof -->
     <div style="display:flex; flex-direction:column; gap:10px; height:100%; min-height:0;">
-      <div class="photo-frame" style="height:2.72in; flex-shrink:0; position:relative; background:#0F1422; padding:8px 8px 42px; display:grid; grid-template-columns:repeat(5, 1fr); gap:6px;">
+      <div class="photo-frame" style="height:2.88in; flex-shrink:0; position:relative; background:#0F1422; padding:8px 8px 42px; display:grid; grid-template-columns:repeat(5, 1fr); gap:6px;">
         <div style="position:relative; border-radius:8px; overflow:hidden; border:1px solid rgba(255,255,255,0.18); background:#0F1422;">
           <img src="deck_assets/real/avatar_riya.png" style="object-fit:cover; object-position:center 16%;" alt="Riya brunette.glb 3D model" />
           <div style="position:absolute; bottom:4px; left:4px; right:4px; background:rgba(15,20,34,0.88); color:#FFFFEB; font-size:8.5px; font-weight:800; text-align:center; padding:2px 3px; border-radius:4px;">Riya · brunette.glb</div>
@@ -910,19 +938,19 @@
         </div>
       </div>
 
-      <div style="display:grid; grid-template-columns: 1.28fr 0.72fr; gap:12px; flex:1; min-height:0;">
+      <div style="display:grid; grid-template-columns: 1.24fr 0.76fr; gap:11px; flex:1; min-height:0;">
         <div class="photo-frame" style="height:100%; background:#0B0C10;"><img src="deck_assets/real/real_obsidian_hero.jpg" style="object-fit:cover; object-position:center 46%;" alt="Live Obsidian VoiceKhata UI with Riya, Patel Kirana SALE and PayScore 96/100" /></div>
         <div class="card" style="background:#FFFFEB; display:flex; flex-direction:column; justify-content:space-between; padding:11px 12px;">
-          <div style="font-size:12.5px; font-weight:800; color:#0041CA;">Universal Prompt Engine</div>
-          <p style="font-size:10.5px; line-height:1.38; color:#2C2C2C;">
+          <div style="font-size:14px; font-weight:800; color:#0041CA;">Universal Prompt Engine</div>
+          <p style="font-size:12px; line-height:1.4; color:#2C2C2C;">
             Switch to any character and speak <strong>sales</strong>, <strong>18% GST</strong>, <strong>EMI</strong>, <strong>USD/INR</strong>, or <strong>open trivia</strong>:
           </p>
-          <div style="display:flex; flex-direction:column; gap:4px; font-size:9.8px; font-weight:700;">
-            <span style="background:#fff; border:1px solid var(--border); padding:3px 7px; border-radius:6px;">"Sharma ji ko 800 atta udhaar diya"</span>
-            <span style="background:#fff; border:1px solid var(--border); padding:3px 7px; border-radius:6px;">"4200 Basmati Rice via GPay"</span>
-            <span style="background:#fff; border:1px solid var(--border); padding:3px 7px; border-radius:6px;">"Aaj kaisa raha? · PayScore?"</span>
+          <div style="display:flex; flex-direction:column; gap:5px; font-size:11.2px; font-weight:700;">
+            <span style="background:#fff; border:1px solid var(--border); padding:4px 8px; border-radius:6px;">"Sharma ji ko 800 atta udhaar diya"</span>
+            <span style="background:#fff; border:1px solid var(--border); padding:4px 8px; border-radius:6px;">"4200 Basmati Rice via GPay"</span>
+            <span style="background:#fff; border:1px solid var(--border); padding:4px 8px; border-radius:6px;">"Aaj kaisa raha? · PayScore?"</span>
           </div>
-          <div style="background:#D6F0E0; border:1px solid #1F6F4A; border-radius:8px; padding:6px 8px; font-size:10px; font-weight:800; color:#034F46; text-align:center;">
+          <div style="background:#D6F0E0; border:1px solid #1F6F4A; border-radius:8px; padding:7px 8px; font-size:11.2px; font-weight:800; color:#034F46; text-align:center;">
             ⚡ Pre-Warmed Cache + Natural RMS
           </div>
         </div>
@@ -965,75 +993,75 @@
     <div style="font-size:11px; font-weight:700; color:#8A4A00;">Zero Hardware · WhatsApp Viral Loop</div>
   </div>
 
-  <div style="display:grid; grid-template-columns: 1.38fr 0.62fr; gap:16px; flex:1; min-height:0;">
+  <div style="display:grid; grid-template-columns: 1.38fr 0.62fr; gap:14px; flex:1; min-height:0;">
     <!-- Left Structured 10-Point GTM Matrix matching Slide 7 layout -->
     <div style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-      <div style="display:grid; grid-template-columns: 1fr 0.76fr 1fr; gap:10px; align-items:stretch; flex:1;">
+      <div style="display:grid; grid-template-columns: 1fr 0.78fr 1fr; gap:10px; align-items:stretch; flex:1;">
         <!-- Left 01-04 -->
         <div style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
-          <div class="card" style="padding:10px 12px; border-left:4px solid #0041CA;">
-            <div style="font-size:12px; font-weight:800; color:#0041CA;">01 · 63M+ Indian SMBs (TAM)</div>
-            <p style="font-size:10.5px; color:#4A4A43; margin-top:2px;">Kiranas, textile shops, pharmacies &amp; local distributors across Tier 1–4 India.</p>
+          <div class="card" style="flex:1; padding:9px 12px; border-left:4px solid #0041CA; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13px; font-weight:800; color:#0041CA;">01 · 63M+ Indian SMBs (TAM)</div>
+            <p style="font-size:11.6px; color:#2C2C2C; margin-top:2px; line-height:1.35;">Kiranas, textile shops, pharmacies &amp; distributors across Tier 1–4 India.</p>
           </div>
-          <div class="card" style="padding:10px 12px; border-left:4px solid #1F6F4A;">
-            <div style="font-size:12px; font-weight:800; color:#1F6F4A;">02 · 18M+ Voice Retailers (SAM)</div>
-            <p style="font-size:10.5px; color:#4A4A43; margin-top:2px;">Smartphone + UPI QR merchants seeking faster khata &amp; GST tracking.</p>
+          <div class="card" style="flex:1; padding:9px 12px; border-left:4px solid #1F6F4A; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13px; font-weight:800; color:#1F6F4A;">02 · 18M+ Voice Retailers (SAM)</div>
+            <p style="font-size:11.6px; color:#2C2C2C; margin-top:2px; line-height:1.35;">Smartphone + UPI QR merchants seeking faster khata &amp; GST tracking.</p>
           </div>
-          <div class="card" style="padding:10px 12px; border-left:4px solid #3B2152;">
-            <div style="font-size:12px; font-weight:800; color:#3B2152;">03 · $0/mo Core COGS</div>
-            <p style="font-size:10.5px; color:#4A4A43; margin-top:2px;">Zero-key Hinglish NLU &amp; local PWA keep core accounting free forever.</p>
+          <div class="card" style="flex:1; padding:9px 12px; border-left:4px solid #3B2152; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13px; font-weight:800; color:#3B2152;">03 · $0/mo Core COGS</div>
+            <p style="font-size:11.6px; color:#2C2C2C; margin-top:2px; line-height:1.35;">Zero-key Hinglish NLU &amp; local PWA keep core accounting free forever.</p>
           </div>
-          <div class="card" style="padding:10px 12px; border-left:4px solid #E8902C;">
-            <div style="font-size:12px; font-weight:800; color:#8A4A00;">04 · 30,433-Rec Offline KB</div>
-            <p style="font-size:10.5px; color:#4A4A43; margin-top:2px;">Instant mandi rates, UPI errors &amp; FEFO shelf alerts work without paid APIs.</p>
+          <div class="card" style="flex:1; padding:9px 12px; border-left:4px solid #E8902C; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13px; font-weight:800; color:#8A4A00;">04 · 30,433-Rec Offline KB</div>
+            <p style="font-size:11.6px; color:#2C2C2C; margin-top:2px; line-height:1.35;">Instant mandi rates, UPI errors &amp; FEFO shelf alerts work without paid APIs.</p>
           </div>
         </div>
 
         <!-- Center Engine Hub -->
-        <div style="display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:8px; padding:4px 0;">
-          <div style="background:#E3ECFF; border:1.5px solid #0041CA; color:#00329C; border-radius:10px; padding:8px 10px; font-size:10.5px; font-weight:800; text-align:center; width:100%;">
-            09 · Organic CAC ≈ ₹0 via WhatsApp QR
+        <div style="display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="background:#E3ECFF; border:1.5px solid #0041CA; color:#00329C; border-radius:10px; padding:9px 10px; font-size:11.5px; font-weight:800; text-align:center; width:100%;">
+            09 · Organic CAC ≈ ₹0 via WhatsApp QR Viral Bills
           </div>
-          <div style="width:176px; height:176px; border-radius:50%; background:linear-gradient(135deg,#FFFFEB,#E3ECFF); border:4px solid #0041CA; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:14px; box-shadow:0 8px 20px rgba(0,65,202,0.16);">
-            <div style="font-size:14.5px; font-weight:900; color:#1A1A1A;">VoiceKhata Growth Flywheel</div>
-            <div style="font-size:10.5px; color:#0041CA; font-weight:800; margin-top:4px;">Merchants + CAs + NBFCs</div>
-            <div style="font-size:9.5px; color:#1F6F4A; font-weight:800; margin-top:4px;">₹0 Core → ₹149 Pro → 1.5% Take</div>
+          <div style="width:196px; height:196px; border-radius:50%; background:linear-gradient(135deg,#FFFFEB,#E3ECFF); border:4px solid #0041CA; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:16px; box-shadow:0 8px 20px rgba(0,65,202,0.16);">
+            <div style="font-size:16.5px; font-weight:900; color:#1A1A1A; line-height:1.15;">VoiceKhata Growth Flywheel</div>
+            <div style="font-size:11.8px; color:#0041CA; font-weight:800; margin-top:6px;">Merchants + CAs + NBFCs</div>
+            <div style="font-size:10.8px; color:#1F6F4A; font-weight:800; margin-top:5px;">₹0 Core → ₹149 Pro → 1.5% Take</div>
           </div>
-          <div style="background:#1A1A1A; color:#FFFFEB; border-radius:10px; padding:8px 10px; font-size:10.5px; font-weight:700; text-align:center; width:100%;">
+          <div style="background:#1A1A1A; color:#FFFFEB; border-radius:10px; padding:9px 10px; font-size:11.5px; font-weight:700; text-align:center; width:100%;">
             10 · Verified 12/12 Pytest + Live GitHub Repo
           </div>
         </div>
 
         <!-- Right 05-08 Launch Phases -->
         <div style="display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
-          <div class="card" style="padding:10px 12px; border-right:4px solid #0041CA;">
-            <div style="font-size:12px; font-weight:800; color:#0041CA;">05 · Phase 1 (M1–M3): Cluster Pilots</div>
-            <p style="font-size:10.5px; color:#4A4A43; margin-top:2px;">Deploy countertop QR + PWA onboarding across 2–3 dense Jaipur &amp; Mumbai markets.</p>
+          <div class="card" style="flex:1; padding:9px 12px; border-right:4px solid #0041CA; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13px; font-weight:800; color:#0041CA;">05 · Phase 1 (M1–M3): Cluster Pilots</div>
+            <p style="font-size:11.6px; color:#2C2C2C; margin-top:2px; line-height:1.35;">Deploy countertop QR + PWA onboarding across 2–3 dense Jaipur &amp; Mumbai markets.</p>
           </div>
-          <div class="card" style="padding:10px 12px; border-right:4px solid #1F6F4A;">
-            <div style="font-size:12px; font-weight:800; color:#1F6F4A;">06 · Phase 2 (M4–M8): Viral Loop</div>
-            <p style="font-size:10.5px; color:#4A4A43; margin-top:2px;">Every owner-approved WhatsApp UPI bill spreads VoiceKhata to buyer &amp; supplier stores.</p>
+          <div class="card" style="flex:1; padding:9px 12px; border-right:4px solid #1F6F4A; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13px; font-weight:800; color:#1F6F4A;">06 · Phase 2 (M4–M8): Viral Loop</div>
+            <p style="font-size:11.6px; color:#2C2C2C; margin-top:2px; line-height:1.35;">Every owner-approved WhatsApp UPI bill spreads VoiceKhata to buyer &amp; supplier stores.</p>
           </div>
-          <div class="card" style="padding:10px 12px; border-right:4px solid #3B2152;">
-            <div style="font-size:12px; font-weight:800; color:#3B2152;">07 · CA Partner GSTR-3B Funnel</div>
-            <p style="font-size:10.5px; color:#4A4A43; margin-top:2px;">Co-distribute sanitized GSTR CSV bundles with local tax practitioners.</p>
+          <div class="card" style="flex:1; padding:9px 12px; border-right:4px solid #3B2152; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13px; font-weight:800; color:#3B2152;">07 · CA Partner GSTR-3B Funnel</div>
+            <p style="font-size:11.6px; color:#2C2C2C; margin-top:2px; line-height:1.35;">Co-distribute sanitized GSTR CSV bundles with local tax practitioners.</p>
           </div>
-          <div class="card" style="padding:10px 12px; border-right:4px solid #E8902C;">
-            <div style="font-size:12px; font-weight:800; color:#8A4A00;">08 · Phase 3 (M9–M18): Credit Rails</div>
-            <p style="font-size:10.5px; color:#4A4A43; margin-top:2px;">Partner NBFCs offer pre-approved MUDRA/SVANidhi capital backed by PayScore.</p>
+          <div class="card" style="flex:1; padding:9px 12px; border-right:4px solid #E8902C; display:flex; flex-direction:column; justify-content:center;">
+            <div style="font-size:13px; font-weight:800; color:#8A4A00;">08 · Phase 3 (M9–M18): Credit Rails</div>
+            <p style="font-size:11.6px; color:#2C2C2C; margin-top:2px; line-height:1.35;">Partner NBFCs offer pre-approved MUDRA/SVANidhi capital backed by PayScore.</p>
           </div>
         </div>
       </div>
 
       <!-- Bottom Revenue Cards -->
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
-        <div class="card" style="background:#E3ECFF; border-color:#0041CA; padding:10px 14px;">
-          <div style="font-size:12.5px; font-weight:800; color:#00329C;">Freemium Forever → Pro SaaS (₹0 → ₹149/mo)</div>
-          <p style="font-size:10.5px; color:#1A1A1A; margin-top:2px;">Free zero-key ledger forever; Pro tier unlocks multi-staff sync, Cloud LLM voice boost &amp; automated Meta WhatsApp webhooks.</p>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:11px;">
+        <div class="card" style="background:#E3ECFF; border-color:#0041CA; padding:11px 14px;">
+          <div style="font-size:13.5px; font-weight:800; color:#00329C;">Freemium Forever → Pro SaaS (₹0 → ₹149/mo)</div>
+          <p style="font-size:11.6px; color:#1A1A1A; margin-top:3px; line-height:1.35;">Free zero-key ledger forever; Pro unlocks multi-staff sync, Cloud LLM voice boost &amp; automated Meta WhatsApp webhooks.</p>
         </div>
-        <div class="card" style="background:#D6F0E0; border-color:#1F6F4A; padding:10px 14px;">
-          <div style="font-size:12.5px; font-weight:800; color:#034F46;">Embedded PayScore Credit Origination (1.5% Take)</div>
-          <p style="font-size:10.5px; color:#1A1A1A; margin-top:2px;">85%+ gross margin on NBFC working-capital referrals using verified digital UPI + repayment discipline telemetry.</p>
+        <div class="card" style="background:#D6F0E0; border-color:#1F6F4A; padding:11px 14px;">
+          <div style="font-size:13.5px; font-weight:800; color:#034F46;">Embedded PayScore Credit Origination (1.5% Take)</div>
+          <p style="font-size:11.6px; color:#1A1A1A; margin-top:3px; line-height:1.35;">85%+ gross margin on NBFC working-capital referrals using verified digital UPI + repayment discipline telemetry.</p>
         </div>
       </div>
     </div>
@@ -1041,20 +1069,20 @@
     <!-- Right ROI Case + Real Life Textile Photo -->
     <div style="display:flex; flex-direction:column; gap:10px;">
       <div class="photo-frame" style="height:2.15in;"><img src="deck_assets/real/real_textile_shopkeeper.jpg" style="object-position:center 22%;" alt="Real Indian textile merchant in showroom" /></div>
-      <div class="card" style="flex:1; background:#E8902C; color:#1A1A1A; border:none; display:flex; flex-direction:column; justify-content:space-between; padding:15px;">
+      <div class="card" style="flex:1; background:#E8902C; color:#1A1A1A; border:none; display:flex; flex-direction:column; justify-content:space-between; padding:14px 16px;">
         <div>
-          <div style="font-size:15px; font-weight:900; margin-bottom:6px;">Real Shopkeeper ROI Case</div>
-          <p style="font-size:11.3px; line-height:1.45; font-weight:500;">
+          <div style="font-size:16.5px; font-weight:900; margin-bottom:5px;">Real Shopkeeper ROI Case</div>
+          <p style="font-size:12.4px; line-height:1.42; font-weight:600;">
             A Jaipur textile merchant checks out customers manually and forgets ₹12,000/month in slow credit. With <strong>VoiceKhata</strong>:
           </p>
         </div>
-        <ul style="font-size:11px; line-height:1.45; padding-left:16px; font-weight:700;">
+        <ul style="font-size:12px; line-height:1.42; padding-left:17px; font-weight:700; display:flex; flex-direction:column; gap:5px;">
           <li>Speaks <em>"Priya Textiles se sawa teen hazaar UPI mila"</em> in 2 sec</li>
           <li>Watchdog blocks duplicate ₹4,500 billing before loss</li>
           <li>Kabir drafts polite WhatsApp UPI link (2x faster recovery)</li>
-          <li>PayScore 76/100 unlocks ₹1.5L working-capital headroom</li>
+          <li>PayScore 76–96/100 unlocks ₹1.5L working-capital headroom</li>
         </ul>
-        <div style="background:#1A1A1A; color:#FFFFEB; border-radius:8px; padding:7px 10px; font-size:11px; font-weight:800; text-align:center;">
+        <div style="background:#1A1A1A; color:#FFFFEB; border-radius:8px; padding:8px 10px; font-size:12px; font-weight:800; text-align:center;">
           Zero Hardware · Starts Under 60 Seconds
         </div>
       </div>
@@ -1069,11 +1097,11 @@
 </section>
 
 <!-- ══════════════════════ SLIDE 8: THANK YOU & DOCKER RUN ══════════════════════ -->
-<section class="slide" style="padding:0.42in 0.48in 0.24in;">
-  <div style="display:grid; grid-template-columns: 1.05fr 0.95fr; gap:26px; flex:1; align-items:center;">
-    <div style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+<section class="slide" style="padding:0.28in 0.34in 0.18in;">
+  <div style="display:grid; grid-template-columns: 1.05fr 0.95fr; gap:22px; flex:1; align-items:stretch;">
+    <div style="display:flex; flex-direction:column; justify-content:space-between; gap:10px; height:100%;">
       <div>
-        <div style="display:flex; align-items:center; gap:14px; margin-bottom:24px;">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
           <svg style="height:36px;width:auto;display:block;color:#1A1A1A;" role="img" aria-label="Scaler" viewBox="0 0 190 40" fill="none" xmlns="http://www.w3.org/2000/svg">
 
 <path d="M163.971 32.7039C163.939 32.5947 163.918 32.4828 163.907 32.3697C163.907 27.9482 163.907 23.5264 163.907 19.104C163.907 18.884 163.896 18.6625 163.907 18.4439C163.926 18.1682 164.052 17.911 164.259 17.728C165.162 16.8394 166.07 15.9565 166.968 15.0623C168.751 13.2815 170.531 11.497 172.308 9.70871C172.975 9.04113 173.646 8.3782 174.319 7.71991C174.419 7.637 174.525 7.56247 174.638 7.49707H189.015C189.057 7.61083 189.085 7.72908 189.1 7.84943C189.1 12.3303 189.1 16.8102 189.1 21.2892C189.106 21.3831 189.121 21.4763 189.143 21.5677V22.0092C188.994 22.1763 188.853 22.3518 188.696 22.5106C188.079 23.1327 187.46 23.752 186.838 24.3685C186.047 25.1498 185.246 25.9214 184.459 26.7055C182.59 28.568 180.724 30.4319 178.86 32.2973C178.721 32.4449 178.548 32.5758 178.392 32.7151L163.971 32.7039ZM178.482 31.1288L178.586 31.2026C178.883 30.8753 179.167 30.5341 179.477 30.2207C180.733 28.9626 181.992 27.7092 183.256 26.4604C183.325 26.396 183.38 26.3173 183.415 26.2297C183.451 26.1421 183.467 26.0478 183.462 25.9534C183.456 21.856 183.456 17.7591 183.462 13.6626C183.462 13.6181 183.462 13.5735 183.462 13.5234C183.47 13.3228 183.41 13.2309 183.174 13.2309C179.031 13.2393 174.888 13.2393 170.745 13.2309C170.65 13.2283 170.555 13.246 170.467 13.2827C170.379 13.3194 170.3 13.3744 170.235 13.444C168.756 14.9296 167.276 16.4096 165.795 17.884C165.747 17.9327 165.703 17.987 165.621 18.079H178.486L178.482 31.1288ZM174.164 25.342V22.7989C174.164 22.4382 174.15 22.4229 173.795 22.4229H168.731C168.664 22.4229 168.592 22.4312 168.532 22.4229C168.323 22.4229 168.254 22.5231 168.254 22.7251C168.259 24.4651 168.259 26.2041 168.254 27.9422C168.254 28.1623 168.344 28.2556 168.552 28.2514C168.809 28.2514 169.065 28.2319 169.323 28.2319C170.843 28.2319 172.362 28.2319 173.88 28.2319C174.159 28.2319 174.159 28.2319 174.159 27.945C174.159 27.0759 174.159 26.2064 174.159 25.3364" fill="#0041CA"/>
@@ -1098,48 +1126,48 @@
 <path d="M269.1 91.54H260.15C258.4 91.54 256.98 90.12 256.98 88.37V15H237.47V96.6C237.47 103.32 242.92 108.77 249.64 108.77H256.99H269.11V91.54H269.1Z" fill="currentColor"/>
 </svg>
         </div>
-        <div style="font-size:12px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#0041CA; margin-bottom:6px;">
+        <div style="font-size:12.5px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#0041CA; margin-bottom:4px;">
           India Runs on Voice · Submission Ready
         </div>
-        <h2 class="serif" style="font-size:56px; line-height:1.0; color:#1A1A1A; letter-spacing:-0.02em;">
+        <h2 class="serif" style="font-size:66px; line-height:1.0; color:#1A1A1A; letter-spacing:-0.02em;">
           Thank You.
         </h2>
-        <p style="font-size:15.5px; color:#4A4A43; margin-top:8px; line-height:1.4;">
+        <p style="font-size:17.5px; color:#2C2C2C; margin-top:8px; line-height:1.4; font-weight:500;">
           Every Indian shopkeeper deserves an AI CFO that speaks their language — built from scratch during the hackathon with zero paid API walls.
         </p>
       </div>
 
-      <div class="card" style="background:#FFFFEB; border:1.5px solid #0041CA; padding:12px 15px; border-radius:14px;">
-        <div style="font-size:10.5px; text-transform:uppercase; letter-spacing:0.08em; color:#0041CA; font-weight:800; margin-bottom:6px;">
+      <div class="card" style="background:#FFFFEB; border:1.5px solid #0041CA; padding:13px 16px; border-radius:14px;">
+        <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:#0041CA; font-weight:800; margin-bottom:7px;">
           30-Second Judge Live Walkthrough
         </div>
-        <div style="display:flex; flex-direction:column; gap:4px; font-size:11.5px; color:#1A1A1A;">
+        <div style="display:flex; flex-direction:column; gap:6px; font-size:13px; color:#1A1A1A; line-height:1.4;">
           <div><strong>1. Speak or Type:</strong> <em>"Sold 4200 Basmati Rice to Patel Kirana via GPay"</em></div>
           <div><strong>2. Switch 3D Persona:</strong> Click <code>RIYA ▾</code> → try <strong>Kabir, Chetana, Meera</strong> or <strong>Kalpana</strong></div>
           <div><strong>3. Tap LEDGER · LIVE:</strong> View atomic double-entry rows, GST HSN &amp; <code>PayScore 96/100</code></div>
         </div>
       </div>
 
-      <div class="card" style="background:#1A1A1A; color:#FFFFEB; padding:14px 18px; border-radius:16px;">
-        <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.1em; color:#6BD49F; font-weight:800; margin-bottom:6px;">
+      <div class="card" style="background:#1A1A1A; color:#FFFFEB; padding:15px 18px; border-radius:16px;">
+        <div style="font-size:11.5px; text-transform:uppercase; letter-spacing:0.1em; color:#6BD49F; font-weight:800; margin-bottom:6px;">
           One-Command Verification for Judges
         </div>
-        <div class="mono" style="font-size:13px; color:#FFFFEB; line-height:1.55;">
+        <div class="mono" style="font-size:14px; color:#FFFFEB; line-height:1.58;">
           git clone https://github.com/Aarush-bigO/VoiceKhata.git<br/>
           cd VoiceKhata &amp;&amp; docker compose up --build<br/>
           <span style="color:#6BD49F;">→ Live App at http://localhost:3000 (0 secret keys needed)</span>
         </div>
       </div>
 
-      <div style="display:flex; gap:12px; font-size:11.5px; font-weight:700;">
-        <span style="background:#D6F0E0; color:#034F46; padding:5px 11px; border-radius:8px; border:1px solid #6BD49F;">12/12 Pytest Suites Passed</span>
-        <span style="background:#E3ECFF; color:#00329C; padding:5px 11px; border-radius:8px; border:1px solid #0041CA;">12,361+ Handwritten LOC</span>
-        <span style="background:#FFF3E0; color:#8A4A00; padding:5px 11px; border-radius:8px; border:1px solid #E8902C;">Public MIT Repo</span>
+      <div style="display:flex; gap:10px; font-size:12.8px; font-weight:800;">
+        <span style="background:#D6F0E0; color:#034F46; padding:6px 13px; border-radius:8px; border:1px solid #6BD49F;">12/12 Pytest Suites Passed</span>
+        <span style="background:#E3ECFF; color:#00329C; padding:6px 13px; border-radius:8px; border:1px solid #0041CA;">12,361+ Handwritten LOC</span>
+        <span style="background:#FFF3E0; color:#8A4A00; padding:6px 13px; border-radius:8px; border:1px solid #E8902C;">Public MIT Repo</span>
       </div>
     </div>
 
     <!-- 4 Real-Life Editorial Visual Tiles + New Obsidian Hero + 3D GLB Models -->
-    <div style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:14px; height:5.8in;">
+    <div style="display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:12px; height:6.45in;">
       <div class="photo-frame"><img src="deck_assets/real/real_kirana_shop.jpg" alt="Real Indian neighborhood kirana store" /></div>
       <div class="photo-frame" style="background:#0F1422; padding:4px; display:grid; grid-template-columns:repeat(5, 1fr); gap:3px;">
         <img src="deck_assets/real/avatar_riya.png" style="object-fit:cover; object-position:center 15%; border-radius:4px;" alt="Riya 3D GLB" />
