@@ -63,7 +63,6 @@ from watchdog import (
 )
 from intelligence import (
     SCHEMES_DATA,
-    answer_kb_voice_query,
     detect_ledger_anomalies,
     fetch_live_fx_inr,
     get_mandi_and_inventory_pulse,
@@ -72,6 +71,7 @@ from intelligence import (
     recommend_udhaar_action,
     record_collection_outcome,
     search_enterprise_kb,
+    solve_universal_prompt,
     telemetry,
     verify_ifsc_live,
 )
@@ -260,6 +260,54 @@ def seed_initial_data(db: Session, force: bool = False):
             is_settled=True,
         ),
     ]
+
+    # Rich 28-day multi-category Indian Kirana & Textile historical ledger (all prior-day settled)
+    historical_specs = [
+        ("Patel Kirana", "Basmati Rice, Pulses", 6800, "sale", "upi", "1006", 5.0, 2),
+        ("Lakshmi Silk Emporium", "Banarasi Silk Saree", 12400, "invoice", "upi", "5007", 5.0, 3),
+        ("Metro Wholesale", "Bulk Sugar & Oil", 8200, "expense", "upi", "1507", 5.0, 4),
+        ("Anand Sweets", "Pure Cow Ghee, Besan", 5400, "sale", "upi", "0405", 12.0, 5),
+        ("Kisan Dairy Farm", "Milk & Paneer Supply", 3600, "expense", "cash", "0406", 5.0, 6),
+        ("Jain Masala Store", "Spices & Tea Assortment", 4950, "sale", "upi", "0910", 5.0, 7),
+        ("Navrang Garments", "Cotton Suiting Fabric", 9200, "invoice", "upi", "5208", 5.0, 8),
+        ("Electricity Board", "Shop Commercial Bijli Bill", 2850, "expense", "upi", "9986", 0.0, 9),
+        ("Bharat Agro Traders", "Wheat Flour (Atta) 100kg", 4100, "sale", "cash", "1101", 0.0, 10),
+        ("Shree Ganesh Agencies", "Soap & Shampoo Cartons", 6150, "expense", "upi", "3401", 18.0, 11),
+        ("City Hardware", "Packaging Cartons & Tape", 2400, "expense", "upi", "4819", 18.0, 12),
+        ("Patel Kirana", "Mustard Oil & Sugar", 5100, "sale", "upi", "1507", 5.0, 13),
+        ("Lakshmi Silk Emporium", "Festive Kurtis & Dress", 8700, "sale", "upi", "6204", 5.0, 14),
+        ("Sunita Landlord", "Shop Monthly Rent", 11000, "expense", "upi", "9972", 18.0, 15),
+        ("Anand Sweets", "Tea Leaf & Biscuits", 3900, "sale", "cash", "1905", 18.0, 16),
+        ("Jain Masala Store", "Premium Turmeric & Masala", 4400, "sale", "upi", "0910", 5.0, 17),
+        ("Metro Wholesale", "Packaged Beverage Cases", 5800, "expense", "upi", "2202", 28.0, 18),
+        ("Navrang Garments", "Synthetic Shawls Lot", 7600, "invoice", "upi", "6214", 5.0, 19),
+        ("Kisan Dairy Farm", "Butter & Fresh Paneer", 3200, "sale", "upi", "0406", 5.0, 20),
+        ("Bharat Agro Traders", "Sona Masoori Rice", 7300, "sale", "cash", "1006", 5.0, 21),
+        ("Shree Ganesh Agencies", "FMCG Refill Lot", 4900, "expense", "upi", "2106", 5.0, 22),
+        ("Patel Kirana", "Settlement Received", 4500, "payment", "upi", "9971", 0.0, 23),
+        ("Lakshmi Silk Emporium", "Silk Dupatta Return", 1100, "refund", "upi", "5007", 5.0, 24),
+        ("Anand Sweets", "Refined Sunflower Oil", 6200, "sale", "upi", "1507", 5.0, 25),
+        ("City Hardware", "POS Thermal Printer", 4800, "expense", "upi", "8471", 18.0, 26),
+        ("Jain Masala Store", "Assam CTC Tea 20kg", 5600, "sale", "upi", "0902", 5.0, 27),
+    ]
+    for cname, item, amt, etype, pmode, hsn, rate, days_ago in historical_specs:
+        sample_entries.append(
+            LedgerEntry(
+                customer_name=cname,
+                item_description=item,
+                total_amount=amt,
+                paid_amount=amt,
+                due_amount=0,
+                entry_type=etype,
+                payment_mode=pmode,
+                hsn_code=hsn,
+                gst_rate=rate,
+                raw_voice_text=f"{cname}: {item} ₹{amt}",
+                created_at=now - timedelta(days=days_ago, hours=4),
+                is_settled=True,
+            )
+        )
+
     db.add_all(sample_entries)
 
     customers = [
@@ -299,6 +347,14 @@ def seed_initial_data(db: Session, force: bool = False):
             reminder_count=0,
             last_transaction=now - timedelta(minutes=35),
         ),
+        Customer(name="Patel Kirana", phone="+91-9820112233", total_credit=16400, total_paid=16400, total_due=0, reminder_count=0, last_transaction=now - timedelta(days=2)),
+        Customer(name="Lakshmi Silk Emporium", phone="+91-9845001122", total_credit=21100, total_paid=21100, total_due=0, reminder_count=0, last_transaction=now - timedelta(days=3)),
+        Customer(name="Anand Sweets", phone="+91-9810223344", total_credit=15500, total_paid=15500, total_due=0, reminder_count=0, last_transaction=now - timedelta(days=5)),
+        Customer(name="Jain Masala Store", phone="+91-9871334455", total_credit=14950, total_paid=14950, total_due=0, reminder_count=0, last_transaction=now - timedelta(days=7)),
+        Customer(name="Navrang Garments", phone="+91-9899445566", total_credit=16800, total_paid=16800, total_due=0, reminder_count=0, last_transaction=now - timedelta(days=8)),
+        Customer(name="Bharat Agro Traders", phone="+91-9833556677", total_credit=11400, total_paid=11400, total_due=0, reminder_count=0, last_transaction=now - timedelta(days=10)),
+        Customer(name="Kisan Dairy Farm", phone="+91-9867667788", total_credit=3200, total_paid=3200, total_due=0, reminder_count=0, last_transaction=now - timedelta(days=20)),
+        Customer(name="City Hardware", phone="+91-9819778899", total_credit=7200, total_paid=7200, total_due=0, reminder_count=0, last_transaction=now - timedelta(days=12)),
     ]
     db.add_all(customers)
 
@@ -306,7 +362,7 @@ def seed_initial_data(db: Session, force: bool = False):
         AgentActionLog(
             agent_name="Udhaar Collector",
             action_title="Drafted Hindi WhatsApp Reminder for Sharma Ji",
-            summary="6 days overdue (₹8,000). Polite follow-up + NPCI UPI link ready.",
+            summary="6 days overdue (₹8,000). Thompson Bandit recommends whatsapp_text / morning_9am.",
             status="awaiting_approval",
             amount_inr=8000,
             latency_ms=14,
@@ -316,23 +372,43 @@ def seed_initial_data(db: Session, force: bool = False):
         ),
         AgentActionLog(
             agent_name="GST Autopilot",
-            action_title="Auto-classified 5 transactions to HSN codes",
-            summary="Assigned HSN 5407, 1006, 1507, 0405, 2106 & computed ₹225 ITC.",
+            action_title="Auto-classified 31 monthly transactions across 14 HSN/SAC codes",
+            summary="Computed Output GST, Input ITC on wholesale cartons/utilities & verified GSTR-3B readiness.",
             status="completed",
-            amount_inr=225,
+            amount_inr=2840,
             latency_ms=8,
             requires_approval=False,
             created_at=now - timedelta(minutes=15),
         ),
         AgentActionLog(
-            agent_name="PayScore Engine",
-            action_title="Recalculated Merchant Credit Health",
-            summary="Score updated based on UPI velocity & repayment discipline.",
+            agent_name="Muneem Watchdog",
+            action_title="Completed 28-day Z-score statistical spike & duplicate sweep",
+            summary="Audited all sales, rent, wholesale stock & high-concentration udhaar limits.",
             status="completed",
-            amount_inr=0,
+            amount_inr=11000,
+            latency_ms=9,
+            requires_approval=False,
+            created_at=now - timedelta(minutes=12),
+        ),
+        AgentActionLog(
+            agent_name="Cashflow Forecaster",
+            action_title="Updated 30-day rolling festival liquidity & MUDRA eligibility model",
+            summary="Synced 28-day daily run-rate + APMC commodity margin buffers.",
+            status="completed",
+            amount_inr=150000,
             latency_ms=11,
             requires_approval=False,
             created_at=now - timedelta(minutes=10),
+        ),
+        AgentActionLog(
+            agent_name="Muneem Voice",
+            action_title="Indexed 30,433-record Sovereign Indic Knowledge Engine",
+            summary="FMCG FEFO SKUs, APMC Mandi rates, UPI dispute SLAs, HSN catalog & MCP JSON-RPC online.",
+            status="completed",
+            amount_inr=0,
+            latency_ms=4,
+            requires_approval=False,
+            created_at=now - timedelta(minutes=6),
         ),
     ]
     db.add_all(agent_logs)
@@ -765,32 +841,53 @@ async def execute_voice_command(text: str, language: str, db: Session) -> dict:
 
     parsed = clauses[0]
 
-    if parsed.get("type") in ("query", "remind"):
+    if parsed.get("type") == "query":
         def _query_tx():
             record_agent_logs(db, parsed)
             db.commit()
             return get_dashboard_data(db)
 
         stats = await run_in_threadpool(_query_tx)
-        kb_reply = answer_kb_voice_query(text) if parsed.get("type") == "query" else None
-        voice_resp = kb_reply or await generate_voice_response(parsed, language, stats=stats)
+        solved = await solve_universal_prompt(text, db, parsed, stats, gst_report, cashflow_forecast)
         telemetry.record_turn_latency((time.perf_counter() - t0) * 1000)
         return {
-            "type": parsed.get("type"),
+            "type": "query",
+            "domain": solved.get("domain", "khata"),
+            "response": solved["response"],
+            "enterprise_data": solved.get("data"),
+            "stats": stats,
+            "parsed": parsed,
+        }
+
+    if parsed.get("type") == "remind":
+        def _remind_tx():
+            record_agent_logs(db, parsed)
+            db.commit()
+            return get_dashboard_data(db)
+
+        stats = await run_in_threadpool(_remind_tx)
+        voice_resp = await generate_voice_response(parsed, language, stats=stats)
+        telemetry.record_turn_latency((time.perf_counter() - t0) * 1000)
+        return {
+            "type": "remind",
             "response": voice_resp,
             "stats": stats,
             "parsed": parsed,
         }
 
     if float(parsed.get("total_amount") or 0.0) <= 0:
-        kb_reply = answer_kb_voice_query(text)
-        if kb_reply:
+        has_tx_verb = any(w in text.lower() for w in ("rupay", "rupee", "rs", "udhaar", "udhar", "becha", "sold", "paid", "kharida", "diya", "mila"))
+        if not has_tx_verb:
+            stats = await run_in_threadpool(get_dashboard_data, db)
+            solved = await solve_universal_prompt(text, db, parsed, stats, gst_report, cashflow_forecast)
             telemetry.record_turn_latency((time.perf_counter() - t0) * 1000)
             return {
                 "type": "query",
-                "response": kb_reply,
+                "domain": solved.get("domain", "khata"),
+                "response": solved["response"],
+                "enterprise_data": solved.get("data"),
                 "parsed": {**parsed, "type": "query"},
-                "stats": await run_in_threadpool(get_dashboard_data, db),
+                "stats": stats,
             }
         telemetry.record_turn_latency((time.perf_counter() - t0) * 1000)
         return {
@@ -977,7 +1074,7 @@ def create_batch_entries(items: list[BatchEntryInput], db: Session = Depends(get
 
 @app.get("/api/entries")
 def get_entries(
-    limit: int = Query(50, ge=1, le=200),
+    limit: int = Query(100, ge=1, le=200),
     customer: Optional[str] = Query(None, max_length=100),
     db: Session = Depends(get_db),
 ):

@@ -23,9 +23,10 @@ from pathlib import Path
 from typing import Any, Optional
 
 import httpx
+from sqlalchemy import desc, func
 from sqlalchemy.orm import Session
 
-from database import Customer, KeyValueState, LedgerEntry, utcnow
+from database import AgentActionLog, AgentProfile, Customer, KeyValueState, LedgerEntry, utcnow
 from massive_db import db as massive_kb
 from normalizer import IndicTextNormalizer, PIISanitizer
 from thompson_sampler import DebtorState, ThompsonSamplingCollector
@@ -438,20 +439,278 @@ async def fetch_live_fx_inr() -> dict[str, Any]:
     }
 
 
-def answer_kb_voice_query(text: str) -> Optional[str]:
-    """If a user asks a market/HSN/UPI-code/banking question, answer from the 30K KB."""
-    q = text.lower().strip()
-    triggers = ("mandi", "rate", "bhav", "hsn", "gst rate", "upi error", "u19", "u30", "u69", "scam", "fraud", "stock", "medicine", "aushadhi")
-    if not any(t in q for t in triggers):
-        return None
+def _has_kw(q: str, words: tuple[str, ...]) -> bool:
+    return any(re.search(rf"\b{re.escape(w)}\b", q) for w in words)
 
-    hsn = lookup_hsn_catalog(q, limit=1)
-    if ("hsn" in q or "gst rate" in q) and hsn:
-        top = hsn[0]
-        return f"{top['kind']} {top['code']} ({top['description']}) par GST {top['gst_rate']}% hai."
 
-    res = massive_kb.search_all(text, limit=2)
-    if res:
-        top = res[0]
-        return f"{top['title']}: {top['detail']}"
-    return None
+async def solve_universal_prompt(
+    text: str,
+    db: Session,
+    parsed: dict[str, Any],
+    stats: dict[str, Any],
+    gst_report_fn: Any,
+    forecast_fn: Any,
+) -> dict[str, Any]:
+    """Answer ANY Ledger, Udhaar, GST, Forecast, Agents, Market KB, IFSC, FX, or Scheme query accurately."""
+    q = (text or "").strip().lower()
+    raw_up = (text or "").upper()
+
+    # 1. Live Indian Bank IFSC Lookup
+    m_ifsc = re.search(r"\b([A-Z]{4}0[A-Z0-9]{6})\b", raw_up)
+    if m_ifsc or _has_kw(q, ("ifsc",)):
+        if m_ifsc:
+            res = await verify_ifsc_live(m_ifsc.group(1))
+            if res.get("valid"):
+                return {
+                    "domain": "engine",
+                    "response": (
+                        f"IFSC {res['ifsc']}: {res.get('bank')} — {res.get('branch')}"
+                        f"{', ' + res['city'] if res.get('city') else ''} "
+                        f"(UPI: {'Yes' if res.get('upi_enabled') else 'No'}, Source: {res.get('source')})."
+                    ),
+                    "data": res,
+                }
+            return {"domain": "engine", "response": res.get("error", "Invalid IFSC code."), "data": res}
+        return {"domain": "engine", "response": "Please share an 11-character IFSC code (e.g. SBIN0000691) to verify the branch live."}
+
+    # 2. Live Currency / Forex Rates
+    if _has_kw(q, ("usd", "sgd", "eur", "dollar", "forex", "fx", "exchange rate", "currency")):
+        fx = await fetch_live_fx_inr()
+        return {
+            "domain": "engine",
+            "response": (
+                f"Live FX ({fx['source']}): 1 USD = ₹{fx['inr']} • "
+                f"1 SGD = ₹{fx['sgd_inr']} • 1 EUR = ₹{fx['eur_inr']}."
+            ),
+            "data": fx,
+        }
+
+    # 3. Statistical Fraud / Z-Score Anomaly Watchdog
+    if _has_kw(q, ("anomaly", "anomalies", "fraud", "watchdog", "audit", "suspicious", "spike")):
+        recent_entries = db.query(LedgerEntry).order_by(desc(LedgerEntry.created_at)).limit(250).all()
+        customers = db.query(Customer).all()
+        alerts = detect_ledger_anomalies(recent_entries, customers)
+        if alerts:
+            top = "; ".join(f"{a['customer']}: {a['detail']}" for a in alerts[:3])
+            return {
+                "domain": "agents",
+                "response": f"Watchdog found {len(alerts)} alerts across {len(recent_entries)} entries — {top}.",
+                "data": {"alerts": alerts},
+            }
+        return {
+            "domain": "agents",
+            "response": f"Watchdog Z-score audit clear across {len(recent_entries)} entries: zero abnormal spikes or odd-hour risks.",
+            "data": {"alerts": []},
+        }
+
+    # 4. Thompson Sampling Udhaar Bandit Strategy
+    if _has_kw(q, ("bandit", "thompson", "best way", "collection strategy", "strategy")):
+        debtors = db.query(Customer).filter(Customer.total_due > 0).order_by(desc(Customer.total_due)).all()
+        if debtors:
+            recs = [recommend_udhaar_action(db, c) for c in debtors[:3]]
+            summary = " | ".join(
+                f"{r['customer_name']} (₹{int(r['due']):,}): {r['channel']} · {r['tone']} · {r['timing']} (p={r['confidence']:.2f})"
+                for r in recs
+            )
+            return {"domain": "engine", "response": f"Thompson Bandit Plan — {summary}.", "data": {"recommendations": recs}}
+        return {"domain": "udhari", "response": "Zero pending udhaar right now — all customer balances are settled."}
+
+    # 5. Paperclip 5-Agent Team / Approvals Status
+    if _has_kw(q, ("agent", "agents", "ai team", "heartbeat", "approval", "approvals", "paperclip", "roster")):
+        profiles = db.query(AgentProfile).all()
+        active_n = sum(1 for p in profiles if p.status == "active")
+        paused_n = sum(1 for p in profiles if p.status == "paused")
+        pending_logs = db.query(AgentActionLog).filter(AgentActionLog.status == "awaiting_approval").all()
+        names = ", ".join(f"{p.name} ({p.units_used}/{p.monthly_budget_units})" for p in profiles)
+        return {
+            "domain": "agents",
+            "response": (
+                f"AI Team: {active_n} active, {paused_n} paused • {len(pending_logs)} pending owner approval(s). "
+                f"Agents: {names}."
+            ),
+            "data": {"pending": len(pending_logs), "active": active_n},
+        }
+
+    # 6. HSN / SAC Tax Classification Lookup
+    if _has_kw(q, ("hsn", "sac", "gst rate", "tax slab")):
+        matches = lookup_hsn_catalog(text, limit=3)
+        if matches:
+            detail = " • ".join(f"{m['kind']} {m['code']} ({m['description']}): GST {m['gst_rate']}%" for m in matches)
+            return {"domain": "gst", "response": detail, "data": {"matches": matches}}
+
+    # 7. Store GST Liability, Output vs ITC & Deadlines
+    if _has_kw(q, ("gst", "gstr", "itc", "tax")):
+        rep = gst_report_fn(db)
+        return {
+            "domain": "gst",
+            "response": (
+                f"GST ({rep['filing_period']}): Output ₹{int(rep['output_gst']):,}, "
+                f"ITC ₹{int(rep['input_itc']):,}, Net Payable ₹{int(rep['net_payable']):,}. "
+                f"GSTR-1 deadline 11th, GSTR-3B deadline 20th."
+            ),
+            "data": rep,
+        }
+
+    # 8. Government MSME Schemes & MUDRA Loans
+    if _has_kw(q, ("scheme", "schemes", "mudra", "pmegp", "cgtmse", "standup", "svanidhi", "loan", "yojana", "eligible")):
+        score_info = stats.get("payscore", {})
+        eligible_amt = int(score_info.get("eligible_loan_inr", 150000))
+        schemes = SCHEMES_DATA.get("schemes", [])[:4]
+        list_str = " | ".join(
+            f"{s['name']} (up to ₹{int(s['max_amount']):,} @ {s['interest_rate']}%)"
+            for s in schemes
+            if s.get("max_amount", 0) > 0
+        )
+        return {
+            "domain": "forecast",
+            "response": f"PayScore {score_info.get('score', 76)}/100 qualifies up to ₹{eligible_amt:,} ({score_info.get('tier', 'Loan Eligible')}). Schemes: {list_str}.",
+            "data": {"schemes": schemes, "payscore": score_info},
+        }
+
+    # 9. PayScore Health Metric
+    if _has_kw(q, ("payscore", "score", "credit score")):
+        ps = stats.get("payscore", {})
+        return {
+            "domain": "forecast",
+            "response": (
+                f"PayScore {ps.get('score', 76)}/100 ({ps.get('tier', '')}) — Eligible limit ₹{int(ps.get('eligible_loan_inr', 0)):,}. "
+                f"Repayment {ps.get('repayment_pct', 0)}%, UPI Digital Mix {ps.get('digital_mix_pct', 0)}%, Regularity {ps.get('regularity_pct', 0)}%."
+            ),
+            "data": ps,
+        }
+
+    # 10. 30-Day Cashflow Forecast & Festival Surge
+    if _has_kw(q, ("forecast", "predict", "projection", "crunch", "festival", "festivals", "liquidity", "next month")):
+        fc = forecast_fn(db)
+        days = fc.get("days", [])
+        end_bal = days[-1]["projected_balance"] if days else 0
+        fests = [f"{d['date']} {d['festival']}" for d in days if d.get("festival")][:3]
+        warn = fc.get("crunch_warnings", [])
+        fest_str = f" Key peaks: {', '.join(fests)}." if fests else ""
+        warn_str = f" Alert: {warn[0]}." if warn else " Zero liquidity crunch flagged."
+        return {
+            "domain": "forecast",
+            "response": f"30-Day closing projection: ₹{int(end_bal):,}. GSTR-3B in {fc.get('gst_days_left', 0)} days.{fest_str}{warn_str}",
+            "data": fc,
+        }
+
+    # 11. All Overdue Debtors List
+    if _has_kw(q, ("who owes", "debtor", "debtors", "defaulter", "defaulters", "bakaya", "pending udhaar", "list udhaar", "kaun")):
+        debtors = db.query(Customer).filter(Customer.total_due > 0).order_by(desc(Customer.total_due)).all()
+        if not debtors:
+            return {"domain": "udhari", "response": "Sabhi customers ka udhaar clear hai — ₹0 pending."}
+        summary = ", ".join(f"{d.name} (₹{int(d.total_due):,})" for d in debtors[:6])
+        return {
+            "domain": "udhari",
+            "response": f"Total Udhaar ₹{int(stats.get('total_outstanding', 0)):,} across {len(debtors)} parties: {summary}.",
+            "data": {"debtors": [{"name": d.name, "due": d.total_due} for d in debtors]},
+        }
+
+    # 12. Specific Customer Balance Lookup (exact OR substring match across all DB customers!)
+    q_name = parsed.get("customer_name")
+    all_customers = db.query(Customer).order_by(desc(Customer.total_due)).all()
+    matched_customer: Optional[Customer] = None
+    if q_name:
+        matched_customer = next(
+            (c for c in all_customers if q_name.lower() in c.name.lower() or c.name.lower() in q_name.lower()),
+            None,
+        )
+    if not matched_customer:
+        matched_customer = next((c for c in all_customers if c.name.lower() in q), None)
+    if not matched_customer and not _has_kw(
+        q,
+        ("today", "total", "sales", "bikri", "profit", "munafa", "expense", "kharcha", "upi", "cash", "summary", "hisaab", "hisab", "mandi", "rate", "stock", "sku", "scam", "error"),
+    ):
+        for c in all_customers:
+            first_tok = c.name.lower().split()[0]
+            if len(first_tok) >= 4 and first_tok in q:
+                matched_customer = c
+                break
+
+    if matched_customer:
+        if float(matched_customer.total_due or 0) > 0:
+            days = max(0, (utcnow() - (matched_customer.last_transaction or utcnow())).days)
+            return {
+                "domain": "udhari",
+                "response": (
+                    f"{matched_customer.name} par ₹{int(matched_customer.total_due):,} udhaar baaki hai "
+                    f"({days} din overdue, {matched_customer.reminder_count} reminders bheje, paid ₹{int(matched_customer.total_paid or 0):,})."
+                ),
+                "data": {"name": matched_customer.name, "due": matched_customer.total_due},
+            }
+        return {
+            "domain": "udhari",
+            "response": f"{matched_customer.name} ka udhaar clear hai (₹0 pending, total paid ₹{int(matched_customer.total_paid or 0):,}).",
+            "data": {"name": matched_customer.name, "due": 0},
+        }
+    if q_name:
+        return {"domain": "udhari", "response": f"{q_name} par koi udhaar baaki nahi hai."}
+
+    # 13. UPI Error Codes / Banking / Cyber Scam / APMC Mandi / Kirana SKU Stock / Medicine / Agri
+    kb_triggers = ("mandi", "bhav", "stock", "sku", "fefo", "expiry", "inventory", "u19", "u30", "u69", "upi error", "npci", "dispute", "scam", "1930", "aushadhi", "medicine", "rail", "kisan", "crop")
+    if any(t in q for t in kb_triggers) or (_has_kw(q, ("rate", "price")) and not _has_kw(q, ("usd", "sgd", "gst", "tax"))):
+        hits = massive_kb.search_all(text, limit=3)
+        if hits:
+            ans = " | ".join(f"{h['title']} — {h['detail']}" for h in hits[:2])
+            return {"domain": "engine", "response": ans, "data": {"results": hits}}
+
+    # 14. Digital Payment Mix (UPI vs Cash)
+    if _has_kw(q, ("upi", "cash", "digital", "mix", "gpay", "phonepe")) and not _has_kw(q, ("error",)):
+        upi_val = int(stats.get("upi_today", 0))
+        cash_val = int(stats.get("cash_today", 0))
+        tot = max(1, upi_val + cash_val)
+        pct = int((upi_val / tot) * 100)
+        return {
+            "domain": "khata",
+            "response": f"Today Collections: UPI ₹{upi_val:,} ({pct}%) • Cash ₹{cash_val:,} ({100 - pct}%).",
+            "data": {"upi_today": upi_val, "cash_today": cash_val, "upi_pct": pct},
+        }
+
+    # 15. Profit / Sales / Expense / Multi-Week Ledger Summary
+    if _has_kw(q, ("profit", "munafa", "net", "loss", "sales", "bikri", "expense", "kharcha", "today", "aaj", "summary", "hisaab", "hisab", "kaisa raha", "briefing", "all time", "total")):
+        total_rows = db.query(func.count(LedgerEntry.id)).scalar() or 0
+        total_sales_all = float(
+            db.query(func.coalesce(func.sum(LedgerEntry.total_amount), 0.0))
+            .filter(LedgerEntry.entry_type.in_(("sale", "credit", "invoice")))
+            .scalar()
+            or 0.0
+        )
+        return {
+            "domain": "khata",
+            "response": (
+                f"Aaj bikri ₹{int(stats.get('total_sales_today', 0)):,} (UPI ₹{int(stats.get('upi_today', 0)):,}, Cash ₹{int(stats.get('cash_today', 0)):,}), "
+                f"kharcha ₹{int(stats.get('total_expense_today', 0)):,}, Net Munafa ₹{int(stats.get('net_profit_today', 0)):,}. "
+                f"Pending Udhaar ₹{int(stats.get('total_outstanding', 0)):,} • PayScore {stats.get('payscore', {}).get('score', 76)}/100 "
+                f"({total_rows} total ledger entries, ₹{int(total_sales_all):,} cumulative volume)."
+            ),
+            "data": stats,
+        }
+
+    # 16. Greetings, Help, or Open Freeform Knowledge Search Fallback
+    if _has_kw(q, ("namaste", "hello", "hi", "hey", "help", "what can you do", "capabilities")):
+        return {
+            "domain": "khata",
+            "response": (
+                f"Namaste! VoiceKhata Atelier ready ({massive_kb.total_count():,} Indic KB records + 5 AI Agents). "
+                f"Today Sales ₹{int(stats.get('total_sales_today', 0)):,}, Pending Udhaar ₹{int(stats.get('total_outstanding', 0)):,}. "
+                f"Ask anything: log entries, Udhaar dues, GST/HSN, 30-day forecast, Mandi rates, IFSC check, or Fraud audit."
+            ),
+        }
+
+    kb_hits = massive_kb.search_all(text, limit=3)
+    hsn_hits = lookup_hsn_catalog(text, limit=2)
+    if kb_hits or hsn_hits:
+        parts = [f"{h['title']}: {h['detail']}" for h in kb_hits[:2]]
+        parts.extend(f"{m['kind']} {m['code']} ({m['description']}): GST {m['gst_rate']}%" for m in hsn_hits[:1])
+        return {"domain": "engine", "response": " | ".join(parts), "data": {"kb": kb_hits, "hsn": hsn_hits}}
+
+    return {
+        "domain": "khata",
+        "response": (
+            f"Live Snapshot — Today Sales ₹{int(stats.get('total_sales_today', 0)):,}, "
+            f"Expense ₹{int(stats.get('total_expense_today', 0)):,}, "
+            f"Pending Udhaar ₹{int(stats.get('total_outstanding', 0)):,}, "
+            f"PayScore {stats.get('payscore', {}).get('score', 76)}/100."
+        ),
+        "data": stats,
+    }

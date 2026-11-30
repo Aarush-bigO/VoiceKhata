@@ -1,8 +1,10 @@
 """Proactive Muneem Watchdog — anomaly/duplicate guard, Morning Briefing, UPI escalation & real cashflow forecast."""
 
+import json
 import re
 import statistics
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from urllib.parse import quote_plus
 from zoneinfo import ZoneInfo
 from sqlalchemy.orm import Session
@@ -11,19 +13,36 @@ from sqlalchemy import desc
 from database import AgentActionLog, Customer, LedgerEntry, StoreSettings, utcnow
 
 IST = ZoneInfo("Asia/Kolkata")
+_DATA_DIR = Path(__file__).resolve().parent / "data"
 
-FESTIVAL_CALENDAR = [
-    {"month": 1, "day": 14, "name": "Makar Sankranti / Pongal", "boost": 1.35},
-    {"month": 1, "day": 26, "name": "Republic Day Bazaar", "boost": 1.20},
-    {"month": 3, "day": 14, "name": "Holi Peak Demand", "boost": 1.55},
-    {"month": 3, "day": 31, "name": "Eid-ul-Fitr Festive Rush", "boost": 1.50},
-    {"month": 4, "day": 14, "name": "Baisakhi / Vishu Harvest", "boost": 1.30},
-    {"month": 8, "day": 15, "name": "Independence Weekend", "boost": 1.20},
-    {"month": 8, "day": 27, "name": "Ganesh Chaturthi Prep", "boost": 1.40},
-    {"month": 10, "day": 20, "name": "Dussehra / Navratri", "boost": 1.50},
-    {"month": 11, "day": 1, "name": "Diwali Festive Surge", "boost": 1.75},
-    {"month": 12, "day": 25, "name": "Year-End & Christmas", "boost": 1.35},
-]
+
+def _load_festival_calendar() -> list[dict]:
+    fallback = [
+        {"month": 1, "day": 14, "name": "Makar Sankranti / Pongal", "boost": 1.35},
+        {"month": 3, "day": 14, "name": "Holi Peak Demand", "boost": 1.55},
+        {"month": 8, "day": 15, "name": "Independence Weekend", "boost": 1.20},
+        {"month": 10, "day": 20, "name": "Dussehra / Navratri", "boost": 1.50},
+        {"month": 11, "day": 1, "name": "Diwali Festive Surge", "boost": 1.75},
+        {"month": 12, "day": 25, "name": "Year-End & Christmas", "boost": 1.35},
+    ]
+    try:
+        raw = json.loads((_DATA_DIR / "festival_calendar.json").read_text(encoding="utf-8"))
+        out = []
+        for item in raw.get("festivals", []):
+            parts = str(item.get("date", "")).split("-")
+            if len(parts) == 3:
+                out.append({
+                    "month": int(parts[1]),
+                    "day": int(parts[2]),
+                    "name": item["name"],
+                    "boost": float(item.get("revenue_impact", 1.25)),
+                })
+        return out or fallback
+    except Exception:
+        return fallback
+
+
+FESTIVAL_CALENDAR = _load_festival_calendar()
 
 
 def ist_today_utc_start() -> datetime:

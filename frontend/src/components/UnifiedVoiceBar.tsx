@@ -23,9 +23,15 @@ const Avatar3DStage = dynamic(
 
 const QUICK_PROMPTS = [
   "Sharma ji ko 800 atta udhaar diya",
-  "Priya Textiles se 3500 UPI mila",
-  "Paanch hazaar rent diya",
-  "Aaj kaisa raha?",
+  "Sold 4200 Basmati Rice to Patel Kirana via GPay",
+  "Who owes me money?",
+  "How much GST do I owe?",
+  "30 day cashflow forecast?",
+  "Any fraud or anomaly alerts?",
+  "Best collection strategy for overdue udhaar?",
+  "Wheat rate in mandi?",
+  "Verify IFSC SBIN0000691",
+  "What schemes can I apply for?",
 ];
 
 interface UnifiedVoiceBarProps {
@@ -141,7 +147,7 @@ export function UnifiedVoiceBar({
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="pointer-events-auto flex max-w-[600px] flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-white/10 bg-black/65 px-4 py-1.5 text-center text-[11px] font-light text-zinc-200 shadow-2xl backdrop-blur-2xl"
+              className="pointer-events-auto flex max-w-[660px] flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-white/15 bg-black/75 px-5 py-2 text-center text-[11px] font-light leading-relaxed text-zinc-200 shadow-2xl backdrop-blur-2xl"
             >
               {transcript && <span className="text-zinc-400">&ldquo;{transcript}&rdquo;</span>}
               {parsed && parsed.total_amount !== undefined && parsed.total_amount > 0 ? (

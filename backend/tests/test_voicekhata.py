@@ -305,4 +305,55 @@ def test_enterprise_kb_bandit_anomaly_and_mcp(client):
     assert "results" in mcp_call.json()["result"]["content"][0]["text"]
 
 
+def test_universal_prompt_coverage_all_domains(client):
+    # Enormous seeded multi-day ledger & customers without distorting today's baseline
+    assert len(client.get("/api/entries").json()) >= 30
+    assert len(client.get("/api/customers").json()) >= 12
+
+    # 1. Pure English transactions across Ledger types
+    sale = client.post(
+        "/api/process-voice",
+        json={"text": "Sold 4200 Basmati Rice to Patel Kirana via GPay", "language": "en-IN"},
+    ).json()
+    assert sale["type"] == "entry"
+    assert sale["entry"]["customer_name"] == "Patel Kirana"
+    assert sale["entry"]["entry_type"] == "sale"
+    assert sale["entry"]["payment_mode"] == "upi"
+
+    exp = client.post(
+        "/api/process-voice",
+        json={"text": "Paid electricity bill 2400 by PhonePe", "language": "en-IN"},
+    ).json()
+    assert exp["type"] == "entry"
+    assert exp["entry"]["entry_type"] == "expense"
+    assert exp["entry"]["total_amount"] == 2400.0
+
+    # 2. All-domain intelligent prompt verification
+    prompts_and_checks = [
+        ("Today sales and profit?", ("8,750", "12,950", "Munafa")),
+        ("How much UPI vs Cash today?", ("UPI", "Cash")),
+        ("Who owes me money?", ("Sharma Ji", "Verma Store")),
+        ("Verma store balance?", ("Verma Store", "4,000")),
+        ("How much GST do I owe?", ("Output", "ITC", "GSTR-3B")),
+        ("What is my PayScore?", ("PayScore", "/100")),
+        ("Which government schemes can I apply for?", ("MUDRA",)),
+        ("30 day cashflow forecast?", ("30-Day",)),
+        ("Any fraud or anomaly alerts?", ("Watchdog",)),
+        ("AI agent team status and approvals?", ("AI Team", "active")),
+        ("Best collection strategy for overdue udhaar?", ("Thompson Bandit", "whatsapp")),
+        ("UPI error U30 meaning?", ("U30", "SLA")),
+        ("Wheat rate in mandi?", ("Wheat", "Quintal")),
+        ("USD to INR rate?", ("USD", "SGD")),
+        ("Verify IFSC SBIN0000691", ("SBIN0000691",)),
+    ]
+    for prompt_text, expected_tokens in prompts_and_checks:
+        res = client.post("/api/process-voice", json={"text": prompt_text, "language": "en-IN"})
+        assert res.status_code == 200, f"Prompt failed HTTP: {prompt_text}"
+        body = res.json()
+        assert body["type"] == "query", f"Prompt misclassified as {body['type']}: {prompt_text}"
+        ans = body["response"]
+        assert any(tok in ans for tok in expected_tokens), f"Unexpected answer for '{prompt_text}': {ans}"
+
+
+
 

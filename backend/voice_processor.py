@@ -103,35 +103,52 @@ NAME_INDICATORS = [
 
 INVOICE_PHRASES = [
     "invoice", "pakka bill", "gst bill", "tax invoice", "bill banao",
-    "bill bana", "bill bhejo", "parchi banao", "receipt", "इनवॉइस", "बिल बनाओ",
+    "bill bana", "bill bhejo", "parchi banao", "receipt", "create bill",
+    "generate bill", "इनवॉइस", "बिल बनाओ",
 ]
 REFUND_PHRASES = [
     "refund", "credit note", "sale return", "saman wapas", "maal wapas",
-    "item return", "defective", "kharab", "वापसी", "रिफंड", "सामान वापस",
+    "item return", "defective", "kharab", "returned items", "वापसी", "रिफंड", "सामान वापस",
 ]
 EXPENSE_WORDS = [
     "rent", "kiraya", "bijli", "electricity", "bill", "kharcha", "expense",
-    "kharida", "khareed", "stock", "salary", "tankhah", "diesel", "petrol", "bhada",
+    "kharida", "khareed", "bought", "purchased", "spent", "paid", "salary",
+    "tankhah", "diesel", "petrol", "bhada", "freight", "courier", "transport",
+    "maintenance", "repair", "wifi", "internet", "stock",
     "किराया", "बिजली", "बिल", "खर्चा", "खर्च", "खरीदा", "तनख्वाह", "भाड़ा",
 ]
 CREDIT_WORDS = [
     "udhaar", "udhar", "credit", "khata", "baaki", "baad mein", "likh lo", "likho",
-    "liya", "le gaya", "le gayi", "उधार", "उधारी", "खाता", "बाकी", "लिखो", "लिख", "लिया",
+    "liya", "le gaya", "le gayi", "lent", "on credit", "pay later", "bakaya",
+    "उधार", "उधारी", "खाता", "बाकी", "लिखो", "लिख", "लिया",
 ]
 PAYMENT_WORDS = [
-    "wapas", "return", "settle", "chuka", "chukta", "jama", "bharpai", "paid",
-    "वापस", "जमा", "चुका", "भुगतान",
+    "wapas", "return", "settle", "settled", "chuka", "chukta", "jama", "bharpai",
+    "received", "vasooli", "recovery", "वापस", "जमा", "चुका", "भुगतान",
 ]
 REMIND_WORDS = [
     "remind", "reminder", "whatsapp", "bhejo", "yaad dilao", "collect", "रिमाइंडर", "याद", "भेजो",
 ]
 QUERY_WORDS = [
-    "kitna", "कितना", "कितने", "total", "how much", "balance", "summary", "hisaab", "hisab",
-    "हिसाब", "kaisa raha", "कैसा रहा", "profit", "munafa", "मुनाफा", "stock batao", "gst", "score", "बताओ",
+    "kitna", "कितना", "कितने", "total", "how much", "how many", "balance", "summary",
+    "hisaab", "hisab", "हिसाब", "kaisa raha", "कैसा रहा", "profit", "munafa", "मुनाफा",
+    "loss", "net", "stock batao", "gst", "gstr", "itc", "hsn", "sac", "tax",
+    "score", "payscore", "loan", "eligible", "scheme", "schemes", "mudra", "pmegp", "cgtmse",
+    "forecast", "predict", "projection", "crunch", "festival", "liquidity",
+    "mandi", "rate", "bhav", "price", "sku", "fefo", "expiry", "inventory",
+    "ifsc", "branch", "fx", "forex", "usd", "sgd", "eur", "dollar", "exchange",
+    "agent", "agents", "heartbeat", "approval", "approvals", "pending",
+    "anomaly", "anomalies", "fraud", "watchdog", "audit", "suspicious", "scam",
+    "upi error", "u19", "u30", "u69", "npci", "dispute", "bandit", "thompson",
+    "strategy", "aushadhi", "medicine", "railmadad", "kisan", "mcp", "tools",
+    "briefing", "morning", "what", "who", "which", "when", "where", "list",
+    "show", "tell", "check", "verify", "explain", "meaning", "status", "help",
+    "namaste", "hello", "kya", "kaun", "kab", "kaise", "बताओ", "क्या", "कौन", "कब",
 ]
 SALE_WORDS = [
     "mila", "mile", "mili", "aaya", "aaye", "aayi", "becha", "bechi", "bech",
-    "bikri", "sale", "upi", "मिला", "मिले", "आया", "आये", "बेचा", "बेची", "बिक्री",
+    "bikri", "sale", "sold", "earning", "earned", "revenue", "gpay", "phonepe",
+    "paytm", "upi", "मिला", "मिले", "आया", "आये", "बेचा", "बेची", "बिक्री",
 ]
 
 
@@ -259,29 +276,51 @@ def extract_payment_mode(text: str, entry_type: str) -> str:
 
 
 def extract_name(text: str, entry_type: str) -> str:
-    """Extract customer/vendor name using Hinglish & Devanagari syntactic markers."""
+    """Extract customer/vendor name using Hinglish, Devanagari, and English syntactic markers."""
     words = re.findall(r"[A-Za-z0-9'\u0900-\u097F]+", text)
     skip = {
-        "aaj", "kal", "abhi", "ye", "wo", "us", "is", "mera", "uska", "parson",
-        "rs", "rupay", "rupaye", "rupees", "cash", "upi", "mein", "udhaar", "udhar",
-        "आज", "कल", "अभी", "रुपये", "रुपए", "उधार", "में", "से",
+        "aaj", "kal", "abhi", "ye", "wo", "us", "is", "my", "our", "the", "a", "an",
+        "mera", "meri", "mere", "uska", "parson", "today", "yesterday", "tomorrow",
+        "rs", "rupay", "rupaye", "rupees", "cash", "upi", "gpay", "phonepe", "paytm",
+        "online", "digital", "credit", "mein", "udhaar", "udhar", "pending", "due",
+        "bakaya", "baaki", "total", "summary", "net", "profit", "munafa", "loss",
+        "sales", "sale", "bikri", "revenue", "expense", "kharcha", "paid", "payment",
+        "sold", "bought", "purchased", "spent", "received", "lent", "gave", "give",
+        "created", "create", "make", "generate", "send", "remind", "reminder", "settle",
+        "check", "show", "list", "tell", "find", "search", "get", "verify", "explain",
+        "run", "open", "what", "who", "which", "when", "where", "how", "much", "many",
+        "kya", "kaun", "kab", "kaise", "kitna", "kitni", "kitne", "batao", "bataiye",
+        "gst", "gstr", "hsn", "sac", "itc", "tax", "score", "payscore", "loan", "scheme",
+        "schemes", "mudra", "pmegp", "cgtmse", "forecast", "predict", "crunch", "festival",
+        "liquidity", "mandi", "rate", "bhav", "price", "sku", "fefo", "expiry", "stock",
+        "inventory", "ifsc", "bank", "branch", "fx", "forex", "usd", "sgd", "eur", "inr",
+        "dollar", "exchange", "agent", "agents", "heartbeat", "approval", "approvals",
+        "anomaly", "anomalies", "fraud", "watchdog", "audit", "suspicious", "scam",
+        "error", "npci", "dispute", "bandit", "thompson", "strategy", "aushadhi", "medicine",
+        "railmadad", "kisan", "mcp", "tools", "briefing", "morning", "help", "hello", "namaste",
+        "bill", "bills", "invoice", "saman", "goods", "dukaan", "shop", "staff", "salary",
+        "customer", "customers", "grahak", "supplier", "vendor", "debtors", "debtor",
+        "owes", "owed", "defaulter", "defaulters", "for", "from", "to", "by", "via", "with",
+        "on", "in", "at", "of", "and", "or", "aur", "plz", "please", "code", "meaning",
+        "basmati", "grade", "kg", "kilo", "litre", "liter", "pkt", "packet", "wholesale",
+        "आज", "कल", "अभी", "रुपये", "रुपए", "उधार", "में", "से", "बिल", "हिसाब", "कितना",
         *HINDI_UNITS.keys(), *HINDI_MULTIPLIERS.keys(), *FRACTIONAL_PREFIXES.keys(),
-        *HSN_MAP.keys(), "bill", "bills", "invoice", "kharcha", "saman", "goods", "बिल",
-        "dukaan", "staff", "customer", "grahak", "supplier", "kitna", "कितना", "hisaab", "हिसाब",
+        *HSN_MAP.keys(),
         "liya", "liye", "diya", "diye", "mila", "mile", "mili", "becha", "bechi",
         "kharida", "khareed", "bhara", "kiya", "kiye", "jama", "wapas", "aaya", "banao",
         "लिया", "दिया", "दिए", "मिला", "मिले", "बेचा", "खरीदा", "किया", "जमा", "वापस",
     }
 
+    # Priority 1: Explicit Hinglish / Devanagari customer-title or postposition markers
     for priority_set in (
-        {"ji", "bhai", "store", "traders", "textiles", "जी", "भाई", "स्टोर", "ट्रेडर्स"},
+        {"ji", "bhai", "store", "traders", "textiles", "mart", "emporium", "जी", "भाई", "स्टोर", "ट्रेडर्स"},
         {"ne", "ने"},
         set(NAME_INDICATORS),
     ):
         for i, word in enumerate(words):
             wl = word.lower()
             if wl in priority_set and i > 0:
-                if wl in ("ji", "bhai", "store", "traders", "textiles", "जी", "भाई", "स्टोर", "ट्रेडर्स"):
+                if wl in ("ji", "bhai", "store", "traders", "textiles", "mart", "emporium", "जी", "भाई", "स्टोर", "ट्रेडर्स"):
                     start = max(0, i - 2)
                     parts = [w for w in words[start : i + 1] if w.lower() not in skip and not w.isdigit()]
                 else:
@@ -290,9 +329,34 @@ def extract_name(text: str, entry_type: str) -> str:
                 if parts:
                     return " ".join(parts).strip().title()
 
+    # Priority 2: English prepositional party target ("to Patel Kirana", "from Sharma Ji", "for Gupta Mart")
+    stop_after = {"for", "via", "by", "on", "in", "at", "with", "of", "rs", "inr", "rupees"}
+    for i, word in enumerate(words):
+        if word.lower() in ("to", "from", "for") and i + 1 < len(words):
+            parts: list[str] = []
+            for j in range(i + 1, min(len(words), i + 4)):
+                cand = words[j]
+                cl = cand.lower()
+                if cl in stop_after or cl in skip or cand[0].isdigit() or re.match(r"^[A-Z]{4}0", cand):
+                    break
+                if cand[0].isupper() or cl in ("ji", "bhai", "store", "traders", "textiles", "mart"):
+                    parts.append(cand)
+                else:
+                    break
+            if parts:
+                return " ".join(parts).strip().title()
+
+    # Priority 3: Standalone proper capitalized entities not in skip set
     for idx, w in enumerate(words):
-        if w and w[0].isupper() and w.lower() not in skip and not w.isdigit() and len(w) > 2:
-            if idx + 1 < len(words) and words[idx + 1][0].isupper():
+        if (
+            w
+            and w[0].isupper()
+            and w.lower() not in skip
+            and not w.isdigit()
+            and len(w) > 2
+            and not re.match(r"^[A-Z]{4}0[A-Z0-9]{6}$", w)
+        ):
+            if idx + 1 < len(words) and words[idx + 1][0].isupper() and words[idx + 1].lower() not in skip:
                 return f"{w} {words[idx + 1]}".title()
             return w.title()
 
@@ -315,21 +379,54 @@ def extract_items_and_hsn(text: str, entry_type: str) -> tuple[str, str, float]:
     return "Kirana Goods", "2106", 5.0
 
 
+def _is_explicit_question(text: str, t: str) -> bool:
+    if "?" in text:
+        return True
+    q_starters = (
+        "what ", "who ", "which ", "when ", "where ", "how ", "why ",
+        "list ", "show ", "tell ", "check ", "verify ", "explain ", "find ", "search ",
+        "kya ", "kaun ", "kab ", "kaise ", "kitna ", "kitni ", "kitne ", "mera ",
+        "batao", "namaste", "hello", "hi ", "help",
+    )
+    if any(t.startswith(p) for p in q_starters):
+        return True
+    domain_only = (
+        "gstr", "payscore", "score", "scheme", "schemes", "mudra", "pmegp", "cgtmse",
+        "forecast", "predict", "projection", "crunch", "festival", "mandi", "ifsc",
+        "forex", "usd", "sgd", "eur", "agent", "agents", "heartbeat", "approval", "approvals",
+        "anomaly", "anomalies", "fraud", "watchdog", "audit", "scam", "u19", "u30", "u69",
+        "upi error", "npci", "dispute", "bandit", "thompson", "aushadhi", "railmadad",
+        "kisan", "mcp", "briefing", "defaulter", "defaulters", "owes",
+    )
+    return any(_has_term(t, d) for d in domain_only) or bool(re.search(r"\b[A-Z]{4}0[A-Z0-9]{6}\b", text.upper()))
+
+
 def detect_intent(text: str) -> str:
-    """Boundary-safe intent classifier across 8 business intents."""
-    t = text.lower()
-    if any(_has_term(t, w) for w in REMIND_WORDS):
+    """Boundary-safe intent classifier across business transactions and intelligence queries."""
+    t = text.lower().strip()
+    has_invoice = any(_has_term(t, w) for w in INVOICE_PHRASES)
+    has_refund = any(_has_term(t, w) for w in REFUND_PHRASES)
+    has_remind = any(_has_term(t, w) for w in REMIND_WORDS)
+
+    if has_remind and not _is_explicit_question(text, t):
         return "remind"
+    if _is_explicit_question(text, t):
+        # Allow explicit "Create tax invoice..." / "Bill banao..." commands with an amount
+        if (has_invoice or has_refund) and (parse_indian_amount(text) or 0) > 0:
+            return "refund" if has_refund else "invoice"
+        return "query"
+    if has_refund:
+        return "refund"
+    if has_invoice:
+        return "invoice"
     if any(_has_term(t, w) for w in QUERY_WORDS):
         return "query"
-    if any(_has_term(t, w) for w in REFUND_PHRASES):
-        return "refund"
-    if any(_has_term(t, w) for w in INVOICE_PHRASES):
-        return "invoice"
-    if any(_has_term(t, w) for w in PAYMENT_WORDS):
-        return "payment"
     if any(_has_term(t, w) for w in EXPENSE_WORDS):
         return "expense"
+    if any(_has_term(t, w) for w in PAYMENT_WORDS) or (
+        _has_term(t, "paid") and not any(_has_term(t, w) for w in ("rent", "electricity", "bill", "salary", "stock"))
+    ):
+        return "payment"
     if any(_has_term(t, w) for w in CREDIT_WORDS):
         return "credit"
     if any(_has_term(t, w) for w in SALE_WORDS):
@@ -361,7 +458,7 @@ def fallback_parse(text: str) -> dict:
             q_name = None
         t_low = text.lower()
         q_type = "customer_balance" if q_name else (
-            "gst_liability" if _has_term(t_low, "gst") else (
+            "gst_liability" if any(_has_term(t_low, w) for w in ("gst", "gstr", "itc", "tax")) else (
                 "profit" if any(_has_term(t_low, w) for w in ("profit", "munafa", "मुनाफा")) else "summary"
             )
         )
@@ -411,6 +508,9 @@ def fallback_parse(text: str) -> dict:
 
 def split_voice_clauses(text: str) -> list[str]:
     """Split multi-command spoken utterances (e.g. '... aur ...') into atomic transaction clauses."""
+    t_low = text.lower().strip()
+    if _is_explicit_question(text, t_low):
+        return [text]
     parts = [p.strip() for p in re.split(r"\s*(?:;|,(?=\s*[A-Za-z\u0900-\u097F])|\baur\b|\band\b|\bphir\b|और)\s*", text, flags=re.I) if p.strip()]
     if len(parts) <= 1:
         return [text]
