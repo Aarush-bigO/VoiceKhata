@@ -1,0 +1,248 @@
+"""Comprehensive automated test suite for VoiceKhata AI CFO backend."""
+
+import os
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BACKEND_DIR))
+
+
+@pytest.fixture()
+def client(tmp_path, monkeypatch):
+    db_file = tmp_path / "test_suite.db"
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_file}")
+
+    # Reload modules so DATABASE_URL points at isolated temp SQLite file
+    import importlib
+    import database
+    import watchdog
+    import voice_processor
+    import main
+
+    importlib.reload(database)
+    importlib.reload(watchdog)
+    importlib.reload(voice_processor)
+    importlib.reload(main)
+
+    with TestClient(main.app) as c:
+        yield c
+
+
+def test_compositional_indian_numerals():
+    from voice_processor import parse_indian_amount
+
+    assert parse_indian_amount("dedh hazaar rupay") == 1500.0
+    assert parse_indian_amount("sawa teen hazaar") == 3250.0
+    assert parse_indian_amount("paune lakh") == 75000.0
+    assert parse_indian_amount("2.5 lakh") == 250000.0
+    assert parse_indian_amount("5k rent") == 5000.0
+    assert parse_indian_amount("15 hazaar stock") == 15000.0
+    assert parse_indian_amount("१५०० रुपये") == 1500.0
+    assert parse_indian_amount("पांच हजार किराया") == 5000.0
+
+
+def test_boundary_safe_nlu_and_intents():
+    from voice_processor import fallback_parse, split_voice_clauses
+
+    # "hotel" must NOT trigger "tel" (HSN 1507)
+    r_hotel = fallback_parse("Hotel ka bill 500 bhara")
+    assert r_hotel["type"] == "expense"
+    assert r_hotel["hsn_code"] != "1507"
+
+    # "bill banao" -> invoice, not expense
+    r_inv = fallback_parse("Sharma ji ko 1500 saree ka bill banao")
+    assert r_inv["type"] == "invoice"
+    assert r_inv["customer_name"] == "Sharma Ji"
+    assert r_inv["hsn_code"] == "5407"
+
+    # Sale return -> refund, not payment
+    r_ref = fallback_parse("Verma Store ne 400 saman wapas kiya")
+    assert r_ref["type"] == "refund"
+
+    # Customer balance query
+    r_q = fallback_parse("Sharma ji ka udhaar kitna hai")
+    assert r_q["type"] == "query"
+    assert r_q["customer_name"] == "Sharma Ji"
+
+    # Multi-clause batch split
+    clauses = split_voice_clauses("Sharma ji ko 800 atta udhaar aur Ramesh se 1200 UPI mila")
+    assert len(clauses) == 2
+
+
+def test_health_dashboard_and_zero_key_mode(client):
+    h = client.get("/api/health").json()
+    assert h["status"] == "healthy"
+    assert h["groq_configured"] is False
+
+    d = client.get("/api/dashboard").json()
+    assert d["total_outstanding"] == 12000.0
+    assert len(d["top_debtors"]) == 2
+    assert 45 <= d["payscore"]["score"] <= 96
+
+
+def test_voice_entry_duplicate_watchdog_and_undo(client):
+    payload = {"text": "Raju Bhai ko 900 rupay ka chawal udhaar diya", "language": "hi-IN"}
+    r1 = client.post("/api/process-voice", json=payload)
+    assert r1.status_code == 200
+    d1 = r1.json()
+    assert d1["type"] == "entry"
+    assert d1["entry"]["hsn_code"] == "1006"
+    assert d1["warnings"] == []
+
+    # Speaking identical entry within 60 mins triggers Muneem Watchdog
+    r2 = client.post("/api/process-voice", json=payload)
+    assert r2.status_code == 200
+    d2 = r2.json()
+    assert len(d2["warnings"]) == 1
+    assert d2["warnings"][0]["kind"] == "duplicate"
+
+    # Delete duplicate recomputes customer total cleanly
+    del_res = client.delete(f"/api/entries/{d2['entry']['id']}")
+    assert del_res.status_code == 200
+    raju = [c for c in client.get("/api/customers").json() if c["name"] == "Raju Bhai"][0]
+    assert raju["total_due"] == 900.0
+
+
+def test_batch_scan_invoice_briefing_and_udhaar_escalation(client):
+    # Multi-command voice returns batch_preview
+    batch_resp = client.post(
+        "/api/process-voice",
+        json={"text": "Suresh ko 500 atta udhaar aur Priya se 1500 UPI mila", "language": "hi-IN"},
+    ).json()
+    assert batch_resp["type"] == "batch_preview"
+    assert len(batch_resp["actions"]) == 2
+
+    save_res = client.post("/api/entries/batch", json=batch_resp["actions"]).json()
+    assert save_res["saved"] == 2
+
+    # Snap-a-Khata demo scan
+    scan = client.post("/api/process-image", data={"sample_mode": "khata"}).json()
+    assert len(scan["actions"]) == 3
+
+    # GST Invoice for a sale entry
+    entries = client.get("/api/entries").json()
+    sale_entry = next(e for e in entries if e["entry_type"] == "sale")
+    inv = client.get(f"/api/invoices/{sale_entry['id']}").json()
+    assert inv["invoice_number"].startswith("VK-")
+    assert inv["upi_uri"].startswith("upi://pay?")
+
+    # Morning briefing & forecast
+    brief = client.get("/api/briefing").json()
+    assert "GSTR-3B" in brief["briefing_text"]
+    fc = client.get("/api/forecast").json()
+    assert len(fc["days"]) == 30
+
+    # 3-Tier WhatsApp remind + Settle
+    sharma = next(c for c in client.get("/api/customers").json() if c["name"] == "Sharma Ji")
+    rem = client.post(f"/api/customers/{sharma['id']}/remind").json()
+    assert rem["whatsapp_url"].startswith("https://wa.me/")
+    assert rem["upi_uri"].startswith("upi://pay?")
+
+    stl = client.post(f"/api/customers/{sharma['id']}/settle").json()
+    assert stl["settled"] is True
+
+
+def test_agent_approve_reject_and_websocket_error_recovery(client):
+    logs = client.get("/api/agents").json()["logs"]
+    pending = next(l for l in logs if l["status"] == "awaiting_approval")
+
+    ap1 = client.post(f"/api/agents/{pending['id']}/approve").json()
+    assert ap1["approved"] is True
+    # Idempotent second call
+    ap2 = client.post(f"/api/agents/{pending['id']}/approve").json()
+    assert ap2.get("already_processed") is True
+
+    # Malformed WS frame must return error WITHOUT disconnecting client
+    with client.websocket_connect("/ws/voice") as ws:
+        ws.send_text("{not valid json")
+        err = ws.receive_json()
+        assert err["type"] == "error"
+
+        ws.send_json({"type": "ping"})
+        pong = ws.receive_json()
+        assert pong["type"] == "pong"
+
+
+def test_sqlite_wal_concurrent_writes(client):
+    from concurrent.futures import ThreadPoolExecutor
+
+    def post_one(idx: int):
+        res = client.post(
+            "/api/process-voice",
+            json={"text": f"Merchant{idx} ko {100 + idx} rupay udhaar diya", "language": "hi-IN"},
+        )
+        assert res.status_code == 200
+        return res.json()["type"]
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        outcomes = list(pool.map(post_one, range(16)))
+
+    assert all(o == "entry" for o in outcomes)
+    dash = client.get("/api/dashboard").json()
+    assert dash["total_customers"] >= 16
+
+
+def test_paperclip_lifecycle_heartbeat_and_budget_cap(client):
+    agents_res = client.get("/api/agents").json()
+    assert agents_res["company_goal"]
+    roster = {a["slug"]: a for a in agents_res["roster"]}
+    assert set(roster.keys()) == {
+        "muneem-voice",
+        "udhaar-collector",
+        "gst-autopilot",
+        "cashflow-forecaster",
+        "muneem-watchdog",
+    }
+    assert roster["udhaar-collector"]["reports_to"] == "Muneem Voice"
+
+    # Manual heartbeat increments units_used & writes audit log
+    before_units = roster["gst-autopilot"]["units_used"]
+    hb = client.post("/api/agents/roster/gst-autopilot/heartbeat")
+    assert hb.status_code == 200
+    assert hb.json()["agent"]["units_used"] == before_units + 1
+
+    # Pause Udhaar Collector -> blocks heartbeat & auto-queue drafts
+    paused = client.post("/api/agents/roster/udhaar-collector/toggle", json={"status": "paused"})
+    assert paused.status_code == 200
+    assert paused.json()["agent"]["status"] == "paused"
+
+    blocked_hb = client.post("/api/agents/roster/udhaar-collector/heartbeat")
+    assert blocked_hb.status_code == 409
+
+    # Credit voice entry while Udhaar Collector is paused must log governance skip instead of awaiting_approval
+    voice_res = client.post(
+        "/api/process-voice",
+        json={"text": "Mohan ji ko 900 rupay chawal udhaar diya", "language": "hi-IN"},
+    )
+    assert voice_res.status_code == 200
+    u_logs = client.get("/api/agents", params={"agent_name": "Udhaar Collector"}).json()["logs"]
+    assert any("paused" in l["action_title"].lower() for l in u_logs)
+
+    # Resume + test budget hard-stop + budget reset
+    resumed = client.post("/api/agents/roster/udhaar-collector/toggle", json={"status": "active"})
+    assert resumed.status_code == 200
+    assert resumed.json()["agent"]["status"] == "active"
+
+    capped = client.put(
+        "/api/agents/roster/udhaar-collector/budget",
+        json={"monthly_budget_units": 10, "reset_usage": True},
+    )
+    assert capped.status_code == 200
+    for _ in range(10):
+        r = client.post("/api/agents/roster/udhaar-collector/heartbeat")
+        assert r.status_code == 200
+    over = client.post("/api/agents/roster/udhaar-collector/heartbeat")
+    assert over.status_code == 409
+
+    reset_ok = client.put(
+        "/api/agents/roster/udhaar-collector/budget",
+        json={"monthly_budget_units": 120, "reset_usage": True},
+    )
+    assert reset_ok.status_code == 200
+    assert reset_ok.json()["agent"]["status"] == "active"
+
+

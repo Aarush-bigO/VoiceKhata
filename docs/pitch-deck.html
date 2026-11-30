@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>VoiceKhata — Pitch Deck | India Runs on Voice</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; background: #090a10; color: #f4f4f5; }
+  .slide {
+    width: 13.333in; height: 7.5in; padding: 0.72in 0.85in;
+    page-break-after: always; position: relative; overflow: hidden;
+    background: radial-gradient(circle at 85% 15%, rgba(249,115,22,0.14), transparent 42%), #090a10;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .slide:last-child { page-break-after: auto; }
+  .kicker { font-family: ui-monospace, monospace; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #fb923c; margin-bottom: 10px; }
+  h1 { font-size: 56px; font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; }
+  h2 { font-size: 38px; font-weight: 800; line-height: 1.15; letter-spacing: -0.015em; margin-bottom: 22px; }
+  .grad { background: linear-gradient(135deg, #fb923c, #f97316, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .lead { font-size: 21px; color: #d4d4d8; line-height: 1.5; max-width: 820px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+  .card { background: rgba(21, 23, 38, 0.9); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 22px; }
+  .card h3 { font-size: 19px; color: #fff; margin-bottom: 8px; }
+  .card p, .card li { font-size: 15px; color: #cbd5e1; line-height: 1.55; }
+  .card ul { padding-left: 18px; }
+  .stat { font-family: ui-monospace, monospace; font-size: 34px; font-weight: 800; color: #fb923c; margin-bottom: 6px; }
+  .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; background: rgba(249,115,22,0.16); border: 1px solid rgba(249,115,22,0.4); color: #fed7aa; font-size: 13px; font-family: ui-monospace, monospace; }
+  .footer { display: flex; justify-content: space-between; font-family: ui-monospace, monospace; font-size: 12px; color: #71717a; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; }
+  .mono { font-family: ui-monospace, monospace; color: #67e8f9; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <div>
+    <div class="kicker">Scaler × Wispr Flow · India Runs on Voice Hackathon</div>
+    <h1><span class="grad">VoiceKhata</span> · बोल हिसाब</h1>
+    <p class="lead" style="margin-top:18px;">
+      India&apos;s Zero-Key Voice-First AI CFO for <strong>63 Million+ Kirana &amp; Retail SMBs</strong>.<br/>
+      Speak naturally in Hindi, Hinglish, or English — ledger, Udhaar, GST, forecasts &amp; credit scoring happen in under a second.
+    </p>
+    <div style="margin-top:28px; display:flex; gap:12px; flex-wrap:wrap;">
+      <span class="badge">Theme: Livelihoods &amp; Small Business</span>
+      <span class="badge">Zero Secret Keys Startup</span>
+      <span class="badge">Docker Compose on :3000</span>
+    </div>
+  </div>
+  <div class="grid-3">
+    <div class="card"><div class="stat">63M+</div><p>Indian micro-merchants running commerce by voice today</p></div>
+    <div class="card"><div class="stat">0 Keys</div><p>Boots cleanly via docker compose up with zero paid API walls</p></div>
+    <div class="card"><div class="stat">5 Agents</div><p>Governance-gated AI Business Team + Muneem Watchdog</p></div>
+  </div>
+  <div class="footer"><span>VoiceKhata — Solo Submission (Aarush Bharti)</span><span>Slide 1 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div>
+    <div class="kicker">01 · The Problem</div>
+    <h2>Paper Khatas, Leaked Udhaar &amp; Typing Friction</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>1. Counter Chaos vs. English Keyboards</h3>
+        <p>Busy kirana &amp; textile owners serve dozens of walk-in buyers at once. Stopping to type English accounting forms leads to skipped entries and end-of-day guesswork.</p>
+      </div>
+      <div class="card">
+        <h3>2. Forgotten Credit (Udhaar Leakage)</h3>
+        <p>Informal credit written on paper slips goes untracked and uncollected, shrinking thin retail margins and turning healthy customer relationships sour.</p>
+      </div>
+      <div class="card">
+        <h3>3. GST &amp; CA Compliance Tax</h3>
+        <p>Mapping HSN codes, separating Output GST vs. Input Tax Credit (ITC), and filing GSTR-3B costs small businesses significant time &amp; up to ₹34,000/yr in CA fees.</p>
+      </div>
+      <div class="card">
+        <h3>4. Credit Invisibility</h3>
+        <p>Without structured cash-flow telemetry, 80%+ of small merchants struggle to qualify for formal MUDRA or PM SVANidhi working capital loans.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>VoiceKhata · Problem</span><span>Slide 2 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div>
+    <div class="kicker">02 · Target Users &amp; Language Reality</div>
+    <h2>Built for Real Bharat Merchants</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Neighborhood Kirana Stores</h3>
+        <p>Fast daily micro-orders (atta, chawal, tel, cheeni, ghee) with mixed cash, UPI &amp; partial udhaar settlements spoken mid-sale.</p>
+      </div>
+      <div class="card">
+        <h3>Textile &amp; General Traders</h3>
+        <p>Multi-item GST billing (CGST/SGST splits, HSN 5407), supplier stock expenses, and party-wise balance queries.</p>
+      </div>
+      <div class="card">
+        <h3>Growth-Seeking MSMEs</h3>
+        <p>Merchants converting spoken daily sales into verifiable PayScore histories to unlock 14% formal working capital.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px;">
+      <h3>True Code-Switching &amp; Spoken Indian Numerals</h3>
+      <p class="mono" style="margin-top:6px;">
+        "शर्मा जी को 800 रुपये का आटा उधार दिया" &nbsp;•&nbsp; "Priya Textiles se sawa teen hazaar UPI mila" &nbsp;•&nbsp; "Paanch hazaar rent diya" &nbsp;•&nbsp; "Sharma ji ko 500 atta udhaar aur Ramesh se 1200 UPI mila"
+      </p>
+    </div>
+  </div>
+  <div class="footer"><span>VoiceKhata · Users</span><span>Slide 3 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div>
+    <div class="kicker">03 · Solution &amp; Product Experience</div>
+    <h2>Speak Once. Your Entire Business Updates Live.</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Unified Voice Studio + Soundbox</h3>
+        <ul>
+          <li>Live GPU-composited audio equalizer &amp; interim transcript</li>
+          <li>Multi-command batch confirmation + 6-second Undo bar</li>
+          <li><strong>Snap-a-Khata:</strong> scan paper khata / supplier GST bills</li>
+          <li><strong>Muneem Soundbox:</strong> Hindi TTS reply + 1-click Morning Briefing</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>4-Tab Bento Business OS</h3>
+        <ul>
+          <li><strong>Studio &amp; Khata:</strong> searchable ledger, printable GST bills, sanitized CSV export</li>
+          <li><strong>Smart Udhaar:</strong> NPCI <span class="mono">upi://pay</span> links + 3-tier WhatsApp escalation</li>
+          <li><strong>GST Autopilot:</strong> Output GST, Input ITC, Net GSTR-3B &amp; HSN ledger</li>
+          <li><strong>Festival Forecast &amp; PayScore:</strong> 30-day projection + MUDRA / SVANidhi matches</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>VoiceKhata · Product</span><span>Slide 4 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div>
+    <div class="kicker">04 · System Architecture</div>
+    <h2>Zero-Key First, Cloud-Optional Hybrid Stack</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>1 · Browser Edge (:3000)</h3>
+        <p>Next.js 14 standalone + React 18 + Tailwind CSS. Web Speech API (<span class="mono">hi-IN / en-IN</span>), Web Audio chimes, PWA Service Worker &amp; <span class="mono">localStorage</span> offline sync queue.</p>
+      </div>
+      <div class="card">
+        <h3>2 · FastAPI + WS (:8000)</h3>
+        <p>Bi-directional <span class="mono">/ws/voice</span> + REST API. Compositional Indian numeral parser (<span class="mono">sawa/paune/dedh/lakh</span>) runs locally in ~4ms; upgrades to Groq Llama-3.3-70b if key is set.</p>
+      </div>
+      <div class="card">
+        <h3>3 · SQLite WAL + Watchdog</h3>
+        <p>Atomic transactions across <span class="mono">LedgerEntry</span>, <span class="mono">Customer</span>, <span class="mono">StoreSettings</span> &amp; <span class="mono">AgentActionLog</span>. IST day boundaries + 60-min duplicate &amp; anomaly guard.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>VoiceKhata · Architecture</span><span>Slide 5 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div>
+    <div class="kicker">05 · AI Business Team Control Plane</div>
+    <h2>5 Specialist Agents with Human-in-the-Loop Governance</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Autonomous Execution Layer</h3>
+        <ul>
+          <li><strong>Muneem Voice:</strong> Hinglish/Devanagari NLU + entity extraction</li>
+          <li><strong>GST Autopilot:</strong> Auto-tags HSN codes &amp; CGST/SGST splits</li>
+          <li><strong>Cashflow Forecaster:</strong> 30-day festival + restock projections</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Safety &amp; Approval Gates (Paperclip Pattern)</h3>
+        <ul>
+          <li><strong>Udhaar Collector:</strong> Queues Hindi WhatsApp reminders in <span class="mono">awaiting_approval</span> — never blasts customers unapproved</li>
+          <li><strong>Muneem Watchdog:</strong> Flags duplicate entries within 60 mins &amp; abnormal expense spikes for owner confirmation</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>VoiceKhata · Governance</span><span>Slide 6 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div>
+    <div class="kicker">06 · Dependencies &amp; Open-Source Stack</div>
+    <h2>Lean, Auditable, MIT-Licensed Foundations</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Core Packages</h3>
+        <ul>
+          <li><strong>Backend:</strong> FastAPI, Uvicorn, WebSockets, Pydantic v2, SQLAlchemy 2.0 (SQLite WAL), httpx, python-multipart</li>
+          <li><strong>Frontend:</strong> Next.js 14 (standalone), React 18, TypeScript, Tailwind CSS, Framer Motion, Lucide React</li>
+          <li><strong>Containerization:</strong> Non-root multi-stage Dockerfiles + <span class="mono">docker-compose.yml</span> healthchecks</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>MIT Open-Source Inspirations</h3>
+        <ul>
+          <li><span class="mono">ghostiee-11/munim-ai</span> (MIT) — Hindi SMB NLU taxonomy &amp; Soundbox simulator concept</li>
+          <li><span class="mono">livekit-examples/agent-starter-react</span> (MIT) — Reactive audio visualizer state concepts</li>
+          <li><span class="mono">paperclipai/paperclip</span> (MIT) — Operational agent control plane &amp; approval audit trails</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>VoiceKhata · Dependencies</span><span>Slide 7 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div>
+    <div class="kicker">07 · The Zero-Key &amp; Offline Advantage</div>
+    <h2>Why VoiceKhata Wins in Real Indian Markets</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Instant Evaluation</h3>
+        <p>Unlike cloud-locked prototypes that crash with <span class="mono">401 Unauthorized</span> without paid keys, <span class="mono">docker compose up --build</span> delivers 100% live voice, GST, and agent workflows immediately.</p>
+      </div>
+      <div class="card">
+        <h3>Offline Tier-2/3 Resilience</h3>
+        <p>PWA shell + <span class="mono">localStorage</span> queue captures spoken bills during dead-zone Wi-Fi drops and flushes cleanly when back online.</p>
+      </div>
+      <div class="card">
+        <h3>Zero-Cost WhatsApp &amp; UPI</h3>
+        <p>No paid Twilio/Paytm merchant onboarding needed on Day 1: native NPCI <span class="mono">upi://pay</span> &amp; <span class="mono">wa.me</span> deep links work on any shopkeeper&apos;s phone.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>VoiceKhata · Competitive Edge</span><span>Slide 8 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div>
+    <div class="kicker">08 · India Launch Plan</div>
+    <h2>3-Phase Bottom-Up Go-To-Market</h2>
+    <div class="grid-3">
+      <div class="card">
+        <h3>Phase 1 (M1–M3)<br/>Kirana Cluster Pilots</h3>
+        <p>Deploy PWA + QR countertop stands across 2–3 dense urban retail &amp; textile hubs with local merchant associations. Zero hardware cost.</p>
+      </div>
+      <div class="card">
+        <h3>Phase 2 (M4–M8)<br/>WhatsApp &amp; CA Viral Loop</h3>
+        <p>Every owner-approved Udhaar WhatsApp bill introduces VoiceKhata to neighboring shops; partner with regional tax practitioners for GSTR-3B CSVs.</p>
+      </div>
+      <div class="card">
+        <h3>Phase 3 (M9–M18)<br/>Pro SaaS &amp; Credit Rails</h3>
+        <p>Free zero-key core forever. Pro tier (₹99–₹299/mo) for automated WhatsApp Cloud sync + regional LLMs, plus NBFC MUDRA/SVANidhi credit referrals via PayScore.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>VoiceKhata · Launch Plan</span><span>Slide 9 / 10</span></div>
+</section>
+
+<section class="slide">
+  <div>
+    <div class="kicker">09 · Roadmap &amp; Summary</div>
+    <h2>Every Indian Shopkeeper Deserves an AI CFO</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Verified Working Today</h3>
+        <ul>
+          <li>Zero-key Hinglish &amp; Devanagari compositional NLU</li>
+          <li>Multi-command batch voice + Snap-a-Khata demo OCR</li>
+          <li>Printable CGST/SGST invoices + formula-safe CSV export</li>
+          <li>5-agent Control Plane + Muneem Watchdog + automated pytest suite</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Next Milestones</h3>
+        <ul>
+          <li>Plug-in <strong>Bhashini / Sarvam AI</strong> STT/TTS for Tamil, Telugu, Marathi, Bengali &amp; Gujarati</li>
+          <li>Account Aggregator / OCEN credit rail integration</li>
+          <li>Live Meta WhatsApp Business Cloud webhook loop</li>
+        </ul>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:26px; font-weight:700; color:#fff;">
+      Run it in one command: <span class="mono" style="font-size:20px;">docker compose up --build</span> &rarr; <span class="mono" style="font-size:20px;">http://localhost:3000</span>
+    </p>
+  </div>
+  <div class="footer"><span>VoiceKhata · बोल हिसाब</span><span>Slide 10 / 10</span></div>
+</section>
+
+</body>
+</html>

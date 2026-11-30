@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-primary: #090a10;
+  --bg-secondary: #121420;
+  --bg-card: #151726;
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --accent: #ea580c;
+  --accent-glow: rgba(249, 115, 22, 0.3);
+  --success: #22c55e;
+  --danger: #ef4444;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-inter), var(--font-devanagari), system-ui, -apple-system, sans-serif;
+}
+
+/* Global accessible focus ring */
+:where(a:any-link, button, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 2px solid #fb923c;
+  outline-offset: 2px;
+}
+
+/* Visually hidden utility (visible when focused — e.g., Skip Link) */
+.visually-hidden:not(:focus):not(:active):not(:focus-within) {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+/* Native <dialog> scroll containment & backdrop rules (modern-web-guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Mic button glow */
+.mic-glow {
+  box-shadow: 0 0 36px var(--accent-glow), 0 0 72px rgba(249, 115, 22, 0.14);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-secondary); }
+::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 3px; }
+
+/* Entry card narrowed compositor transition */
+.entry-card {
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.entry-card:hover {
+  transform: translateX(3px);
+  border-left-color: #fb923c;
+}
+
+/* Responsive accessible table wrapper */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #fb923c, #f97316, #fbbf24);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-ping,
+  .animate-pulse,
+  .animate-spin {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .entry-card {
+    transition: none;
+  }
+}
+
+/* Clean A4/Thermal GST Invoice Print Layout */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  body > *:not(dialog[open]),
+  header,
+  nav,
+  main {
+    display: none !important;
+  }
+  dialog#invoice-dialog[open] {
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
