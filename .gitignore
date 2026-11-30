@@ -7,7 +7,8 @@
 *.db-journal
 *.sqlite
 *.sqlite*
-data/
+/data/
+!backend/data/*.json
 __pycache__/
 *.pyc
 .pytest_cache/
