@@ -1,0 +1,40 @@
+name: VoiceKhata CI / CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-backend:
+    name: Backend Pytest Suite (Zero-Key Mode)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: backend/requirements.txt
+      - name: Install Backend & Test Dependencies
+        run: cd backend && pip install -r requirements.txt pytest pytest-asyncio
+      - name: Run 12 Pytest Verification Suites
+        run: cd backend && pytest tests/ -v
+
+  validate-frontend:
+    name: Next.js 14 3D Studio Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install Frontend Dependencies
+        run: cd frontend && npm ci
+      - name: Typecheck & Production Build
+        run: cd frontend && npm run build
