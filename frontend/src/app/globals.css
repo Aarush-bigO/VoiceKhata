@@ -83,6 +83,58 @@ dialog::backdrop {
   background-clip: text;
 }
 
+/* Branded Customizable <select> for 3D Avatar HUD Character Switcher (modern-web-guidance) */
+@supports (appearance: base-select) {
+  .hud-avatar-select,
+  .hud-avatar-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .hud-avatar-select {
+    background: transparent;
+    color: #ffffff;
+    border-radius: 0.5rem;
+    padding: 0.125rem 0.375rem;
+    font-weight: 600;
+    cursor: pointer;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .hud-avatar-select::picker(select) {
+    background: #121420;
+    color: #f4f4f5;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 0.75rem;
+    padding: 0.25rem;
+    margin-top: 0.35rem;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  }
+
+  .hud-avatar-select::picker-icon {
+    color: #fdba74;
+    font-size: 0.7rem;
+  }
+
+  .hud-avatar-select option {
+    padding: 0.45rem 0.65rem;
+    border-radius: 0.5rem;
+    color: #f4f4f5;
+    cursor: pointer;
+    font-size: 0.75rem;
+  }
+
+  .hud-avatar-select option:hover,
+  .hud-avatar-select option:checked {
+    background: rgba(234, 88, 12, 0.28);
+    color: #ffffff;
+  }
+
+  .hud-avatar-select option::checkmark {
+    color: #fdba74;
+  }
+}
+
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .animate-ping,

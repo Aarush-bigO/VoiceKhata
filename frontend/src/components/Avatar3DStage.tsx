@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Pause, Play, RotateCcw, Sparkles, UserRound } from "lucide-react";
 import type { TalkingHeadInstance } from "@/lib/avatar/avatarConfig";
 import {
@@ -30,6 +30,7 @@ interface Avatar3DStageProps {
 type ControlDrawerTab = "gestures" | "emojis" | "moods" | "poses" | "characters";
 
 export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
+  const characterSelectId = useId();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const headRef = useRef<TalkingHeadInstance | null>(null);
   const loadedPersonaRef = useRef<string | null>(null);
@@ -295,11 +296,24 @@ export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
 
         {/* Top HUD Pill Bar */}
         <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-white/15 bg-black/65 px-2.5 py-1 text-xs backdrop-blur-md">
-            <UserRound className="h-3.5 w-3.5 text-orange-300" aria-hidden="true" />
-            <span className="font-semibold text-white">
-              {activePersona.emoji} {activePersona.label}
-            </span>
+          <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-white/15 bg-black/75 px-2.5 py-1 text-xs backdrop-blur-md">
+            <UserRound className="h-3.5 w-3.5 shrink-0 text-orange-300" aria-hidden="true" />
+            <label htmlFor={characterSelectId} className="sr-only">
+              Switch 3D avatar character
+            </label>
+            <select
+              id={characterSelectId}
+              name="avatar_persona"
+              value={personaId}
+              onChange={(e) => setPersonaId(e.target.value)}
+              className="hud-avatar-select rounded-md bg-transparent py-0.5 pr-1 text-xs font-semibold text-white hover:bg-white/10 focus:outline-none"
+            >
+              {AVATAR_PERSONAS.map((p) => (
+                <option key={p.id} value={p.id} className="bg-[#121420] text-white">
+                  {p.emoji} {p.label}
+                </option>
+              ))}
+            </select>
             <span className="hidden text-zinc-400 sm:inline">• {lastCueLabel}</span>
           </div>
 
