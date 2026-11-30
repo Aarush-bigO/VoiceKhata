@@ -99,9 +99,9 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
     },
   },
   {
-    id: "Shubham",
-    label: "Shubham",
-    emoji: "🧑🏽‍💻",
+    id: "Meera",
+    label: "Meera",
+    emoji: "👩🏽‍💻",
     roleTag: "GST Analyst",
     config: {
       url: "/avatars/avaturn.glb",
@@ -138,18 +138,6 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
         { bone: "Ponytail2", type: "mix2", stiffness: 150, damping: 4, limits: [null, null, [null, 0.01], null] },
         { bone: "Ponytail3", type: "mix2", stiffness: 200, damping: 4, limits: [null, null, [null, 0.01], null] },
       ],
-    },
-  },
-  {
-    id: "Ananya",
-    label: "Ananya",
-    emoji: "👩🏽",
-    roleTag: "Express (2.7MB)",
-    config: {
-      url: "/avatars/brunette-t.glb",
-      body: "F",
-      avatarMood: "happy",
-      lipsyncLang: "en",
     },
   },
 ];
