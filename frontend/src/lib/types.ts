@@ -29,6 +29,13 @@ export interface CustomerRecord {
   upi_uri?: string;
   whatsapp_url?: string;
   tone?: string;
+  bandit?: {
+    channel: string;
+    tone: string;
+    timing: string;
+    confidence: number;
+    best_historical_rate?: number;
+  } | null;
 }
 
 export interface PayScoreSummary {
@@ -50,6 +57,13 @@ export interface TopDebtor {
   upi_uri?: string;
   whatsapp_url?: string;
   tone?: string;
+  bandit?: {
+    channel: string;
+    tone: string;
+    timing: string;
+    confidence: number;
+    best_historical_rate?: number;
+  } | null;
 }
 
 export interface DashboardStats {

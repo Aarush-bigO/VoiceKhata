@@ -37,6 +37,7 @@ function csvCell(value: unknown): string {
 interface BentoTabsProps {
   activeTab: AppTab;
   isLoading?: boolean;
+  syncVersion?: number;
   stats: DashboardStats | null;
   entries: LedgerEntry[];
   customers: CustomerRecord[];
@@ -64,6 +65,7 @@ interface BentoTabsProps {
 export function BentoTabs({
   activeTab,
   isLoading = false,
+  syncVersion = 0,
   stats,
   entries,
   customers,
@@ -163,7 +165,7 @@ export function BentoTabs({
   if (activeTab === "engine") {
     return (
       <div {...panelWrapProps}>
-        <EnterprisePanel />
+        <EnterprisePanel syncVersion={syncVersion} />
       </div>
     );
   }
@@ -217,8 +219,13 @@ export function BentoTabs({
                         {c.days_overdue}D DUE
                       </span>
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] text-zinc-500">
-                      {c.phone || "—"}
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-zinc-500">
+                      <span>{c.phone || "—"}</span>
+                      {c.bandit && (
+                        <span className="text-[10px] uppercase tracking-[0.12em] text-[#d6c3a5]">
+                          · {c.bandit.channel.replace("_", " ")} · p={c.bandit.confidence.toFixed(2)}
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -257,7 +264,13 @@ export function BentoTabs({
   if (activeTab === "gst") {
     const rows = gst?.transactions || [];
     return (
-      <section {...panelWrapProps} className="space-y-5">
+      <section {...panelWrapProps} className="space-y-4">
+        <div className="flex items-center justify-between border-b border-white/10 pb-2.5 text-[10px] uppercase tracking-[0.22em] text-zinc-400">
+          <span>{gst?.filing_period || "Current Filing Period"}</span>
+          <span className="font-mono text-[#d6c3a5] tabular-nums">
+            Est. CA Saved {formatINR(gst?.estimated_ca_savings || 0)}
+          </span>
+        </div>
         <div className="grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.02]">
           <div className="px-4 py-3">
             <div className="text-[10px] uppercase tracking-[0.22em] text-zinc-500">Output</div>
@@ -363,9 +376,12 @@ export function BentoTabs({
             <span className="text-[11px] font-light uppercase tracking-[0.22em] text-zinc-400">
               30-Day Liquidity Projection
             </span>
-            <span className="font-mono text-xs text-[#d6c3a5] tabular-nums">
-              PayScore {payScoreVal}/100
-            </span>
+            <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
+              {typeof forecast?.gst_days_left === "number" && (
+                <span className="text-zinc-400">GSTR-3B · {forecast.gst_days_left}d</span>
+              )}
+              <span className="text-[#d6c3a5]">PayScore {payScoreVal}/100</span>
+            </div>
           </div>
 
           {days.length === 0 ? (
@@ -405,6 +421,11 @@ export function BentoTabs({
                     {d.date || d.day} · {d.festival}
                   </span>
                 ))}
+            </div>
+          )}
+          {(forecast?.crunch_warnings?.length ?? 0) > 0 && (
+            <div className="mt-3 rounded-xl border border-[#d6c3a5]/30 bg-[#d6c3a5]/10 px-3 py-2 text-[11px] font-light text-[#f5f2eb]">
+              {forecast?.crunch_warnings?.[0]}
             </div>
           )}
         </div>

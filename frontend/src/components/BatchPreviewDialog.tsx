@@ -42,6 +42,33 @@ export function BatchPreviewDialog({
       onClose();
     };
     dlg.addEventListener("close", handleClose);
+
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      let pressedOutside = false;
+      const outside = (e: PointerEvent) => {
+        const r = dlg.getBoundingClientRect();
+        return (
+          e.clientX < r.left ||
+          e.clientX > r.right ||
+          e.clientY < r.top ||
+          e.clientY > r.bottom
+        );
+      };
+      const onDown = (e: PointerEvent) => {
+        pressedOutside = outside(e);
+      };
+      const onUp = (e: PointerEvent) => {
+        if (pressedOutside && outside(e)) dlg.close();
+      };
+      dlg.addEventListener("pointerdown", onDown);
+      dlg.addEventListener("pointerup", onUp);
+      return () => {
+        dlg.removeEventListener("close", handleClose);
+        dlg.removeEventListener("pointerdown", onDown);
+        dlg.removeEventListener("pointerup", onUp);
+      };
+    }
+
     return () => dlg.removeEventListener("close", handleClose);
   }, [onClose]);
 

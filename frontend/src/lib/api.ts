@@ -83,6 +83,7 @@ export const updateSettings = (settings: StoreSettings) =>
 export const postVoiceText = (text: string, language = "hi-IN") =>
   apiFetch<{
     type: string;
+    domain?: string;
     entry?: LedgerEntry;
     actions?: ParsedVoiceEntities[];
     warnings?: { kind: string; message: string; entry_id: number }[];
@@ -297,10 +298,18 @@ function getAvailableVoices(): SpeechSynthesisVoice[] {
 }
 
 export function speakText(text: string, onEnd?: () => void) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window) || !text.trim()) {
     onEnd?.();
     return;
   }
+  let settled = false;
+  let timerId = 0;
+  const finish = () => {
+    if (settled) return;
+    settled = true;
+    if (timerId) window.clearTimeout(timerId);
+    onEnd?.();
+  };
   try {
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
@@ -311,10 +320,12 @@ export function speakText(text: string, onEnd?: () => void) {
     if (hindiVoice) utter.voice = hindiVoice;
     utter.lang = hindiVoice?.lang || "hi-IN";
     utter.rate = 1.02;
-    utter.onend = () => onEnd?.();
-    utter.onerror = () => onEnd?.();
+    utter.onend = finish;
+    utter.onerror = finish;
+    const maxWait = Math.min(12000, Math.max(2500, text.length * 90));
+    timerId = window.setTimeout(finish, maxWait);
     window.speechSynthesis.speak(utter);
   } catch {
-    onEnd?.();
+    finish();
   }
 }

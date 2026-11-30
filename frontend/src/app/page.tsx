@@ -170,6 +170,7 @@ export default function VoiceKhataPage() {
   const [busyCustomerId, setBusyCustomerId] = useState<number | null>(null);
   const [busyAgentLogId, setBusyAgentLogId] = useState<number | null>(null);
   const [busyAgentSlug, setBusyAgentSlug] = useState<string | null>(null);
+  const [syncVersion, setSyncVersion] = useState(0);
   const [avatarReaction, setAvatarReaction] = useState<AvatarReactionCue | null>(null);
 
   const activeTabRef = useRef<AppTab>("khata");
@@ -290,6 +291,7 @@ export default function VoiceKhataPage() {
       } else {
         setPartialError(coreSuccess < coreResults.length);
       }
+      setSyncVersion((v) => v + 1);
       setIsLoading(false);
     },
     [showToast]
@@ -799,7 +801,7 @@ export default function VoiceKhataPage() {
       triggerAvatarReaction({ gesture: "thumbdown", emoji: "😬" });
       showToast(err instanceof ApiError ? err.message : "Heartbeat failed to run.", "error");
     } finally {
-      setBusyAgentSlug(slug);
+      setBusyAgentSlug(null);
     }
   };
 
@@ -1251,6 +1253,7 @@ export default function VoiceKhataPage() {
                   <BentoTabs
                     activeTab={activeTab}
                     isLoading={isLoading}
+                    syncVersion={syncVersion}
                     stats={stats}
                     entries={entries}
                     customers={customers}

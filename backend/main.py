@@ -1110,6 +1110,7 @@ def get_customers(db: Session = Depends(get_db)):
     out = []
     for c in customers:
         rem = generate_escalated_reminder(c, settings.upi_vpa, settings.shop_name)
+        bandit_plan = recommend_udhaar_action(db, c) if float(c.total_due or 0) > 0 else None
         out.append(
             {
                 "id": c.id,
@@ -1124,6 +1125,7 @@ def get_customers(db: Session = Depends(get_db)):
                 "upi_uri": rem["upi_uri"],
                 "whatsapp_url": rem["whatsapp_url"],
                 "tone": rem["tier"],
+                "bandit": bandit_plan,
             }
         )
     return out
@@ -1793,6 +1795,7 @@ async def voice_websocket(websocket: WebSocket):
                     await websocket.send_json(
                         {
                             "type": "query_result",
+                            "domain": result.get("domain"),
                             "response": result["response"],
                             "stats": result["stats"],
                         }

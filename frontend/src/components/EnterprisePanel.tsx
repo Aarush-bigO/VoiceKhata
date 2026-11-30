@@ -18,7 +18,11 @@ import type {
   IfscVerification,
 } from "@/lib/types";
 
-export function EnterprisePanel() {
+interface EnterprisePanelProps {
+  syncVersion?: number;
+}
+
+export function EnterprisePanel({ syncVersion = 0 }: EnterprisePanelProps) {
   const kbSearchId = useId();
   const ifscInputId = useId();
 
@@ -50,7 +54,7 @@ export function EnterprisePanel() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [syncVersion]);
 
   const handleKbSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -274,6 +278,43 @@ export function EnterprisePanel() {
           </div>
         )}
       </div>
+
+      {/* APMC Mandi Benchmark Rates & Kirana FEFO Stock Pulse */}
+      {stats && (stats.mandi_rates?.length > 0 || stats.sku_alerts?.length > 0) && (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+            <div className="mb-2 text-[10px] uppercase tracking-[0.22em] text-[#d6c3a5]">
+              APMC Mandi Benchmarks
+            </div>
+            <div className="space-y-2">
+              {stats.mandi_rates.slice(0, 3).map((m) => (
+                <div key={m.mandi_id} className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="truncate font-light text-zinc-200">{m.commodity}</span>
+                  <span className="shrink-0 font-mono text-zinc-400 tabular-nums">
+                    ₹{m.modal_price}/{m.unit}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+            <div className="mb-2 text-[10px] uppercase tracking-[0.22em] text-[#d6c3a5]">
+              Kirana FEFO SKUs
+            </div>
+            <div className="space-y-2">
+              {stats.sku_alerts.slice(0, 3).map((s) => (
+                <div key={s.sku_id} className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="truncate font-light text-zinc-200">{s.name}</span>
+                  <span className="shrink-0 font-mono text-zinc-400 tabular-nums">
+                    Qty {s.stock}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

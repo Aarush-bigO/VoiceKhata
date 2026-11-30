@@ -308,7 +308,10 @@ def test_enterprise_kb_bandit_anomaly_and_mcp(client):
 def test_universal_prompt_coverage_all_domains(client):
     # Enormous seeded multi-day ledger & customers without distorting today's baseline
     assert len(client.get("/api/entries").json()) >= 30
-    assert len(client.get("/api/customers").json()) >= 12
+    customers = client.get("/api/customers").json()
+    assert len(customers) >= 12
+    overdue = [c for c in customers if c["total_due"] > 0]
+    assert overdue and overdue[0]["bandit"]["channel"] in ("whatsapp_text", "whatsapp_voice", "sms")
 
     # 1. Pure English transactions across Ledger types
     sale = client.post(
