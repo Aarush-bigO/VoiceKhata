@@ -1090,40 +1090,38 @@ async def synthesize_character_tts(req: TtsRequest):
         )
 
     audio_bytes: Optional[bytes] = None
-    media_type = "audio/wav"
-    voice_name = ""
-    engine_name = "Kokoro-82M-Studio"
+    media_type = "audio/mpeg"
+    voice_name = profile["neural"]
+    engine_name = "Edge-Neural-HD"
 
-    # Tier 1: Local 24kHz uncompressed Kokoro-82M Studio Neural synthesis
-    try:
-        async with _KOKORO_SEM:
-            kokoro_res = await run_in_threadpool(synthesize_kokoro_studio_wav, spoken, persona_key)
-        if kokoro_res:
-            audio_bytes, voice_name = kokoro_res
-            media_type = "audio/wav"
-    except Exception:
-        audio_bytes = None
+    # Tier 1: Natural Human Indian Neural Voices (Edge Neural HD — Swara/Neerja/Madhur/Jenny)
+    for _attempt in range(2):
+        try:
+            audio_bytes = await asyncio.wait_for(
+                _synthesize_edge_neural_mp3(
+                    spoken,
+                    profile["neural"],
+                    rate=profile.get("neural_rate", "+0%"),
+                    volume=profile.get("neural_volume", "+0%"),
+                ),
+                timeout=4.5,
+            )
+            if audio_bytes:
+                break
+        except Exception:
+            audio_bytes = None
 
-    # Tier 2: Cloud Edge Neural HD fallback
+    # Tier 2: Local 24kHz Kokoro-82M Studio Neural offline fallback
     if not audio_bytes:
-        engine_name = "Edge-Neural-HD"
-        media_type = "audio/mpeg"
-        voice_name = profile["neural"]
-        for _attempt in range(2):
-            try:
-                audio_bytes = await asyncio.wait_for(
-                    _synthesize_edge_neural_mp3(
-                        spoken,
-                        profile["neural"],
-                        rate=profile.get("neural_rate", "+0%"),
-                        volume=profile.get("neural_volume", "+0%"),
-                    ),
-                    timeout=6.0,
-                )
-                if audio_bytes:
-                    break
-            except Exception:
-                audio_bytes = None
+        try:
+            async with _KOKORO_SEM:
+                kokoro_res = await run_in_threadpool(synthesize_kokoro_studio_wav, spoken, persona_key)
+            if kokoro_res:
+                audio_bytes, voice_name = kokoro_res
+                media_type = "audio/wav"
+                engine_name = "Kokoro-82M-Studio"
+        except Exception:
+            audio_bytes = None
 
     # Tier 3: Offline macOS system fallback
     if not audio_bytes:

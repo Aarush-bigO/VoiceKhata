@@ -22,10 +22,10 @@ const Avatar3DStage = dynamic(
 );
 
 const QUICK_PROMPTS = [
-  "Sharma ji ko sawa hazaar atta udhaar diya",
-  "Aaj kaisa raha?",
-  "Sold 4200 Basmati Rice to Patel Kirana via Google Pay",
+  "Amit 500 udhaar",
+  "Total sales today",
   "Who owes me money?",
+  "Sold 1000 rice via GPay",
   "How much GST do I owe?",
   "30 day cashflow forecast?",
   "Any fraud or anomaly alerts?",

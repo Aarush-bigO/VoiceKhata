@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: voicekhata-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:///./voicekhata.db
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: MERCHANT_SHOP_NAME
+        value: Sunita Kirana & Textiles
+      - key: MERCHANT_UPI_VPA
+        value: voicekhata@upi
