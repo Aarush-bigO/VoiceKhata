@@ -361,17 +361,14 @@ def test_universal_prompt_coverage_all_domains(client):
 def test_tts_all_five_character_voices(client):
     import shutil
 
-    if not shutil.which("say"):
-        pytest.skip("macOS 'say' TTS binary not installed in this environment")
-
     expected = {
-        "Riya": "Lekha",
-        "Chetana": "Tara",
-        "Kabir": "Rishi",
-        "Meera": "Vani",
-        "Kalpana": "Samantha",
+        "Riya": ("hi-IN-SwaraNeural", "Lekha"),
+        "Chetana": ("en-IN-NeerjaExpressiveNeural", "Tara"),
+        "Kabir": ("hi-IN-MadhurNeural", "Rishi"),
+        "Meera": ("en-IN-NeerjaNeural", "Vani"),
+        "Kalpana": ("en-US-AvaMultilingualNeural", "Samantha"),
     }
-    for persona_id, expected_voice in expected.items():
+    for persona_id, (neural_voice, fallback_voice) in expected.items():
         res = client.post(
             "/api/tts",
             json={
@@ -380,11 +377,31 @@ def test_tts_all_five_character_voices(client):
                 "language": "hi-IN",
             },
         )
+        if res.status_code == 501 and not shutil.which("say"):
+            pytest.skip("Neither neural TTS nor macOS 'say' is reachable in this environment")
         assert res.status_code == 200
-        assert res.headers.get("content-type", "").startswith("audio/wav")
-        assert res.headers.get("x-avatar-voice") == expected_voice
-        assert res.content[:4] == b"RIFF"
+        ctype = res.headers.get("content-type", "")
+        assert ctype.startswith("audio/mpeg") or ctype.startswith("audio/wav")
+        voice_hdr = res.headers.get("x-avatar-voice")
+        assert voice_hdr in (neural_voice, fallback_voice)
         assert len(res.content) > 1000
+        if ctype.startswith("audio/mpeg"):
+            # Valid MP3 frame sync (0xFF 0xE0 mask) or ID3 tag
+            assert res.content[:3] == b"ID3" or (res.content[0] == 0xFF and (res.content[1] & 0xE0) == 0xE0)
+        else:
+            assert res.content[:4] == b"RIFF"
+
+    # Second identical call should hit the in-memory LRU cache instantly
+    cached = client.post(
+        "/api/tts",
+        json={
+            "text": "Namaste, main Riya hoon. Aaj ₹1,500 bikri hui.",
+            "persona_id": "Riya",
+            "language": "hi-IN",
+        },
+    )
+    assert cached.status_code == 200
+    assert cached.headers.get("x-tts-cache") == "HIT"
 
 
 

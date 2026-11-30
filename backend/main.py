@@ -10,11 +10,16 @@ import json
 import shutil
 import tempfile
 import time
+from collections import OrderedDict
 from datetime import timedelta
 from typing import Literal, Optional
 from contextlib import asynccontextmanager
 
 import httpx
+try:
+    import edge_tts
+except ImportError:  # pragma: no cover - optional fallback if offline minimal env
+    edge_tts = None
 from fastapi import (
     FastAPI,
     Depends,
@@ -472,12 +477,14 @@ class TtsRequest(BaseModel):
 
 
 PERSONA_TTS_PROFILES: dict[str, dict[str, str]] = {
-    "Riya": {"voice": "Lekha", "rate": "182"},
-    "Chetana": {"voice": "Tara", "rate": "196"},
-    "Kabir": {"voice": "Rishi", "rate": "172"},
-    "Meera": {"voice": "Vani", "rate": "184"},
-    "Kalpana": {"voice": "Samantha", "rate": "176"},
+    "Riya": {"neural": "hi-IN-SwaraNeural", "voice": "Lekha", "rate": "182"},
+    "Chetana": {"neural": "en-IN-NeerjaExpressiveNeural", "voice": "Tara", "rate": "196"},
+    "Kabir": {"neural": "hi-IN-MadhurNeural", "voice": "Rishi", "rate": "172"},
+    "Meera": {"neural": "en-IN-NeerjaNeural", "voice": "Vani", "rate": "184"},
+    "Kalpana": {"neural": "en-US-AvaMultilingualNeural", "voice": "Samantha", "rate": "176"},
 }
+_TTS_CACHE: OrderedDict[tuple[str, str], tuple[bytes, str, str]] = OrderedDict()
+_TTS_CACHE_MAX = 64
 
 
 class BatchEntryInput(BaseModel):
@@ -959,18 +966,26 @@ async def process_voice(voice_input: VoiceInput, db: Session = Depends(get_db)):
     return await execute_voice_command(cleaned, voice_input.language, db)
 
 
-@app.post("/api/tts")
-async def synthesize_character_tts(req: TtsRequest):
-    """Synthesize per-character WAV audio using native Indic voices (Riya/Chetana/Kabir/Meera/Kalpana)."""
+async def _synthesize_edge_neural_mp3(spoken: str, neural_voice: str) -> Optional[bytes]:
+    """Synthesize natural human Neural HD speech via Microsoft Edge neural voices."""
+    if edge_tts is None:
+        return None
+    comm = edge_tts.Communicate(spoken, neural_voice)
+    chunks: list[bytes] = []
+    async for msg in comm.stream():
+        if msg.get("type") == "audio":
+            data = msg.get("data")
+            if data:
+                chunks.append(data)
+    audio = b"".join(chunks)
+    return audio if audio else None
+
+
+async def _synthesize_say_wav(spoken: str, profile: dict[str, str]) -> Optional[bytes]:
+    """Offline macOS 'say' WAV fallback when network/neural synthesis is unavailable."""
     say_bin = shutil.which("say")
     if not say_bin:
-        raise HTTPException(status_code=501, detail="Native TTS binary unavailable; use browser SpeechSynthesis.")
-
-    profile = PERSONA_TTS_PROFILES.get(req.persona_id, PERSONA_TTS_PROFILES["Riya"])
-    spoken = sanitize_and_normalize_tts(req.text)
-    if not spoken:
-        raise HTTPException(status_code=400, detail="Empty TTS text")
-
+        return None
     tmp_file = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
     tmp_path = tmp_file.name
     tmp_file.close()
@@ -991,24 +1006,71 @@ async def synthesize_character_tts(req: TtsRequest):
         )
         await asyncio.wait_for(proc.wait(), timeout=8.0)
         if proc.returncode != 0:
-            raise HTTPException(status_code=501, detail="Requested voice unavailable; falling back to browser TTS.")
+            return None
         with open(tmp_path, "rb") as f:
             wav_bytes = f.read()
-        if not wav_bytes:
-            raise HTTPException(status_code=500, detail="Generated empty audio buffer.")
-        return Response(
-            content=wav_bytes,
-            media_type="audio/wav",
-            headers={"X-Avatar-Voice": profile["voice"]},
-        )
+        return wav_bytes if wav_bytes else None
     except asyncio.TimeoutError:
-        raise HTTPException(status_code=504, detail="TTS synthesis timed out")
+        return None
     finally:
         try:
             if os.path.exists(tmp_path):
                 os.unlink(tmp_path)
         except OSError:
             pass
+
+
+@app.post("/api/tts")
+async def synthesize_character_tts(req: TtsRequest):
+    """Synthesize per-character human Neural speech (with local WAV fallback if offline)."""
+    persona_key = req.persona_id if req.persona_id in PERSONA_TTS_PROFILES else "Riya"
+    profile = PERSONA_TTS_PROFILES[persona_key]
+    spoken = sanitize_and_normalize_tts(req.text)
+    if not spoken:
+        raise HTTPException(status_code=400, detail="Empty TTS text")
+
+    cache_key = (persona_key, spoken)
+    if cache_key in _TTS_CACHE:
+        _TTS_CACHE.move_to_end(cache_key)
+        cached_bytes, cached_mime, cached_voice = _TTS_CACHE[cache_key]
+        return Response(
+            content=cached_bytes,
+            media_type=cached_mime,
+            headers={"X-Avatar-Voice": cached_voice, "X-TTS-Cache": "HIT"},
+        )
+
+    audio_bytes: Optional[bytes] = None
+    media_type = "audio/mpeg"
+    voice_name = profile["neural"]
+
+    try:
+        audio_bytes = await asyncio.wait_for(
+            _synthesize_edge_neural_mp3(spoken, profile["neural"]),
+            timeout=7.5,
+        )
+    except Exception:
+        audio_bytes = None
+
+    if not audio_bytes:
+        audio_bytes = await _synthesize_say_wav(spoken, profile)
+        media_type = "audio/wav"
+        voice_name = profile["voice"]
+
+    if not audio_bytes:
+        raise HTTPException(
+            status_code=501,
+            detail="Human neural & local TTS unavailable; falling back to browser SpeechSynthesis.",
+        )
+
+    _TTS_CACHE[cache_key] = (audio_bytes, media_type, voice_name)
+    while len(_TTS_CACHE) > _TTS_CACHE_MAX:
+        _TTS_CACHE.popitem(last=False)
+
+    return Response(
+        content=audio_bytes,
+        media_type=media_type,
+        headers={"X-Avatar-Voice": voice_name, "X-TTS-Cache": "MISS"},
+    )
 
 
 @app.post("/api/process-audio")
