@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_Devanagari } from "next/font/google";
+import { Cormorant_Garamond, Inter, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -7,6 +7,14 @@ const inter = Inter({
   weight: ["300", "400", "500", "600"],
   display: "swap",
   variable: "--font-inter",
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-serif",
 });
 
 const devanagari = Noto_Sans_Devanagari({
@@ -28,14 +36,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#070708",
+  themeColor: "#050507",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="hi" className={`${inter.variable} ${devanagari.variable}`}>
+    <html lang="hi" className={`${inter.variable} ${cormorant.variable} ${devanagari.variable}`}>
       <body className="antialiased min-h-screen font-sans">{children}</body>
     </html>
   );

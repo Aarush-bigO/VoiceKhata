@@ -101,8 +101,8 @@ export function Avatar3DStage({ stage, reaction, onSwitchToWaveform }: Avatar3DS
           avatarMood: "happy",
           modelFPS: 30,
           modelPixelRatio: Math.min(window.devicePixelRatio || 1, 2),
-          lightAmbientIntensity: 2.0,
-          lightDirectIntensity: 26,
+          lightAmbientIntensity: 2.2,
+          lightDirectIntensity: 28,
           avatarIdleEyeContact: 0.4,
           avatarSpeakingEyeContact: 0.75,
         });
@@ -276,23 +276,27 @@ export function Avatar3DStage({ stage, reaction, onSwitchToWaveform }: Avatar3DS
   };
 
   return (
-    <div className="relative h-[400px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b0e] sm:h-[460px]">
-      {/* Subtle Museum Spotlight */}
+    <div className="relative h-full w-full overflow-hidden bg-[#050507]">
+      {/* Architectural Obsidian Gallery Spotlight */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(255,255,255,0.08)_0%,rgba(214,195,165,0.03)_38%,#070708_82%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_58%_at_50%_40%,rgba(214,195,165,0.11)_0%,rgba(255,255,255,0.035)_34%,#050507_78%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#050507] via-[#050507]/65 to-transparent"
       />
 
-      {/* WebGL Canvas */}
+      {/* Edge-to-Edge Interactive WebGL 3D Avatar */}
       <div
         ref={mountRef}
         aria-label={`${activePersona.label} 3D interactive voice avatar`}
         className="relative z-10 h-full w-full cursor-grab active:cursor-grabbing"
       />
 
-      {/* Minimalist Top Corners: Character Switcher (Left) + Studio Dropdown & Pause (Right) */}
-      <div className="pointer-events-none absolute inset-x-4 top-4 z-20 flex items-center justify-between gap-2">
-        <div className="pointer-events-auto">
+      {/* Quiet Corner Stage HUD (below global header bar) */}
+      <div className="pointer-events-none absolute inset-x-5 top-[72px] z-20 flex items-start justify-between gap-2 sm:inset-x-8 sm:top-[82px]">
+        <div className="pointer-events-auto flex flex-col items-start gap-1.5">
           <label htmlFor={characterSelectId} className="sr-only">
             Switch 3D avatar persona
           </label>
@@ -301,21 +305,26 @@ export function Avatar3DStage({ stage, reaction, onSwitchToWaveform }: Avatar3DS
             name="avatar_persona"
             value={personaId}
             onChange={(e) => setPersonaId(e.target.value)}
-            className="hud-avatar-select rounded-full border border-white/20 bg-black/50 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-white backdrop-blur-md hover:border-white/50 focus:outline-none"
+            className="hud-avatar-select rounded-full border border-white/15 bg-black/45 px-3.5 py-1.5 text-[11px] uppercase tracking-[0.2em] text-white backdrop-blur-xl transition hover:border-[#d6c3a5]/60 focus:outline-none"
           >
             {AVATAR_PERSONAS.map((p) => (
-              <option key={p.id} value={p.id} className="bg-[#101014] text-white">
+              <option key={p.id} value={p.id} className="bg-[#0e0e12] text-white">
                 {p.label}
               </option>
             ))}
           </select>
+          {!loading && !loadError && (
+            <span className="pl-2 font-mono text-[9px] uppercase tracking-[0.28em] text-zinc-500">
+              {statusCue}
+            </span>
+          )}
         </div>
 
         <div className="pointer-events-auto flex items-center gap-2">
           <button
             type="button"
             onClick={handleToggleMotion}
-            className="ghost-pill inline-flex items-center gap-1.5 bg-black/50 px-3 py-1 text-[10px] font-light uppercase tracking-[0.2em] backdrop-blur-md"
+            className="ghost-pill inline-flex items-center gap-1.5 bg-black/45 px-3 py-1.5 text-[10px] font-light uppercase tracking-[0.22em] backdrop-blur-xl"
           >
             {isPausedMotion ? (
               <>
@@ -333,7 +342,7 @@ export function Avatar3DStage({ stage, reaction, onSwitchToWaveform }: Avatar3DS
           <button
             type="button"
             {...({ popovertarget: studioPopoverId } as Record<string, string>)}
-            className="ghost-pill inline-flex items-center gap-1.5 bg-black/50 px-3.5 py-1 text-[10px] font-light uppercase tracking-[0.22em] backdrop-blur-md"
+            className="ghost-pill inline-flex items-center gap-1.5 bg-black/45 px-3.5 py-1.5 text-[10px] font-light uppercase tracking-[0.22em] backdrop-blur-xl"
           >
             <SlidersHorizontal className="h-3 w-3 text-[#d6c3a5]" aria-hidden="true" />
             <span>Studio</span>
@@ -344,7 +353,7 @@ export function Avatar3DStage({ stage, reaction, onSwitchToWaveform }: Avatar3DS
           <div
             id={studioPopoverId}
             {...({ popover: "auto" } as Record<string, string>)}
-            className="atelier-dropdown-end max-h-[75vh] w-[min(92vw,340px)] overflow-y-auto rounded-2xl border border-white/15 bg-[#0e0e12]/95 p-4 text-left text-zinc-100 shadow-2xl backdrop-blur-xl"
+            className="atelier-dropdown-end max-h-[72vh] w-[min(92vw,350px)] overflow-y-auto rounded-2xl border border-white/15 bg-[#0c0c10]/95 p-4 text-left text-zinc-100 shadow-2xl backdrop-blur-2xl"
           >
             <div className="space-y-4">
               {/* Camera & Reset */}
@@ -501,16 +510,9 @@ export function Avatar3DStage({ stage, reaction, onSwitchToWaveform }: Avatar3DS
         </div>
       </div>
 
-      {/* Subtle Single-Line Whisper Status Bottom Left */}
-      {!loading && !loadError && (
-        <div className="pointer-events-none absolute bottom-3.5 left-4 z-20 font-mono text-[10px] tracking-[0.24em] uppercase text-zinc-500">
-          {activePersona.label} · {statusCue}
-        </div>
-      )}
-
       {/* Minimal Progress Indicator */}
       {loading && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#070708]/85 px-4 backdrop-blur-sm">
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#050507]/90 px-4 backdrop-blur-sm">
           <Sparkles className="h-5 w-5 animate-pulse text-[#d6c3a5]" aria-hidden="true" />
           <p className="text-[11px] font-light uppercase tracking-[0.28em] text-zinc-300">
             {activePersona.label} · {loadPct}%
@@ -524,7 +526,7 @@ export function Avatar3DStage({ stage, reaction, onSwitchToWaveform }: Avatar3DS
       {loadError && (
         <div
           role="alert"
-          className="absolute inset-x-4 bottom-4 z-30 rounded-xl border border-white/20 bg-black/80 px-3 py-2 text-xs text-zinc-300"
+          className="fixed bottom-28 left-1/2 z-30 -translate-x-1/2 rounded-full border border-white/20 bg-black/80 px-4 py-1.5 text-xs text-zinc-300 backdrop-blur-xl"
         >
           {loadError}
         </div>

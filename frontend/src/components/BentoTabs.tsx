@@ -454,7 +454,7 @@ export function BentoTabs({
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]">
-        <div className="max-h-[410px] divide-y divide-white/[0.06] overflow-y-auto">
+        <div className="max-h-[calc(100dvh-250px)] divide-y divide-white/[0.06] overflow-y-auto">
           {isLoading && entries.length === 0 ? (
             <div className="p-8 text-center text-[11px] uppercase tracking-[0.2em] text-zinc-500">
               Loading

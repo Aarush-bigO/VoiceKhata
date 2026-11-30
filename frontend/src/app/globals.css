@@ -3,9 +3,9 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: #070708;
-  --bg-elevated: #0e0e11;
-  --bg-surface: #131317;
+  --bg-primary: #050507;
+  --bg-elevated: #0b0b0f;
+  --bg-surface: #121218;
   --text-primary: #fafafa;
   --text-secondary: #8e8e98;
   --accent: #d6c3a5;
@@ -17,6 +17,10 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-inter), var(--font-devanagari), system-ui, -apple-system, sans-serif;
+}
+
+.font-editorial {
+  font-family: var(--font-serif), Georgia, serif;
 }
 
 .tabular-nums {
@@ -60,7 +64,8 @@ body {
 
 /* Viewport-Aware Popover Dropdowns (modern-web-guidance: viewport-aware-dropdowns) */
 [popover].atelier-dropdown,
-[popover].atelier-dropdown-end {
+[popover].atelier-dropdown-end,
+[popover].atelier-dropdown-up-end {
   max-block-size: calc(100dvh - 2rem);
   overflow-y: auto;
 }
@@ -79,6 +84,14 @@ body {
     margin: 0;
     margin-top: 0.5rem;
     position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+
+  [popover].atelier-dropdown-up-end {
+    inset: auto;
+    margin: 0;
+    margin-bottom: 0.75rem;
+    position-area: block-start span-inline-start;
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   }
 }

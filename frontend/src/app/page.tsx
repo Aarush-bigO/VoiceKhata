@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
-import { MotionConfig } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import {
   BookOpen,
   Bot,
@@ -118,6 +118,26 @@ export default function VoiceKhataPage() {
     }
   }, []);
   const [activeTab, setActiveTab] = useState<AppTab>("khata");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const openWorkspaceTab = useCallback(
+    (tab: AppTab) => {
+      setActiveTab(tab);
+      setDrawerOpen(true);
+      closeMenuPopover();
+    },
+    [closeMenuPopover]
+  );
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
+        setDrawerOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen]);
   const [stage, setStage] = useState<VoiceStage>("idle");
   const [language, setLanguage] = useState<"hi-IN" | "en-IN">("hi-IN");
   const [isLoading, setIsLoading] = useState(true);
@@ -852,13 +872,7 @@ export default function VoiceKhataPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div
-        className="min-h-screen pb-24 text-[#fafafa] md:pb-12"
-        style={{
-          background:
-            "radial-gradient(ellipse 75% 45% at 50% 0%, rgba(214,195,165,0.06), transparent 70%), #070708",
-        }}
-      >
+      <div className="relative h-dvh w-screen overflow-hidden bg-[#050507] text-[#fafafa]">
         <a
           href="#main-content"
           className="visually-hidden fixed left-4 top-2 z-50 rounded-full border border-[#d6c3a5] bg-[#0e0e12] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-white"
@@ -866,9 +880,9 @@ export default function VoiceKhataPage() {
           Skip to content
         </a>
 
-        {/* Rolls-Royce Inspired Ultra-Minimal Atelier Header */}
-        <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#070708]/85 backdrop-blur-xl">
-          <div className="mx-auto grid max-w-[1400px] grid-cols-3 items-center px-5 py-3.5 sm:px-8">
+        {/* Fixed Rolls-Royce Atelier Top Header */}
+        <header className="fixed inset-x-0 top-0 z-30 border-b border-white/[0.06] bg-gradient-to-b from-[#050507]/85 via-[#050507]/45 to-transparent backdrop-blur-md">
+          <div className="mx-auto grid max-w-[1600px] grid-cols-3 items-center px-5 py-3.5 sm:px-8">
             {/* Left: Menu Dropdown */}
             <div className="flex items-center justify-start">
               <button
@@ -888,21 +902,18 @@ export default function VoiceKhataPage() {
                 className="atelier-dropdown w-72 rounded-2xl border border-white/15 bg-[#0c0c10]/95 p-3 text-left text-xs text-zinc-200 shadow-2xl backdrop-blur-2xl"
               >
                 <div className="px-3 py-1.5 text-[10px] uppercase tracking-[0.26em] text-zinc-500">
-                  Workspace
+                  Workspace Drawers
                 </div>
                 <div className="space-y-0.5">
                   {TABS.map((t) => {
                     const Icon = t.icon;
-                    const active = activeTab === t.id;
+                    const active = drawerOpen && activeTab === t.id;
                     const showBadge = t.id === "agents" && pendingApprovalsCount > 0;
                     return (
                       <button
                         key={t.id}
                         type="button"
-                        onClick={() => {
-                          setActiveTab(t.id);
-                          closeMenuPopover();
-                        }}
+                        onClick={() => openWorkspaceTab(t.id)}
                         className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[11px] uppercase tracking-[0.2em] transition ${
                           active
                             ? "bg-white/[0.08] text-white"
@@ -929,6 +940,20 @@ export default function VoiceKhataPage() {
                   Atelier Controls
                 </div>
                 <div className="space-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMenuPopover();
+                      void handleMorningBriefing();
+                    }}
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[11px] uppercase tracking-[0.18em] text-zinc-300 hover:bg-white/[0.04] hover:text-white"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <Volume2 className="h-3.5 w-3.5 text-[#d6c3a5]" aria-hidden="true" />
+                      Briefing
+                    </span>
+                  </button>
+
                   <button
                     type="button"
                     aria-pressed={ttsMuted}
@@ -996,25 +1021,26 @@ export default function VoiceKhataPage() {
               </div>
             </div>
 
-            {/* Center: Monogram Wordmark */}
+            {/* Center: Couture Serif Brand Wordmark */}
             <div className="text-center">
-              <div className="text-[11px] font-light uppercase tracking-[0.42em] text-[#f5f2eb] sm:text-xs">
+              <div className="font-editorial text-sm font-light uppercase tracking-[0.44em] text-[#f5f2eb] sm:text-base">
                 VoiceKhata
               </div>
             </div>
 
-            {/* Right: Minimal Status Dot */}
-            <div className="flex items-center justify-end gap-3 text-[10px] uppercase tracking-[0.26em] text-zinc-400">
-              {pendingApprovalsCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("agents")}
-                  className="hidden rounded-full border border-[#d6c3a5]/50 px-2.5 py-0.5 text-[10px] tracking-[0.18em] text-[#d6c3a5] transition hover:border-[#d6c3a5] sm:inline-flex"
-                >
-                  {pendingApprovalsCount} Pending
-                </button>
-              )}
-              <span className="inline-flex items-center gap-2">
+            {/* Right: Ledger Drawer Trigger + Subtle Live Dot */}
+            <div className="flex items-center justify-end gap-3 text-[10px] uppercase tracking-[0.24em] text-zinc-400">
+              <button
+                type="button"
+                onClick={() => setDrawerOpen((o) => !o)}
+                className="ghost-pill relative inline-flex items-center gap-2 px-3.5 py-1 text-[10px] font-light uppercase tracking-[0.22em]"
+              >
+                <span>Ledger</span>
+                {pendingApprovalsCount > 0 && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#d6c3a5]" aria-label={`${pendingApprovalsCount} approvals pending`} />
+                )}
+              </button>
+              <span className="hidden items-center gap-1.5 sm:inline-flex">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
                     wsConnected ? "bg-emerald-400" : "bg-zinc-500"
@@ -1026,43 +1052,29 @@ export default function VoiceKhataPage() {
           </div>
         </header>
 
-        {/* Minimalist Split Studio Workspace */}
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="mx-auto max-w-[1400px] space-y-8 px-5 pt-6 focus:outline-none sm:px-8"
-        >
-          {partialError && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="flex items-center justify-between rounded-xl border border-amber-400/25 bg-amber-400/10 px-4 py-2.5 text-xs font-light text-amber-200"
-            >
-              <span>Offline fallback active — some endpoints unreachable.</span>
-              <button
-                type="button"
-                onClick={() => void loadAllData({ includeHealth: true, forceAnalytics: true })}
-                className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-white hover:text-[#d6c3a5]"
-              >
-                <RefreshCw className="h-3 w-3" aria-hidden="true" /> Retry
-              </button>
-            </div>
-          )}
-
-          {offlineCount > 0 && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="flex items-center justify-between gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-light text-zinc-200"
-            >
-              <span>{offlineCount} voice entries queued offline.</span>
-              <div className="flex items-center gap-4 text-[11px] uppercase tracking-[0.18em]">
+        {/* Quiet Floating Offline / Sync Banners Only When Active */}
+        {(partialError || offlineCount > 0) && (
+          <div className="fixed left-1/2 top-[68px] z-30 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/15 bg-black/80 px-4 py-1.5 text-[11px] font-light text-zinc-200 backdrop-blur-xl">
+            {partialError ? (
+              <>
+                <span>Offline fallback active</span>
+                <button
+                  type="button"
+                  onClick={() => void loadAllData({ includeHealth: true, forceAnalytics: true })}
+                  className="inline-flex items-center gap-1 uppercase tracking-[0.16em] text-[#d6c3a5]"
+                >
+                  <RefreshCw className="h-3 w-3" aria-hidden="true" /> Retry
+                </button>
+              </>
+            ) : (
+              <>
+                <span>{offlineCount} queued</span>
                 <button
                   type="button"
                   onClick={() => void loadAllData({ includeHealth: true })}
-                  className="inline-flex items-center gap-1 text-[#d6c3a5] hover:text-white"
+                  className="uppercase tracking-[0.16em] text-[#d6c3a5]"
                 >
-                  <RefreshCw className="h-3 w-3" aria-hidden="true" /> Sync
+                  Sync
                 </button>
                 <button
                   type="button"
@@ -1071,194 +1083,207 @@ export default function VoiceKhataPage() {
                     setOfflineCount(0);
                     showToast("Cleared offline queue.", "info");
                   }}
-                  className="text-zinc-400 hover:text-white"
+                  className="text-zinc-500 hover:text-white"
                 >
                   Clear
                 </button>
-              </div>
-            </div>
-          )}
-
-          {/* Hairline Telemetry Strip */}
-          <section
-            aria-label="Key Metrics"
-            className="grid grid-cols-2 divide-y divide-white/[0.08] border-y border-white/[0.08] md:grid-cols-4 md:divide-x md:divide-y-0"
-          >
-            <div className="flex items-baseline justify-between gap-2 py-3.5 pr-4 md:px-5 md:pl-0">
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.26em] text-zinc-500">Sales</div>
-                <div className="mt-1 text-xl font-light tracking-tight text-[#f5f2eb] tabular-nums">
-                  {stats ? formatINR(stats.total_sales_today) : "—"}
-                </div>
-              </div>
-              <div className="text-right text-[10px] text-zinc-500 tabular-nums">
-                <div>UPI {formatINR(stats?.upi_today || 0)}</div>
-                <div>Cash {formatINR(stats?.cash_today || 0)}</div>
-              </div>
-            </div>
-
-            <div className="flex items-baseline justify-between gap-2 py-3.5 pl-4 md:px-5">
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.26em] text-zinc-500">Expense</div>
-                <div className="mt-1 text-xl font-light tracking-tight text-zinc-300 tabular-nums">
-                  {stats ? formatINR(stats.total_expense_today) : "—"}
-                </div>
-              </div>
-              <div className="text-right text-[10px] text-zinc-500 tabular-nums">
-                Net {formatINR(stats?.net_profit_today || 0)}
-              </div>
-            </div>
-
-            <div className="flex items-baseline justify-between gap-2 py-3.5 pr-4 md:px-5">
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.26em] text-zinc-500">Udhaar</div>
-                <div className="mt-1 text-xl font-light tracking-tight text-[#d6c3a5] tabular-nums">
-                  {stats ? formatINR(stats.total_outstanding) : "—"}
-                </div>
-              </div>
-              <div className="text-right text-[10px] text-zinc-500 tabular-nums">
-                {stats?.top_debtors?.length || 0} active
-              </div>
-            </div>
-
-            <div className="flex items-baseline justify-between gap-2 py-3.5 pl-4 md:px-5 md:pr-0">
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.26em] text-zinc-500">PayScore</div>
-                <div className="mt-1 text-xl font-light tracking-tight text-[#f5f2eb] tabular-nums">
-                  {stats ? `${stats.payscore.score}/100` : "—"}
-                </div>
-              </div>
-              <div className="text-right text-[10px] text-zinc-500 tabular-nums">
-                {stats?.entries_today ?? 0} today · {stats?.total_customers ?? 0} parties
-              </div>
-            </div>
-          </section>
-
-          {/* 50/50 Atelier Split Workbench */}
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-            <div className="lg:sticky lg:top-20 lg:col-span-6">
-              <UnifiedVoiceBar
-                stage={stage}
-                audioLevelRef={audioLevelRef}
-                language={language}
-                transcript={transcript}
-                parsed={parsed}
-                speechSupported={speechSupported}
-                avatarReaction={avatarReaction}
-                voiceInputRef={voiceInputRef}
-                onToggleMic={handleToggleMic}
-                onStartHoldMic={startVoiceCapture}
-                onStopHoldMic={stopVoiceCapture}
-                onSubmitText={submitVoiceText}
-                onScanSample={handleScanSample}
-              />
-            </div>
-
-            <div className="space-y-5 lg:col-span-6">
-              {/* Quiet Hairline Tab Switcher */}
-              <nav
-                aria-label="Primary Workspace"
-                role="tablist"
-                className="flex items-center gap-6 overflow-x-auto border-b border-white/[0.08]"
-              >
-                {TABS.map((t, idx) => {
-                  const active = activeTab === t.id;
-                  const showBadge = t.id === "agents" && pendingApprovalsCount > 0;
-                  return (
-                    <button
-                      key={t.id}
-                      id={`tab-${t.id}`}
-                      role="tab"
-                      type="button"
-                      aria-selected={active}
-                      aria-controls={`panel-${t.id}`}
-                      tabIndex={active ? 0 : -1}
-                      onClick={() => setActiveTab(t.id)}
-                      onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                      className={`inline-flex shrink-0 items-center gap-2 border-b pb-3 text-[11px] uppercase tracking-[0.22em] transition ${
-                        active
-                          ? "-mb-px border-[#d6c3a5] text-[#f5f2eb]"
-                          : "border-transparent text-zinc-500 hover:text-zinc-200"
-                      }`}
-                    >
-                      <span>{t.label}</span>
-                      {showBadge && (
-                        <span className="rounded-full bg-[#d6c3a5] px-1.5 py-0.5 text-[9px] font-semibold text-black">
-                          {pendingApprovalsCount}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
-
-              <BentoTabs
-                activeTab={activeTab}
-                isLoading={isLoading}
-                stats={stats}
-                entries={entries}
-                customers={customers}
-                gst={gst}
-                forecast={forecast}
-                agentsData={agentsData}
-                lastVoiceReply={lastVoiceReply}
-                stage={stage}
-                briefingLoading={briefingLoading}
-                busyCustomerId={busyCustomerId}
-                busyAgentLogId={busyAgentLogId}
-                busyAgentSlug={busyAgentSlug}
-                onDeleteEntry={handleDeleteEntry}
-                onSettleCustomer={handleSettleCustomer}
-                onRemindCustomer={handleRemindCustomer}
-                onViewInvoice={handleViewInvoice}
-                onMorningBriefing={handleMorningBriefing}
-                onApproveAgent={handleApproveAgent}
-                onRejectAgent={handleRejectAgent}
-                onToggleAgent={handleToggleAgent}
-                onTriggerHeartbeat={handleTriggerHeartbeat}
-                onResetAgentBudget={handleResetAgentBudget}
-              />
-            </div>
+              </>
+            )}
           </div>
+        )}
+
+        {/* Full-Screen Centered 3D Studio + Floating Bottom Dock */}
+        <main id="main-content" tabIndex={-1} className="h-full w-full focus:outline-none">
+          <UnifiedVoiceBar
+            stage={stage}
+            audioLevelRef={audioLevelRef}
+            language={language}
+            transcript={transcript}
+            parsed={parsed}
+            lastVoiceReply={lastVoiceReply}
+            speechSupported={speechSupported}
+            avatarReaction={avatarReaction}
+            voiceInputRef={voiceInputRef}
+            onToggleMic={handleToggleMic}
+            onStartHoldMic={startVoiceCapture}
+            onStopHoldMic={stopVoiceCapture}
+            onSubmitText={submitVoiceText}
+            onScanSample={handleScanSample}
+            footerSlot={
+              <div
+                aria-label="Key Metrics"
+                className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[10px] uppercase tracking-[0.22em] text-zinc-400"
+              >
+                <button
+                  type="button"
+                  onClick={() => openWorkspaceTab("khata")}
+                  className="transition hover:text-white"
+                >
+                  Sales{" "}
+                  <span className="ml-1 font-mono text-zinc-200 tabular-nums">
+                    {stats ? formatINR(stats.total_sales_today) : "—"}
+                  </span>
+                </button>
+                <span className="text-zinc-700" aria-hidden="true">
+                  ·
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openWorkspaceTab("khata")}
+                  className="transition hover:text-white"
+                >
+                  Expense{" "}
+                  <span className="ml-1 font-mono text-zinc-300 tabular-nums">
+                    {stats ? formatINR(stats.total_expense_today) : "—"}
+                  </span>
+                </button>
+                <span className="text-zinc-700" aria-hidden="true">
+                  ·
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openWorkspaceTab("udhari")}
+                  className="transition hover:text-[#d6c3a5]"
+                >
+                  Udhaar{" "}
+                  <span className="ml-1 font-mono text-[#d6c3a5] tabular-nums">
+                    {stats ? formatINR(stats.total_outstanding) : "—"}
+                  </span>
+                </button>
+                <span className="text-zinc-700" aria-hidden="true">
+                  ·
+                </span>
+                <button
+                  type="button"
+                  onClick={() => openWorkspaceTab("forecast")}
+                  className="transition hover:text-white"
+                >
+                  PayScore{" "}
+                  <span className="ml-1 font-mono text-zinc-200 tabular-nums">
+                    {stats ? `${stats.payscore.score}/100` : "—"}
+                  </span>
+                </button>
+              </div>
+            }
+          />
         </main>
 
-        {/* Mobile Navigation */}
-        <nav
-          aria-label="Mobile Workspace"
-          role="tablist"
-          className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-white/10 bg-[#070708]/95 py-2 backdrop-blur-xl lg:hidden"
-        >
-          {TABS.map((t) => {
-            const Icon = t.icon;
-            const active = activeTab === t.id;
-            const showBadge = t.id === "agents" && pendingApprovalsCount > 0;
-            return (
-              <button
-                key={t.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => setActiveTab(t.id)}
-                className={`relative flex min-h-[38px] flex-col items-center gap-1 px-2 py-1 text-[10px] uppercase tracking-[0.18em] ${
-                  active ? "text-[#d6c3a5]" : "text-zinc-500"
-                }`}
+        {/* Slide-Over Frosted Glass Atelier Drawer (Off-screen until opened) */}
+        <AnimatePresence>
+          {drawerOpen && (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setDrawerOpen(false)}
+                className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm"
+              />
+              <motion.aside
+                aria-label="Atelier Ledger & Operations Drawer"
+                initial={{ x: "100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "100%" }}
+                transition={{ type: "spring", stiffness: 320, damping: 34 }}
+                className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[660px] flex-col border-l border-white/15 bg-[#09090d]/95 shadow-[-24px_0_80px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                <span>{t.label}</span>
-                {showBadge && (
-                  <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#d6c3a5]" />
-                )}
-              </button>
-            );
-          })}
-        </nav>
+                {/* Drawer Header */}
+                <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-4">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-[0.28em] text-[#d6c3a5]">
+                      VoiceKhata Atelier
+                    </div>
+                    <h2 className="font-editorial text-2xl font-light text-[#f5f2eb]">
+                      {TABS.find((t) => t.id === activeTab)?.label || "Ledger"}
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDrawerOpen(false)}
+                    aria-label="Close Ledger Drawer"
+                    className="ghost-pill inline-flex h-8 w-8 items-center justify-center text-zinc-400 hover:text-white"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {/* Drawer Hairline Tabs */}
+                <nav
+                  aria-label="Drawer Workspace Sections"
+                  role="tablist"
+                  className="flex items-center gap-6 overflow-x-auto border-b border-white/[0.08] px-6 pt-3"
+                >
+                  {TABS.map((t, idx) => {
+                    const active = activeTab === t.id;
+                    const showBadge = t.id === "agents" && pendingApprovalsCount > 0;
+                    return (
+                      <button
+                        key={t.id}
+                        id={`tab-${t.id}`}
+                        role="tab"
+                        type="button"
+                        aria-selected={active}
+                        aria-controls={`panel-${t.id}`}
+                        tabIndex={active ? 0 : -1}
+                        onClick={() => setActiveTab(t.id)}
+                        onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                        className={`inline-flex shrink-0 items-center gap-2 border-b pb-3 text-[11px] uppercase tracking-[0.22em] transition ${
+                          active
+                            ? "-mb-px border-[#d6c3a5] text-[#f5f2eb]"
+                            : "border-transparent text-zinc-500 hover:text-zinc-200"
+                        }`}
+                      >
+                        <span>{t.label}</span>
+                        {showBadge && (
+                          <span className="rounded-full bg-[#d6c3a5] px-1.5 py-0.5 text-[9px] font-semibold text-black">
+                            {pendingApprovalsCount}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                {/* Scrollable Drawer Content */}
+                <div className="flex-1 overflow-y-auto px-6 py-5">
+                  <BentoTabs
+                    activeTab={activeTab}
+                    isLoading={isLoading}
+                    stats={stats}
+                    entries={entries}
+                    customers={customers}
+                    gst={gst}
+                    forecast={forecast}
+                    agentsData={agentsData}
+                    lastVoiceReply={lastVoiceReply}
+                    stage={stage}
+                    briefingLoading={briefingLoading}
+                    busyCustomerId={busyCustomerId}
+                    busyAgentLogId={busyAgentLogId}
+                    busyAgentSlug={busyAgentSlug}
+                    onDeleteEntry={handleDeleteEntry}
+                    onSettleCustomer={handleSettleCustomer}
+                    onRemindCustomer={handleRemindCustomer}
+                    onViewInvoice={handleViewInvoice}
+                    onMorningBriefing={handleMorningBriefing}
+                    onApproveAgent={handleApproveAgent}
+                    onRejectAgent={handleRejectAgent}
+                    onToggleAgent={handleToggleAgent}
+                    onTriggerHeartbeat={handleTriggerHeartbeat}
+                    onResetAgentBudget={handleResetAgentBudget}
+                  />
+                </div>
+              </motion.aside>
+            </>
+          )}
+        </AnimatePresence>
 
         {/* Minimalist Obsidian Toast */}
         {toast && (
           <div
             role={toast.tone === "error" ? "alert" : "status"}
             aria-live={toast.tone === "error" ? "assertive" : "polite"}
-            className="fixed bottom-16 right-5 z-40 flex items-center gap-3 rounded-full border border-white/20 bg-[#101014]/95 px-4 py-2 text-xs font-light text-zinc-100 shadow-2xl backdrop-blur-xl lg:bottom-6"
+            className="fixed bottom-24 right-5 z-50 flex items-center gap-3 rounded-full border border-white/20 bg-[#101014]/95 px-4 py-2 text-xs font-light text-zinc-100 shadow-2xl backdrop-blur-xl sm:bottom-6 sm:right-8"
           >
             <span>{toast.message}</span>
             {toast.onUndo && (
