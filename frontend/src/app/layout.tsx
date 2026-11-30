@@ -21,13 +21,13 @@ export const metadata: Metadata = {
     "Zero-key voice bookkeeping, Smart Udhaar, GST Autopilot, and AI Agent Control Plane for 63M+ Indian kirana & retail businesses.",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "VoiceKhata",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090a10",
+  themeColor: "#F7F2E8",
   width: "device-width",
   initialScale: 1,
 };

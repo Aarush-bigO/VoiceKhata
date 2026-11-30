@@ -22,7 +22,6 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Open / close via native showModal()
   useEffect(() => {
     const dlg = dialogRef.current;
     if (!dlg) return;
@@ -33,7 +32,6 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
     }
   }, [open]);
 
-  // Progressive enhancement fallback for browsers lacking HTMLDialogElement.closedBy
   useEffect(() => {
     const dlg = dialogRef.current;
     if (!dlg) return;
@@ -133,22 +131,22 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
       ref={dialogRef}
       {...({ closedby: "any" } as Record<string, string>)}
       aria-labelledby="settings-title"
-      className="w-full max-w-md rounded-2xl border border-white/15 bg-[#121420] p-0 text-zinc-100 shadow-2xl"
+      className="w-full max-w-md rounded-2xl border-2 border-zinc-900 bg-[#FFFDF8] p-0 text-zinc-900 shadow-[6px_6px_0_#18181B]"
     >
       <div className="p-6">
-        <div className="flex items-start justify-between border-b border-white/10 pb-4">
+        <div className="flex items-start justify-between border-b-[1.5px] border-zinc-900 pb-4">
           <div className="flex items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-600/20 text-orange-300"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-900 bg-[#fde6dc] text-[#c83718]"
             >
               <Store className="h-4 w-4" />
             </span>
             <div>
-              <h1 id="settings-title" className="text-base font-bold text-white">
+              <h1 id="settings-title" className="text-base font-extrabold text-zinc-950">
                 Shop &amp; UPI Settings
               </h1>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-zinc-600">
                 Used dynamically for GST invoices and UPI payment links
               </p>
             </div>
@@ -158,7 +156,7 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
               type="submit"
               autoFocus
               aria-label="Close shop settings dialog"
-              className="rounded-lg border border-white/15 bg-white/5 p-1.5 text-zinc-300 hover:bg-white/10"
+              className="rounded-lg border border-zinc-900 bg-white p-1.5 text-zinc-900 hover:bg-zinc-100"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -169,14 +167,14 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
           {error && (
             <div
               role="alert"
-              className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-200"
+              className="rounded-xl border border-red-900 bg-red-100 px-3 py-2 text-xs font-semibold text-red-950"
             >
               {error}
             </div>
           )}
 
           <div>
-            <label htmlFor="settings-shop-name" className="mb-1 block text-xs font-semibold text-zinc-300">
+            <label htmlFor="settings-shop-name" className="mb-1 block text-xs font-bold text-zinc-900">
               Shop Name
             </label>
             <input
@@ -188,12 +186,12 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
               value={form.shop_name}
               onChange={(e) => setForm((f) => ({ ...f, shop_name: e.target.value }))}
               placeholder="Sharma Kirana & General Store"
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-sm text-white placeholder:text-zinc-500 disabled:opacity-60"
+              className="w-full rounded-xl border-[1.5px] border-zinc-900 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 disabled:opacity-60"
             />
           </div>
 
           <div>
-            <label htmlFor="settings-upi-vpa" className="mb-1 block text-xs font-semibold text-zinc-300">
+            <label htmlFor="settings-upi-vpa" className="mb-1 block text-xs font-bold text-zinc-900">
               Merchant UPI ID (VPA)
             </label>
             <input
@@ -205,12 +203,12 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
               value={form.upi_vpa}
               onChange={(e) => setForm((f) => ({ ...f, upi_vpa: e.target.value }))}
               placeholder="sharmakirana@okaxis"
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 font-mono text-sm text-white placeholder:text-zinc-500 disabled:opacity-60"
+              className="w-full rounded-xl border-[1.5px] border-zinc-900 bg-white px-3 py-2 font-mono text-sm text-zinc-950 placeholder:text-zinc-400 disabled:opacity-60"
             />
           </div>
 
           <div>
-            <label htmlFor="settings-gstin" className="mb-1 block text-xs font-semibold text-zinc-300">
+            <label htmlFor="settings-gstin" className="mb-1 block text-xs font-bold text-zinc-900">
               GSTIN (Optional)
             </label>
             <input
@@ -221,7 +219,7 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
               value={form.gstin}
               onChange={(e) => setForm((f) => ({ ...f, gstin: e.target.value }))}
               placeholder="27AABCS1429B1Z5"
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 font-mono text-sm uppercase text-white placeholder:text-zinc-500 disabled:opacity-60"
+              className="w-full rounded-xl border-[1.5px] border-zinc-900 bg-white px-3 py-2 font-mono text-sm uppercase text-zinc-950 placeholder:text-zinc-400 disabled:opacity-60"
             />
           </div>
 
@@ -229,14 +227,14 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-white/10"
+              className="rounded-xl border border-zinc-900 bg-white px-4 py-2 text-xs font-bold text-zinc-900 hover:bg-zinc-100"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || saving}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-500 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-zinc-900 bg-[#c83718] px-4 py-2 text-xs font-bold text-white shadow-[2px_2px_0_#18181B] hover:bg-[#b02f14] disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" aria-hidden="true" />
               {saving ? "Saving..." : "Save Settings"}

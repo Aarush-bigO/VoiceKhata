@@ -25,8 +25,8 @@ const Avatar3DStage = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="mx-auto flex h-[340px] w-full max-w-4xl items-center justify-center rounded-2xl border border-white/10 bg-[#0d101d] text-xs text-zinc-400">
-        Initializing 3D Avatar Engine...
+      <div className="flex h-[320px] w-full items-center justify-center rounded-xl border-[1.5px] border-zinc-900 bg-[#EFE8DA] font-mono text-xs font-bold text-zinc-700">
+        Loading 3D Muneem Avatar Studio...
       </div>
     ),
   }
@@ -50,7 +50,6 @@ interface VoiceInputFieldProps {
   inputRef: React.RefObject<HTMLInputElement>;
 }
 
-// Isolated child prevents parent AuraVisualizer re-renders every 3.2s
 function RotatingHintInput({ value, onChange, disabled, stage, inputRef }: VoiceInputFieldProps) {
   const [hintIdx, setHintIdx] = useState(0);
   const inputId = useId();
@@ -77,7 +76,7 @@ function RotatingHintInput({ value, onChange, disabled, stage, inputRef }: Voice
         placeholder={`Speak or type: "${HINGLISH_EXAMPLES[hintIdx]}"`}
         aria-keyshortcuts="/"
         disabled={disabled}
-        className="w-full bg-transparent text-sm text-white placeholder-zinc-400 focus:outline-none"
+        className="w-full bg-transparent text-xs font-medium text-zinc-950 placeholder-zinc-500 focus:outline-none sm:text-sm"
       />
     </>
   );
@@ -151,120 +150,104 @@ export function UnifiedVoiceBar({
   const isProcessing = stage === "processing";
 
   return (
-    <section className="relative rounded-3xl border border-white/10 bg-gradient-to-b from-[#151726]/95 to-[#0d0e17]/95 p-5 shadow-2xl md:p-7">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-20 left-1/2 h-56 w-[28rem] -translate-x-1/2 rounded-full bg-orange-500/10 blur-3xl"
-      />
+    <section
+      aria-label="Muneem Voice & 3D Avatar Desk"
+      className="khata-card rounded-2xl p-4 sm:p-5"
+    >
+      {/* Studio Deck Header */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-zinc-900/15 pb-3">
+        <div>
+          <h1 className="text-lg font-extrabold tracking-tight text-zinc-950 sm:text-xl">
+            <span className="text-[#c83718]">Muneem Desk</span> · बोल हिसाब
+          </h1>
+          <p className="text-xs text-zinc-600">
+            Speak Hindi, English or Hinglish to log khata, udhaar &amp; GST
+          </p>
+        </div>
 
-      <div className="relative z-10 flex flex-col items-center text-center">
-        <h1 className="text-2xl font-extrabold tracking-tight text-white md:text-4xl">
-          <span className="gradient-text">VoiceKhata</span>{" "}
-          <span className="font-semibold text-zinc-300">· बोल हिसाब</span>
-        </h1>
-        <p className="mt-1.5 max-w-xl text-sm text-zinc-300">
-          India&apos;s Zero-Key Voice CFO — speak naturally in Hindi, English, or Hinglish to log
-          sales, <span className="text-orange-300 font-medium">udhaar</span>, GST &amp; AI collections in real time.
-        </p>
-
-        {/* Switcher between full 3D TalkingHead Avatar and minimal 2D Aura Orb */}
-        <div className="mt-4 inline-flex items-center gap-1 rounded-xl border border-white/15 bg-black/50 p-1 text-xs">
+        <div className="inline-flex items-center rounded-lg border-[1.5px] border-zinc-900 bg-[#EFE8DA] p-0.5 text-[11px] font-bold">
           <button
             type="button"
             aria-pressed={visualMode === "3d"}
             onClick={() => setVisualMode("3d")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 font-medium transition ${
+            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 transition ${
               visualMode === "3d"
-                ? "bg-orange-600 text-white"
-                : "text-zinc-300 hover:bg-white/10 hover:text-white"
+                ? "bg-zinc-900 text-white"
+                : "text-zinc-800 hover:bg-white/60"
             }`}
           >
-            <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
-            3D Avatar Studio
+            <UserRound className="h-3 w-3" aria-hidden="true" />
+            3D Avatar
           </button>
           <button
             type="button"
             aria-pressed={visualMode === "orb"}
             onClick={() => setVisualMode("orb")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 font-medium transition ${
+            className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 transition ${
               visualMode === "orb"
-                ? "bg-orange-600 text-white"
-                : "text-zinc-300 hover:bg-white/10 hover:text-white"
+                ? "bg-zinc-900 text-white"
+                : "text-zinc-800 hover:bg-white/60"
             }`}
           >
-            <Orbit className="h-3.5 w-3.5" aria-hidden="true" />
-            Classic Orb
+            <Orbit className="h-3 w-3" aria-hidden="true" />
+            Waveform
           </button>
         </div>
+      </div>
 
-        <div className="mt-4 w-full">
-          {visualMode === "3d" ? (
-            <Avatar3DStage stage={stage} reaction={avatarReaction} />
-          ) : (
-            <AuraVisualizer stage={stage} audioLevelRef={audioLevelRef} language={language} />
-          )}
-        </div>
+      {/* Stage Area */}
+      {visualMode === "3d" ? (
+        <Avatar3DStage stage={stage} reaction={avatarReaction} />
+      ) : (
+        <AuraVisualizer stage={stage} audioLevelRef={audioLevelRef} language={language} />
+      )}
 
-        {/* Hero Mic Button + Unified Input Pill + Snap-a-Khata */}
-        <div className="mt-5 flex w-full max-w-2xl flex-col items-center gap-4">
-          <div className="relative flex items-center justify-center">
-            {isListening && (
-              <>
-                <span aria-hidden="true" className="absolute h-24 w-24 animate-ping rounded-full bg-emerald-500/25" />
-                <span aria-hidden="true" className="absolute h-28 w-28 animate-pulse rounded-full bg-emerald-500/15" />
-              </>
+      {/* Mic + Command Input Pill */}
+      <div className="mt-4 flex flex-col gap-3">
+        <div className="flex items-center gap-2.5">
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            onClick={() => {
+              if (didHoldRef.current) {
+                didHoldRef.current = false;
+                return;
+              }
+              onToggleMic();
+            }}
+            onPointerDown={handlePointerDown}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            disabled={isProcessing}
+            aria-pressed={isListening}
+            aria-keyshortcuts="Control+Space"
+            aria-label={isListening ? "Stop voice capture" : "Start voice capture (Control+Space)"}
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-zinc-900 shadow-[3px_3px_0_#18181B] transition ${
+              isListening
+                ? "bg-emerald-600 text-white"
+                : isProcessing
+                ? "bg-amber-400 text-zinc-950"
+                : stage === "speaking"
+                ? "bg-sky-600 text-white"
+                : "bg-[#c83718] text-white hover:bg-[#b02f14]"
+            }`}
+          >
+            {isProcessing ? (
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+            ) : stage === "speaking" ? (
+              <Volume2 className="h-5 w-5 animate-pulse" aria-hidden="true" />
+            ) : isListening ? (
+              <MicOff className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Mic className="h-5 w-5" aria-hidden="true" />
             )}
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.94 }}
-              onClick={() => {
-                if (didHoldRef.current) {
-                  didHoldRef.current = false;
-                  return;
-                }
-                onToggleMic();
-              }}
-              onPointerDown={handlePointerDown}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={handlePointerUp}
-              disabled={isProcessing}
-              aria-pressed={isListening}
-              aria-keyshortcuts="Control+Space"
-              aria-label={isListening ? "Stop voice capture" : "Start voice capture (Control+Space)"}
-              className={`relative z-10 flex h-20 w-20 items-center justify-center rounded-full border transition-all duration-300 ${
-                isListening
-                  ? "border-emerald-300 bg-emerald-700 text-white shadow-[0_0_50px_rgba(34,197,94,0.55)]"
-                  : isProcessing
-                  ? "border-amber-300 bg-amber-500 text-zinc-950 shadow-[0_0_40px_rgba(251,191,36,0.45)]"
-                  : stage === "speaking"
-                  ? "border-cyan-300 bg-cyan-500 text-zinc-950 shadow-[0_0_40px_rgba(34,211,238,0.45)]"
-                  : "border-orange-300/60 bg-gradient-to-br from-orange-600 to-amber-700 text-white mic-glow hover:scale-105"
-              }`}
-            >
-              {isProcessing ? (
-                <Loader2 className="h-8 w-8 animate-spin" aria-hidden="true" />
-              ) : stage === "speaking" ? (
-                <Volume2 className="h-8 w-8 animate-pulse" aria-hidden="true" />
-              ) : isListening ? (
-                <MicOff className="h-8 w-8" aria-hidden="true" />
-              ) : (
-                <Mic className="h-8 w-8" aria-hidden="true" />
-              )}
-            </motion.button>
-          </div>
+          </motion.button>
 
-          {!speechSupported && (
-            <p className="text-xs text-amber-300">
-              Browser SpeechRecognition unavailable here — type Hinglish commands below or click any quick phrase.
-            </p>
-          )}
-
-          {/* Unified Voice/Text/Scan Pill */}
           <form
             onSubmit={handleFormSubmit}
-            className="flex w-full items-center gap-2 rounded-2xl border border-white/15 bg-black/55 p-1.5 pl-4 focus-within:ring-2 focus-within:ring-orange-400"
+            className="flex flex-1 items-center gap-1.5 rounded-xl border-[1.5px] border-zinc-900 bg-[#FFFDF8] p-1 pl-3 shadow-[2px_2px_0_#18181B]"
           >
-            <Sparkles className="h-4 w-4 shrink-0 text-orange-400" aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#c83718]" aria-hidden="true" />
             <RotatingHintInput
               value={textInput}
               onChange={setTextInput}
@@ -276,99 +259,102 @@ export function UnifiedVoiceBar({
               ref={fileInputRef}
               type="file"
               accept="image/*"
-              capture="environment"
+              aria-label="Upload paper khata or bill image"
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
-                if (file) onScanSample("khata", file);
+                if (file) onScanSample("bill", file);
                 e.target.value = "";
               }}
             />
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              title="Upload Bill or Paper Khata photo"
-              aria-label="Upload Bill or Paper Khata photo"
-              className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-xl border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-white/15"
+              title="Snap-a-Khata / Bill Photo"
+              aria-label="Upload bill or khata photo"
+              className="rounded-lg border border-zinc-900/20 bg-white p-1.5 text-zinc-800 hover:border-zinc-900"
             >
-              <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Scan</span>
+              <Camera className="h-4 w-4" aria-hidden="true" />
             </button>
             <button
               type="submit"
               disabled={!textInput.trim() || isProcessing}
-              className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-xl bg-orange-600 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-orange-500 disabled:opacity-40"
+              aria-label="Send command"
+              className="inline-flex h-9 items-center gap-1 rounded-lg bg-zinc-900 px-3 text-xs font-bold text-white hover:bg-zinc-800 disabled:opacity-40"
             >
-              <span>Run</span>
               <Send className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Record</span>
             </button>
           </form>
-
-          {/* 1-Click Hinglish Sample Commands + Snap-a-Khata Demo Chips */}
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {HINGLISH_EXAMPLES.map((cmd) => (
-              <button
-                key={cmd}
-                type="button"
-                onClick={() => onSubmitText(cmd)}
-                className="min-h-[30px] rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-xs text-zinc-200 transition hover:border-orange-400/60 hover:bg-orange-500/15 hover:text-orange-200"
-              >
-                &ldquo;{cmd}&rdquo;
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => onScanSample("khata")}
-              className="inline-flex min-h-[30px] items-center gap-1 rounded-full border border-cyan-500/35 bg-cyan-500/15 px-3 py-1 text-xs font-medium text-cyan-200 transition hover:bg-cyan-500/25"
-            >
-              <FileSpreadsheet className="h-3 w-3" aria-hidden="true" />
-              Try Paper Khata Scan
-            </button>
-          </div>
         </div>
 
-        {/* Live Transcript & Extracted Entities Strip */}
+        {!speechSupported && (
+          <p className="text-[11px] font-medium text-amber-800">
+            Mic SpeechRecognition unavailable here — type Hinglish commands or click a phrase below.
+          </p>
+        )}
+
+        {/* Quick Voice / Scan Chips */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[
+            "Sharma ji ko 800 atta udhaar diya",
+            "Priya Textiles se 3500 UPI mila",
+            "Paanch hazaar rent diya",
+            "Aaj kaisa raha?",
+          ].map((ex) => (
+            <button
+              key={ex}
+              type="button"
+              onClick={() => onSubmitText(ex)}
+              className="rounded-md border border-zinc-900/25 bg-[#FFFDF8] px-2.5 py-1 text-[11px] font-medium text-zinc-900 hover:border-zinc-900 hover:bg-[#fde6dc]"
+            >
+              &ldquo;{ex}&rdquo;
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => onScanSample("khata")}
+            className="inline-flex items-center gap-1 rounded-md border border-zinc-900 bg-[#EFE8DA] px-2.5 py-1 text-[11px] font-bold text-zinc-900 hover:bg-[#e5dbc6]"
+          >
+            <FileSpreadsheet className="h-3 w-3 text-[#c83718]" aria-hidden="true" />
+            Demo Paper Khata
+          </button>
+        </div>
+
+        {/* Thermal Receipt-Style Parsed Preview */}
         <AnimatePresence>
           {(transcript || parsed) && (
             <motion.div
-              aria-live="polite"
-              aria-atomic="true"
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="mt-5 w-full max-w-2xl rounded-2xl border border-white/15 bg-black/55 p-3.5 text-left"
+              className="rounded-xl border border-dashed border-zinc-900 bg-[#FFFBF2] px-3 py-2.5 text-xs"
             >
               {transcript && (
-                <div className="text-xs text-zinc-300">
-                  <span className="font-mono uppercase text-zinc-400">Transcript: </span>
-                  <span className="text-sm font-medium text-white">&ldquo;{transcript}&rdquo;</span>
-                </div>
+                <p className="text-zinc-700">
+                  <span className="font-mono text-[10px] font-bold uppercase text-zinc-500">
+                    Heard:
+                  </span>{" "}
+                  <span className="font-semibold text-zinc-950">&ldquo;{transcript}&rdquo;</span>
+                </p>
               )}
-              {parsed && (
-                <div className="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-xs">
-                  <span className="rounded-md border border-orange-500/40 bg-orange-500/15 px-2 py-0.5 uppercase text-orange-200">
-                    Intent: {parsed.type || "entry"}
+              {parsed && parsed.total_amount !== undefined && parsed.total_amount > 0 && (
+                <div className="mt-1.5 flex flex-wrap items-center gap-2 font-mono text-[11px] tabular-nums">
+                  <span className="rounded bg-[#c83718] px-1.5 py-0.5 font-bold uppercase text-white">
+                    {parsed.type}
                   </span>
-                  {parsed.customer_name && (
-                    <span className="rounded-md border border-blue-500/35 bg-blue-500/15 px-2 py-0.5 text-blue-200">
-                      Party: {parsed.customer_name}
+                  <span className="font-bold text-zinc-950">{parsed.customer_name}</span>
+                  <span className="font-bold text-emerald-800">
+                    {formatINR(parsed.total_amount)}
+                  </span>
+                  {parsed.due_amount ? (
+                    <span className="font-semibold text-amber-800">
+                      Due {formatINR(parsed.due_amount)}
                     </span>
-                  )}
-                  {typeof parsed.total_amount === "number" && parsed.total_amount > 0 && (
-                    <span className="rounded-md border border-emerald-500/35 bg-emerald-500/15 px-2 py-0.5 text-emerald-200">
-                      Amount: {formatINR(parsed.total_amount)}
-                    </span>
-                  )}
-                  {parsed.hsn_code && (
-                    <span className="rounded-md border border-purple-500/35 bg-purple-500/15 px-2 py-0.5 text-purple-200">
-                      HSN {parsed.hsn_code} ({parsed.gst_rate ?? 5}%)
-                    </span>
-                  )}
-                  {parsed.engine && (
-                    <span className="ml-auto text-zinc-400">
-                      {parsed.engine} • {parsed.latency_ms ?? 10}ms
-                    </span>
-                  )}
+                  ) : null}
+                  <span className="text-zinc-600">
+                    HSN {parsed.hsn_code} · {parsed.latency_ms}ms
+                  </span>
                 </div>
               )}
             </motion.div>

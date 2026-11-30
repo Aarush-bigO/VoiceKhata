@@ -22,47 +22,49 @@ export function SoundboxWidget({
   const isProcessing = stage === "processing";
 
   const ledClass = isSpeaking
-    ? "bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.9)]"
+    ? "bg-sky-600"
     : isProcessing
-    ? "bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.9)]"
-    : "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]";
+    ? "bg-amber-500"
+    : "bg-emerald-600";
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-[#171923] to-[#0f1118] p-4 shadow-lg">
+    <div className="khata-card rounded-2xl p-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span
             aria-hidden="true"
-            className={`h-2.5 w-2.5 rounded-full ${ledClass} ${isSpeaking || isProcessing ? "animate-pulse" : ""}`}
+            className={`h-2.5 w-2.5 rounded-full border border-zinc-900 ${ledClass} ${
+              isSpeaking || isProcessing ? "animate-pulse" : ""
+            }`}
           />
-          <span className="font-mono text-xs uppercase tracking-wider text-zinc-300">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-800">
             {isSpeaking ? "Speaking Hindi" : isProcessing ? "Thinking" : "Soundbox Ready"}
           </span>
         </div>
-        <span className="font-mono text-xs font-bold tracking-wide text-cyan-300">
+        <span className="rounded bg-zinc-900 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-amber-300">
           MUNEEM BOX
         </span>
       </div>
 
-      {/* Decorative speaker grille */}
+      {/* Physical countertop soundbox speaker grille */}
       <div aria-hidden="true" className="my-3 flex items-center justify-center">
-        <div className="grid grid-cols-6 gap-1.5 rounded-xl bg-black/45 px-4 py-2.5">
-          {Array.from({ length: 18 }).map((_, i) => (
-            <span key={i} className="h-1.5 w-1.5 rounded-full bg-zinc-700" />
+        <div className="grid grid-cols-8 gap-1.5 rounded-xl border-[1.5px] border-zinc-900 bg-[#EFE8DA] px-4 py-2">
+          {Array.from({ length: 24 }).map((_, i) => (
+            <span key={i} className="h-1.5 w-1.5 rounded-full bg-zinc-800/75" />
           ))}
         </div>
       </div>
 
-      {/* Spoken Output */}
-      <div className="rounded-xl border border-white/10 bg-black/50 p-3">
+      {/* Spoken readout screen */}
+      <div className="rounded-xl border-[1.5px] border-zinc-900 bg-[#FFFDF8] p-3">
         <div className="flex items-start gap-2.5" aria-live="polite" aria-atomic="true">
           <Volume2
             aria-hidden="true"
             className={`mt-0.5 h-4 w-4 shrink-0 ${
-              isSpeaking ? "animate-pulse text-cyan-300" : "text-zinc-400"
+              isSpeaking ? "animate-pulse text-sky-700" : "text-zinc-600"
             }`}
           />
-          <p className="text-xs leading-relaxed text-zinc-200">
+          <p className="text-xs font-medium leading-relaxed text-zinc-900">
             {lastMessage ||
               "Namaste! Boliye kya likhna hai — jaise 'Sharma ji ka 500 udhaar'."}
           </p>
@@ -72,7 +74,7 @@ export function SoundboxWidget({
           <button
             type="button"
             onClick={() => speakText(lastMessage || "VoiceKhata Soundbox taiyaar hai.")}
-            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/15 px-2.5 py-1 text-xs font-medium text-cyan-200 transition hover:bg-cyan-500/25"
+            className="inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border-[1.5px] border-zinc-900 bg-[#E0F2FE] px-2.5 py-1 text-xs font-bold text-sky-950 transition hover:bg-sky-200"
           >
             <Play className="h-3 w-3" aria-hidden="true" />
             Replay Hindi
@@ -82,7 +84,7 @@ export function SoundboxWidget({
             type="button"
             onClick={onMorningBriefing}
             disabled={briefingLoading}
-            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-orange-500/35 bg-orange-500/15 px-2.5 py-1 text-xs font-medium text-orange-200 transition hover:bg-orange-500/25 disabled:opacity-50"
+            className="inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border-[1.5px] border-zinc-900 bg-[#fde6dc] px-2.5 py-1 text-xs font-bold text-[#9a2810] transition hover:bg-orange-200 disabled:opacity-50"
           >
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             {briefingLoading ? "Loading..." : "Morning Briefing"}
