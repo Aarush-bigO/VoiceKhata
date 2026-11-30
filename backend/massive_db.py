@@ -869,67 +869,79 @@ class MassiveIndicDatabase:
 
     def search_all(self, query: str, limit: int = 25) -> List[Dict[str, Any]]:
         """Multi-domain full-text search across all 30,000+ records in <1.5ms."""
-        tokens = self._tokenize(query)
+        raw_tokens = self._tokenize(query)
+        stopwords = {
+            "in", "on", "of", "to", "is", "at", "by", "for", "the", "and", "or",
+            "a", "an", "what", "how", "which", "who", "me", "my", "rate", "price",
+            "meaning", "ka", "ki", "ke", "ko", "se", "mein", "hai", "kya",
+        }
+        tokens = [t for t in raw_tokens if t not in stopwords] or raw_tokens
         if not tokens:
             return []
 
-        results = []
+        q_low = query.lower()
+        scored: Dict[str, tuple[int, Dict[str, Any]]] = {}
+
+        def _add(item: Dict[str, Any], bonus: int = 0) -> None:
+            rid = item["id"]
+            if rid in scored:
+                prev_score, _ = scored[rid]
+                scored[rid] = (prev_score + 1, item)
+            else:
+                scored[rid] = (1 + bonus, item)
+
         # Products
+        prod_bonus = 3 if any(w in q_low for w in ("sku", "stock", "expiry", "fefo", "product", "biscuit", "namkeen", "soap", "maggi")) else 0
         for tok in tokens:
-            for idx in self._product_index.get(tok, [])[:3]:
+            for idx in self._product_index.get(tok, [])[:4]:
                 p = self.products[idx]
-                results.append({"type": "PRODUCT", "title": p["name"], "detail": f"MRP ₹{p['mrp']} • Stock: {p['stock']} • {p['action']}", "id": p["sku_id"]})
+                _add({"type": "PRODUCT", "title": p["name"], "detail": f"MRP ₹{p['mrp']} • Stock: {p['stock']} • {p['action']}", "id": p["sku_id"]}, prod_bonus)
         # Wards
         for tok in tokens:
             for idx in self._ward_index.get(tok, [])[:3]:
                 w = self.wards[idx]
-                results.append({"type": "CIVIC_WARD", "title": w["ward_name"], "detail": f"City: {w['city']} • {w['nodal_engineer']}", "id": w["ward_id"]})
+                _add({"type": "CIVIC_WARD", "title": w["ward_name"], "detail": f"City: {w['city']} • {w['nodal_engineer']}", "id": w["ward_id"]})
         # Mandi
+        mandi_bonus = 3 if any(w in q_low for w in ("mandi", "bhav", "quintal", "wheat", "onion", "tomato", "potato", "rice", "soybean", "mustard")) else 0
         for tok in tokens:
-            for idx in self._mandi_index.get(tok, [])[:3]:
+            for idx in self._mandi_index.get(tok, [])[:4]:
                 m = self.mandi_rates[idx]
-                results.append({"type": "MANDI_RATE", "title": f"{m['commodity']} - {m['mandi_name']}", "detail": f"Modal: ₹{m['modal_price']}/{m['unit']} • {m['trend']}", "id": m["mandi_id"]})
+                _add({"type": "MANDI_RATE", "title": f"{m['commodity']} - {m['mandi_name']}", "detail": f"Modal: ₹{m['modal_price']}/{m['unit']} • {m['trend']}", "id": m["mandi_id"]}, mandi_bonus)
         # Banking
+        bank_bonus = 3 if any(w in q_low for w in ("upi", "error", "npci", "dispute", "sla", "u19", "u30", "u69", "bank")) else 0
         for tok in tokens:
-            for idx in self._banking_index.get(tok, [])[:3]:
+            for idx in self._banking_index.get(tok, [])[:4]:
                 b = self.banking_records[idx]
-                results.append({"type": "BANKING_UPI", "title": f"{b['bank_name']} ({b['upi_error_code']})", "detail": f"{b['error_description']} • SLA: {b['reversal_sla']}", "id": b["dispute_id"]})
+                _add({"type": "BANKING_UPI", "title": f"{b['bank_name']} ({b['upi_error_code']})", "detail": f"{b['error_description']} • SLA: {b['reversal_sla']}", "id": b["dispute_id"]}, bank_bonus)
         # Healthcare
         for tok in tokens:
             for idx in self._health_index.get(tok, [])[:3]:
                 h = self.healthcare_records[idx]
-                results.append({"type": "JAN_AUSHADHI", "title": f"{h['generic_name']} (vs {h['branded_equivalents']})", "detail": f"Jan Aushadhi ₹{h['jan_aushadhi_price_inr']} vs Branded ₹{h['branded_market_price_inr']} ({h['savings_percentage']})", "id": h["medicine_id"]})
+                _add({"type": "JAN_AUSHADHI", "title": f"{h['generic_name']} (vs {h['branded_equivalents']})", "detail": f"Jan Aushadhi ₹{h['jan_aushadhi_price_inr']} vs Branded ₹{h['branded_market_price_inr']} ({h['savings_percentage']})", "id": h["medicine_id"]})
         # Railways
         for tok in tokens:
             for idx in self._railway_index.get(tok, [])[:3]:
                 r = self.railway_records[idx]
-                results.append({"type": "RAILMADAD_139", "title": f"Train {r['train_number']} {r['train_name']}", "detail": f"{r['complaint_title']} • {r['sla_resolution_target']}", "id": r["railmadad_ticket"]})
+                _add({"type": "RAILMADAD_139", "title": f"Train {r['train_number']} {r['train_name']}", "detail": f"{r['complaint_title']} • {r['sla_resolution_target']}", "id": r["railmadad_ticket"]})
         # Agritech
         for tok in tokens:
             for idx in self._agritech_index.get(tok, [])[:3]:
                 a = self.agritech_records[idx]
-                results.append({"type": "KISAN_AGRI", "title": f"{a['crop_name']} - {a['disease_or_pest']}", "detail": f"{a['recommended_treatment']}", "id": a["advisory_id"]})
+                _add({"type": "KISAN_AGRI", "title": f"{a['crop_name']} - {a['disease_or_pest']}", "detail": f"{a['recommended_treatment']}", "id": a["advisory_id"]})
         # Socratic CS Viva
         for tok in tokens:
             for idx in self._viva_index.get(tok, [])[:3]:
                 v = self.socratic_bank[idx]
-                results.append({"type": "SOCRATIC_VIVA", "title": v["topic"], "detail": f"{v['socratic_probe'][:80]}...", "id": v["question_id"]})
+                _add({"type": "SOCRATIC_VIVA", "title": v["topic"], "detail": f"{v['socratic_probe'][:80]}...", "id": v["question_id"]})
         # Cyber Scam Defense (armour365)
+        scam_bonus = 3 if any(w in q_low for w in ("scam", "fraud", "1930", "kyc", "phishing")) else 0
         for tok in tokens:
             for idx in self._scam_index.get(tok, [])[:3]:
                 s = self.cyber_scams[idx]
-                results.append({"type": "CYBER_SCAM", "title": s["scam_title"], "detail": f"{s['impersonated_authority']} • Gateway: {s['caller_gateway_type']} • {s['action_taken']}", "id": s["scam_id"]})
+                _add({"type": "CYBER_SCAM", "title": s["scam_title"], "detail": f"{s['impersonated_authority']} • Gateway: {s['caller_gateway_type']} • {s['action_taken']}", "id": s["scam_id"]}, scam_bonus)
 
-        # Deduplicate
-        seen = set()
-        deduped = []
-        for r in results:
-            if r["id"] not in seen:
-                seen.add(r["id"])
-                deduped.append(r)
-                if len(deduped) >= limit:
-                    break
-        return deduped
+        ranked = sorted(scored.values(), key=lambda pair: pair[0], reverse=True)
+        return [item for _, item in ranked[:limit]]
 
     def get_stats(self) -> Dict[str, Any]:
         """Return executive statistics of the massive database."""

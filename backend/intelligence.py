@@ -30,6 +30,13 @@ from database import AgentActionLog, AgentProfile, Customer, KeyValueState, Ledg
 from massive_db import db as massive_kb
 from normalizer import IndicTextNormalizer, PIISanitizer
 from thompson_sampler import DebtorState, ThompsonSamplingCollector
+from universal_brain import (
+    _persona_meta,
+    answer_general_or_world_prompt,
+    solve_conversions,
+    solve_math_and_finance,
+    solve_time_and_calendar,
+)
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 IFSC_PATTERN = re.compile(r"^[A-Z]{4}0[A-Z0-9]{6}$")
@@ -450,10 +457,34 @@ async def solve_universal_prompt(
     stats: dict[str, Any],
     gst_report_fn: Any,
     forecast_fn: Any,
+    persona_id: str = "Riya",
 ) -> dict[str, Any]:
-    """Answer ANY Ledger, Udhaar, GST, Forecast, Agents, Market KB, IFSC, FX, or Scheme query accurately."""
+    """Answer ANY prompt in the world — khata, GST, math, FX, time, persona chat, or open knowledge."""
     q = (text or "").strip().lower()
     raw_up = (text or "").upper()
+    meta = _persona_meta(persona_id)
+
+    # 0A. Clock / Date & Deterministic Math / GST Add-Extract / Discount / EMI / Margin
+    time_ans = solve_time_and_calendar(text)
+    if time_ans:
+        return time_ans
+    conv_ans = await solve_conversions(text, fetch_live_fx_inr)
+    if conv_ans:
+        return conv_ans
+    math_ans = solve_math_and_finance(text)
+    if math_ans:
+        return math_ans
+
+    # 0B. Explicit Persona Identity & Role ("who are you?", "introduce yourself")
+    if any(p in q for p in ("who are you", "your name", "tum kaun", "aap kaun", "kaun bol", "introduce yourself", "about yourself")):
+        return {
+            "domain": "persona",
+            "response": (
+                f"{meta['intro_hi']} Today's sales are ₹{int(stats.get('total_sales_today', 0)):,} "
+                f"and pending udhaar stands at ₹{int(stats.get('total_outstanding', 0)):,}."
+            ),
+            "data": {"persona_id": meta["name"], "role": meta["role"]},
+        }
 
     # 1. Live Indian Bank IFSC Lookup
     m_ifsc = re.search(r"\b([A-Z]{4}0[A-Z0-9]{6})\b", raw_up)
@@ -627,7 +658,16 @@ async def solve_universal_prompt(
                 matched_customer = c
                 break
 
-    if matched_customer:
+    is_general_world_q = any(
+        q.startswith(p)
+        for p in ("who is ", "who was ", "what is ", "where is ", "explain ", "define ", "tell me about ", "capital of ", "history of ")
+    )
+    asks_udhaar_ctx = _has_kw(
+        q,
+        ("udhaar", "udhar", "bakaya", "baaki", "due", "balance", "owes", "owe", "kitna", "khata", "hisaab", "hisab", "payment", "pending"),
+    )
+
+    if matched_customer and not (is_general_world_q and not asks_udhaar_ctx):
         if float(matched_customer.total_due or 0) > 0:
             days = max(0, (utcnow() - (matched_customer.last_transaction or utcnow())).days)
             return {
@@ -643,7 +683,7 @@ async def solve_universal_prompt(
             "response": f"{matched_customer.name} ka udhaar clear hai (₹0 pending, total paid ₹{int(matched_customer.total_paid or 0):,}).",
             "data": {"name": matched_customer.name, "due": 0},
         }
-    if q_name:
+    if q_name and asks_udhaar_ctx:
         return {"domain": "udhari", "response": f"{q_name} par koi udhaar baaki nahi hai."}
 
     # 13. UPI Error Codes / Banking / Cyber Scam / APMC Mandi / Kirana SKU Stock / Medicine / Agri
@@ -686,16 +726,27 @@ async def solve_universal_prompt(
             "data": stats,
         }
 
-    # 16. Greetings, Help, or Open Freeform Knowledge Search Fallback
+    # 16. Greetings, Help, Open World Knowledge & Multi-Topic Fallback
     if _has_kw(q, ("namaste", "hello", "hi", "hey", "help", "what can you do", "capabilities")):
         return {
             "domain": "khata",
             "response": (
-                f"Namaste! VoiceKhata Atelier ready ({massive_kb.total_count():,} Indic KB records + 5 AI Agents). "
+                f"Namaste! Main {meta['name']} hoon ({meta['role']}). VoiceKhata ready ({massive_kb.total_count():,} Indic KB records + 5 AI Agents). "
                 f"Today Sales ₹{int(stats.get('total_sales_today', 0)):,}, Pending Udhaar ₹{int(stats.get('total_outstanding', 0)):,}. "
-                f"Ask anything: log entries, Udhaar dues, GST/HSN, 30-day forecast, Mandi rates, IFSC check, or Fraud audit."
+                f"Ask anything: khata entries, Udhaar dues, GST math, currency conversions, forecasts, or world knowledge."
             ),
         }
+
+    # Universal General Chat, Concept Bank, Optional LLM, Wikipedia & DuckDuckGo
+    world_ans = await answer_general_or_world_prompt(
+        text,
+        persona_id=persona_id,
+        stats=stats,
+        fx_fn=fetch_live_fx_inr,
+        massive_kb_count=massive_kb.total_count(),
+    )
+    if world_ans:
+        return world_ans
 
     kb_hits = massive_kb.search_all(text, limit=3)
     hsn_hits = lookup_hsn_catalog(text, limit=2)
@@ -705,12 +756,12 @@ async def solve_universal_prompt(
         return {"domain": "engine", "response": " | ".join(parts), "data": {"kb": kb_hits, "hsn": hsn_hits}}
 
     return {
-        "domain": "khata",
+        "domain": "assistant",
         "response": (
-            f"Live Snapshot — Today Sales ₹{int(stats.get('total_sales_today', 0)):,}, "
-            f"Expense ₹{int(stats.get('total_expense_today', 0)):,}, "
-            f"Pending Udhaar ₹{int(stats.get('total_outstanding', 0)):,}, "
-            f"PayScore {stats.get('payscore', {}).get('score', 76)}/100."
+            f"{meta['name']} here! Aapne poochha: '{text[:80]}'. "
+            f"Right now live store snapshot is Sales ₹{int(stats.get('total_sales_today', 0)):,}, "
+            f"Pending Udhaar ₹{int(stats.get('total_outstanding', 0)):,}, PayScore {stats.get('payscore', {}).get('score', 76)}/100. "
+            f"Try asking me any math calculation, currency rate, GST slab, khata entry, or topic in the world!"
         ),
-        "data": stats,
+        "data": {**stats, "persona_id": meta["name"]},
     }

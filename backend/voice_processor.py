@@ -382,13 +382,40 @@ def extract_items_and_hsn(text: str, entry_type: str) -> tuple[str, str, float]:
 def _is_explicit_question(text: str, t: str) -> bool:
     if "?" in text:
         return True
-    q_starters = (
-        "what ", "who ", "which ", "when ", "where ", "how ", "why ",
-        "list ", "show ", "tell ", "check ", "verify ", "explain ", "find ", "search ",
-        "kya ", "kaun ", "kab ", "kaise ", "kitna ", "kitni ", "kitne ", "mera ",
-        "batao", "namaste", "hello", "hi ", "help",
+    # Explicit transaction verbs (without math/conversion) keep ledger classification
+    has_ledger_verb = any(
+        _has_term(t, w)
+        for w in (
+            "udhaar diya", "udhar diya", "udhaar liya", "becha", "bikri", "kharida",
+            "jama kiya", "jama kiye", "paid me", "sold", "expense", "kharcha", "rent diya",
+        )
     )
-    if any(t.startswith(p) for p in q_starters):
+    # Math expressions & calculator/conversion formulas are always queries
+    if re.search(r"\d\s*[+\-*/×÷^]\s*\d", text) or re.search(
+        r"\d+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s+(?:percent|pratishat)\b|\b(?:emi|margin|markup|square root|compound interest|simple interest)\b",
+        t,
+    ):
+        return True
+    if re.search(
+        r"\b(?:usd|dollars?|sgd|eur|euros?|gbp|pounds?|inr|rupees?)\s+(?:to|in|into)\s+(?:usd|dollars?|sgd|eur|euros?|gbp|pounds?|inr|rupees?)\b",
+        t,
+    ) or re.search(r"\b(?:km|miles?|kg|pounds?|celsius|fahrenheit|lakh|crore|million)\s+(?:to|in|into)\b", t):
+        return True
+
+    q_starters = (
+        "what ", "what's ", "whats ", "who ", "who's ", "whos ", "which ", "when ", "when's ",
+        "where ", "where's ", "how ", "how's ", "why ", "can you ", "could you ", "would you ",
+        "will you ", "are you ", "do you ", "is ", "was ", "were ", "should ",
+        "list ", "show ", "tell ", "check ", "verify ", "explain ", "find ", "search ",
+        "calculate ", "compute ", "convert ", "solve ", "define ", "compare ", "translate ",
+        "suggest ", "recommend ", "summarize ", "advise ", "give me ", "write ", "draft ",
+        "kya ", "kaun ", "kab ", "kaise ", "kitna ", "kitni ", "kitne ", "mera ",
+        "batao", "namaste", "hello", "hi ", "hey", "help", "good morning", "good afternoon",
+        "good evening", "good night", "thank", "thanks", "shukriya", "dhanyawad",
+        "vanakkam", "namaskaram", "nomoshkar", "namaskar", "kem cho", "sat sri akal",
+        "bonjour", "hola", "konnichiwa", "salam", "assalam", "ni hao",
+    )
+    if any(t.startswith(p) or t == p.strip() for p in q_starters) and not has_ledger_verb:
         return True
     domain_only = (
         "gstr", "payscore", "score", "scheme", "schemes", "mudra", "pmegp", "cgtmse",
@@ -396,7 +423,8 @@ def _is_explicit_question(text: str, t: str) -> bool:
         "forex", "usd", "sgd", "eur", "agent", "agents", "heartbeat", "approval", "approvals",
         "anomaly", "anomalies", "fraud", "watchdog", "audit", "scam", "u19", "u30", "u69",
         "upi error", "npci", "dispute", "bandit", "thompson", "aushadhi", "railmadad",
-        "kisan", "mcp", "briefing", "defaulter", "defaulters", "owes",
+        "kisan", "mcp", "briefing", "defaulter", "defaulters", "owes", "joke", "motivate",
+        "inspire", "quote", "working capital", "break even", "fefo", "fifo", "inflation",
     )
     return any(_has_term(t, d) for d in domain_only) or bool(re.search(r"\b[A-Z]{4}0[A-Z0-9]{6}\b", text.upper()))
 

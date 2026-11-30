@@ -468,10 +468,11 @@ app.include_router(mcp_router)
 class VoiceInput(BaseModel):
     text: str = Field(..., min_length=1, max_length=2000)
     language: Literal["hi-IN", "en-IN"] = "hi-IN"
+    persona_id: str = Field(default="Riya", max_length=32)
 
 
 class TtsRequest(BaseModel):
-    text: str = Field(..., min_length=1, max_length=800)
+    text: str = Field(..., min_length=1, max_length=4000)
     persona_id: str = Field(default="Riya", max_length=32)
     language: Literal["hi-IN", "en-IN", "en-US"] = "hi-IN"
 
@@ -481,7 +482,7 @@ PERSONA_TTS_PROFILES: dict[str, dict[str, str]] = {
     "Chetana": {"neural": "en-IN-NeerjaExpressiveNeural", "neural_rate": "+2%", "neural_volume": "+4%", "voice": "Tara", "rate": "196"},
     "Kabir": {"neural": "hi-IN-MadhurNeural", "neural_rate": "-4%", "neural_volume": "-18%", "voice": "Rishi", "rate": "172"},
     "Meera": {"neural": "en-IN-NeerjaNeural", "neural_rate": "-2%", "neural_volume": "+12%", "voice": "Vani", "rate": "184"},
-    "Kalpana": {"neural": "en-US-AvaMultilingualNeural", "neural_rate": "-4%", "neural_volume": "-4%", "voice": "Samantha", "rate": "176"},
+    "Kalpana": {"neural": "en-US-JennyNeural", "neural_rate": "-4%", "neural_volume": "+8%", "voice": "Samantha", "rate": "176"},
 }
 _TTS_CACHE: OrderedDict[tuple[str, str], tuple[bytes, str, str]] = OrderedDict()
 _TTS_CACHE_MAX = 64
@@ -847,7 +848,7 @@ def _commit_parsed_entry(db: Session, parsed: dict, text: str, language: str) ->
         raise
 
 
-async def execute_voice_command(text: str, language: str, db: Session) -> dict:
+async def execute_voice_command(text: str, language: str, db: Session, persona_id: str = "Riya") -> dict:
     """Handle single or multi-command spoken utterances atomically."""
     t0 = time.perf_counter()
     clauses = await parse_voice_clauses(text)
@@ -874,7 +875,7 @@ async def execute_voice_command(text: str, language: str, db: Session) -> dict:
             return get_dashboard_data(db)
 
         stats = await run_in_threadpool(_query_tx)
-        solved = await solve_universal_prompt(text, db, parsed, stats, gst_report, cashflow_forecast)
+        solved = await solve_universal_prompt(text, db, parsed, stats, gst_report, cashflow_forecast, persona_id=persona_id)
         telemetry.record_turn_latency((time.perf_counter() - t0) * 1000)
         return {
             "type": "query",
@@ -905,7 +906,7 @@ async def execute_voice_command(text: str, language: str, db: Session) -> dict:
         has_tx_verb = any(w in text.lower() for w in ("rupay", "rupee", "rs", "udhaar", "udhar", "becha", "sold", "paid", "kharida", "diya", "mila"))
         if not has_tx_verb:
             stats = await run_in_threadpool(get_dashboard_data, db)
-            solved = await solve_universal_prompt(text, db, parsed, stats, gst_report, cashflow_forecast)
+            solved = await solve_universal_prompt(text, db, parsed, stats, gst_report, cashflow_forecast, persona_id=persona_id)
             telemetry.record_turn_latency((time.perf_counter() - t0) * 1000)
             return {
                 "type": "query",
@@ -963,7 +964,7 @@ async def process_voice(voice_input: VoiceInput, db: Session = Depends(get_db)):
     cleaned = voice_input.text.strip()
     if not cleaned:
         raise HTTPException(status_code=400, detail="Empty voice input")
-    return await execute_voice_command(cleaned, voice_input.language, db)
+    return await execute_voice_command(cleaned, voice_input.language, db, persona_id=voice_input.persona_id)
 
 
 async def _synthesize_edge_neural_mp3(
@@ -1022,14 +1023,26 @@ async def _synthesize_say_wav(spoken: str, profile: dict[str, str]) -> Optional[
             pass
 
 
+def _trim_for_speech(text: str, limit: int = 560) -> str:
+    """Trim extra-long spoken replies cleanly on a sentence or word boundary for fast neural synthesis."""
+    if len(text) <= limit:
+        return text
+    chunk = text[:limit]
+    for sep in (". ", "! ", "? "):
+        idx = chunk.rfind(sep)
+        if idx >= limit // 3:
+            return chunk[: idx + 1].strip()
+    sp = chunk.rfind(" ")
+    return (chunk[:sp] if sp > 0 else chunk).strip() + "."
+
+
 @app.post("/api/tts")
 async def synthesize_character_tts(req: TtsRequest):
     """Synthesize per-character human Neural speech (with local WAV fallback if offline)."""
     persona_key = req.persona_id if req.persona_id in PERSONA_TTS_PROFILES else "Riya"
     profile = PERSONA_TTS_PROFILES[persona_key]
-    spoken = sanitize_and_normalize_tts(req.text)
-    if not spoken:
-        raise HTTPException(status_code=400, detail="Empty TTS text")
+    raw_spoken = sanitize_and_normalize_tts(req.text)
+    spoken = _trim_for_speech(raw_spoken) if raw_spoken else "Okay!"
 
     cache_key = (persona_key, spoken)
     if cache_key in _TTS_CACHE:
@@ -1045,18 +1058,21 @@ async def synthesize_character_tts(req: TtsRequest):
     media_type = "audio/mpeg"
     voice_name = profile["neural"]
 
-    try:
-        audio_bytes = await asyncio.wait_for(
-            _synthesize_edge_neural_mp3(
-                spoken,
-                profile["neural"],
-                rate=profile.get("neural_rate", "+0%"),
-                volume=profile.get("neural_volume", "+0%"),
-            ),
-            timeout=7.5,
-        )
-    except Exception:
-        audio_bytes = None
+    for _attempt in range(2):
+        try:
+            audio_bytes = await asyncio.wait_for(
+                _synthesize_edge_neural_mp3(
+                    spoken,
+                    profile["neural"],
+                    rate=profile.get("neural_rate", "+0%"),
+                    volume=profile.get("neural_volume", "+0%"),
+                ),
+                timeout=6.0,
+            )
+            if audio_bytes:
+                break
+        except Exception:
+            audio_bytes = None
 
     if not audio_bytes:
         audio_bytes = await _synthesize_say_wav(spoken, profile)
@@ -1069,9 +1085,10 @@ async def synthesize_character_tts(req: TtsRequest):
             detail="Human neural & local TTS unavailable; falling back to browser SpeechSynthesis.",
         )
 
-    _TTS_CACHE[cache_key] = (audio_bytes, media_type, voice_name)
-    while len(_TTS_CACHE) > _TTS_CACHE_MAX:
-        _TTS_CACHE.popitem(last=False)
+    if media_type == "audio/mpeg":
+        _TTS_CACHE[cache_key] = (audio_bytes, media_type, voice_name)
+        while len(_TTS_CACHE) > _TTS_CACHE_MAX:
+            _TTS_CACHE.popitem(last=False)
 
     return Response(
         content=audio_bytes,
@@ -1910,11 +1927,12 @@ async def voice_websocket(websocket: WebSocket):
                 language = message.get("language")
                 if language not in ("hi-IN", "en-IN"):
                     language = "hi-IN"
+                persona_id = str(message.get("persona_id") or "Riya")[:32]
 
                 await websocket.send_json({"type": "status", "status": "processing", "text": raw_text.strip()})
                 db = SessionLocal()
                 try:
-                    result = await execute_voice_command(raw_text.strip(), language, db)
+                    result = await execute_voice_command(raw_text.strip(), language, db, persona_id=persona_id)
                 except Exception as exc:
                     await websocket.send_json({"type": "error", "detail": str(exc)})
                     continue

@@ -543,12 +543,19 @@ export default function VoiceKhataPage() {
       setStage("processing");
 
       if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-        wsRef.current.send(JSON.stringify({ type: "voice_input", text, language }));
+        wsRef.current.send(
+          JSON.stringify({
+            type: "voice_input",
+            text,
+            language,
+            persona_id: personaIdRef.current,
+          })
+        );
         return;
       }
 
       try {
-        const res = await postVoiceText(text, language);
+        const res = await postVoiceText(text, language, personaIdRef.current);
         if (res.type === "batch_preview" && res.actions) {
           setStage("idle");
           setBatchTitle("Confirm Multi-Command Voice Entries");

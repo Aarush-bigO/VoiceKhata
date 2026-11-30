@@ -366,7 +366,7 @@ def test_tts_all_five_character_voices(client):
         "Chetana": ("en-IN-NeerjaExpressiveNeural", "Tara"),
         "Kabir": ("hi-IN-MadhurNeural", "Rishi"),
         "Meera": ("en-IN-NeerjaNeural", "Vani"),
-        "Kalpana": ("en-US-AvaMultilingualNeural", "Samantha"),
+        "Kalpana": ("en-US-JennyNeural", "Samantha"),
     }
     for persona_id, (neural_voice, fallback_voice) in expected.items():
         res = client.post(
@@ -402,6 +402,66 @@ def test_tts_all_five_character_voices(client):
     )
     assert cached.status_code == 200
     assert cached.headers.get("x-tts-cache") == "HIT"
+
+    # Long (>1400 chars) and symbol-only inputs never return 400 or 422
+    long_text = "GSTR-3B filing summary and financial analysis complete. " * 30
+    res_long = client.post("/api/tts", json={"text": long_text, "persona_id": "Kalpana", "language": "en-IN"})
+    assert res_long.status_code == 200
+    assert len(res_long.content) > 1000
+
+    res_emoji = client.post("/api/tts", json={"text": "🔥🔥🙏✨", "persona_id": "Kabir", "language": "hi-IN"})
+    assert res_emoji.status_code == 200
+    assert len(res_emoji.content) > 500
+
+
+def test_every_prompt_across_all_five_avatars(client):
+    personas = ["Riya", "Chetana", "Kabir", "Meera", "Kalpana"]
+
+    # 1. Every avatar knows her/his own role when asked directly
+    for persona in personas:
+        r = client.post(
+            "/api/process-voice",
+            json={"text": "Who are you and what do you handle?", "language": "hi-IN", "persona_id": persona},
+        )
+        assert r.status_code == 200
+        body = r.json()
+        assert body["type"] == "query"
+        assert persona in body["response"], f"{persona} failed self-identification: {body['response']}"
+
+    # 2. Math, finance formulas, FX conversions, clock, multilingual greetings & concepts never leak false ledger rows
+    universal_prompts = [
+        ("Calculate 250 * 48 + 1200", ("13,200",)),
+        ("15% of 8000", ("1,200",)),
+        ("Add 18% GST to 1000", ("180", "1,180")),
+        ("Remove 18% GST from 1180", ("1,000", "180")),
+        ("20% discount on 4800", ("960", "3,840")),
+        ("EMI on 150000 at 14% for 12 months", ("13,468", "13,469")),
+        ("Margin cost 400 sell 550", ("150", "27.3%", "37.5%")),
+        ("Compound interest on 100000 at 10% for 2 years", ("21,000", "121,000")),
+        ("Convert 250 USD to INR", ("250 USD", "INR")),
+        ("100 km to miles", ("62.14 miles",)),
+        ("37 celsius to fahrenheit", ("98.60", "98.6")),
+        ("What time is it right now?", ("IST",)),
+        ("Vanakkam", ("Vanakkam",)),
+        ("Tell me a joke", ("ledger", "GST", "VoiceKhata", "kal")),
+        ("What is working capital?", ("Current Assets", "Current Liabilities")),
+        ("Draft a whatsapp reminder message for 5000", ("WhatsApp reminder draft", "5000")),
+        ("Who is Sundar Pichai?", ("Google", "Pichai", "India", "CEO")),
+    ]
+    for idx, (prompt_text, expected_tokens) in enumerate(universal_prompts):
+        active_persona = personas[idx % len(personas)]
+        res = client.post(
+            "/api/process-voice",
+            json={"text": prompt_text, "language": "hi-IN", "persona_id": active_persona},
+        )
+        assert res.status_code == 200
+        body = res.json()
+        assert body["type"] == "query", f"Prompt '{prompt_text}' misclassified as {body['type']}"
+        assert "par koi udhaar baaki nahi" not in body["response"].lower()
+        assert any(tok.lower() in body["response"].lower() for tok in expected_tokens), (
+            f"Prompt '{prompt_text}' ({active_persona}) gave unexpected response: {body['response']}"
+        )
+
 
 
 

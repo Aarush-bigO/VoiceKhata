@@ -81,7 +81,7 @@ export const updateSettings = (settings: StoreSettings) =>
     body: JSON.stringify(settings),
   });
 
-export const postVoiceText = (text: string, language = "hi-IN") =>
+export const postVoiceText = (text: string, language = "hi-IN", personaId = "Riya") =>
   apiFetch<{
     type: string;
     domain?: string;
@@ -93,7 +93,7 @@ export const postVoiceText = (text: string, language = "hi-IN") =>
     stats?: DashboardStats;
   }>("/api/process-voice", {
     method: "POST",
-    body: JSON.stringify({ text, language }),
+    body: JSON.stringify({ text, language, persona_id: personaId }),
   });
 
 export const postBatchEntries = (items: ParsedVoiceEntities[]) =>
@@ -489,7 +489,7 @@ export function speakAsCharacter(
   }
 
   const controller = new AbortController();
-  const abortTimer = window.setTimeout(() => controller.abort(), 9000);
+  const abortTimer = window.setTimeout(() => controller.abort(), 14000);
 
   fetch(`${API_BASE}/api/tts`, {
     method: "POST",

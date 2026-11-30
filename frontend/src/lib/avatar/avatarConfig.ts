@@ -174,11 +174,11 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
     emoji: "👱🏽‍♀️",
     roleTag: "Studio High-Res",
     voice: {
-      voiceHints: ["Ava", "Sonia", "Samantha", "Veena", "Victoria"],
+      voiceHints: ["Jenny", "Aria", "Samantha", "Veena", "Victoria"],
       lang: "en-US",
       pitch: 1.0,
       rate: 0.96,
-      voiceLabel: "Ava · Studio",
+      voiceLabel: "Jenny · Studio",
       greeting: "Good day! I am Kalpana, your studio financial advisor. Ask me for any forecast or team briefing.",
     },
     config: {
