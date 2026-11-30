@@ -4,30 +4,31 @@ import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
   display: "swap",
   variable: "--font-inter",
 });
 
 const devanagari = Noto_Sans_Devanagari({
   subsets: ["devanagari"],
-  weight: ["400", "600", "700"],
+  weight: ["300", "400", "500"],
   display: "swap",
   variable: "--font-devanagari",
 });
 
 export const metadata: Metadata = {
-  title: "VoiceKhata — बोल हिसाब | Voice-Powered Business Brain",
+  title: "VOICEKHATA — Bespoke Voice Ledger & Autonomous CFO",
   description:
-    "Zero-key voice bookkeeping, Smart Udhaar, GST Autopilot, and AI Agent Control Plane for 63M+ Indian kirana & retail businesses.",
+    "Minimalist multilingual voice bookkeeping, UPI udhaar recovery, GSTR-3B autopilot, and 3D avatar studio.",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
-    title: "VoiceKhata",
+    statusBarStyle: "black-translucent",
+    title: "VOICEKHATA",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F7F2E8",
+  themeColor: "#070708",
   width: "device-width",
   initialScale: 1,
 };

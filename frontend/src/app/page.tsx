@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import {
   BookOpen,
   Bot,
   FileText,
+  Menu,
   RefreshCw,
   RotateCcw,
   Settings,
@@ -13,8 +14,6 @@ import {
   Users,
   Volume2,
   VolumeX,
-  Wifi,
-  WifiOff,
   X,
 } from "lucide-react";
 import { UnifiedVoiceBar } from "@/components/UnifiedVoiceBar";
@@ -101,14 +100,23 @@ interface ToastState {
 }
 
 const TABS: { id: AppTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "khata", label: "Roznamcha Khata", icon: BookOpen },
-  { id: "udhari", label: "Smart Udhaar", icon: Users },
-  { id: "gst", label: "GST & Bills", icon: FileText },
+  { id: "khata", label: "Ledger", icon: BookOpen },
+  { id: "udhari", label: "Udhaar", icon: Users },
+  { id: "gst", label: "GST", icon: FileText },
   { id: "forecast", label: "Forecast", icon: TrendingUp },
-  { id: "agents", label: "AI Team", icon: Bot },
+  { id: "agents", label: "Agents", icon: Bot },
 ];
 
 export default function VoiceKhataPage() {
+  const menuPopoverId = useId();
+  const menuPopoverRef = useRef<HTMLDivElement>(null);
+  const closeMenuPopover = useCallback(() => {
+    try {
+      (menuPopoverRef.current as (HTMLDivElement & { hidePopover?: () => void }) | null)?.hidePopover?.();
+    } catch {
+      // Ignore if already closed
+    }
+  }, []);
   const [activeTab, setActiveTab] = useState<AppTab>("khata");
   const [stage, setStage] = useState<VoiceStage>("idle");
   const [language, setLanguage] = useState<"hi-IN" | "en-IN">("hi-IN");
@@ -844,147 +852,197 @@ export default function VoiceKhataPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen pb-20 text-zinc-900 md:pb-8">
+      <div
+        className="min-h-screen pb-24 text-[#fafafa] md:pb-12"
+        style={{
+          background:
+            "radial-gradient(ellipse 75% 45% at 50% 0%, rgba(214,195,165,0.06), transparent 70%), #070708",
+        }}
+      >
         <a
           href="#main-content"
-          className="visually-hidden fixed left-4 top-2 z-50 rounded-lg border-2 border-zinc-900 bg-[#c83718] px-3 py-2 text-xs font-bold text-white"
+          className="visually-hidden fixed left-4 top-2 z-50 rounded-full border border-[#d6c3a5] bg-[#0e0e12] px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-white"
         >
-          Skip to main content
+          Skip to content
         </a>
 
-        {/* Tactile Editorial Header Bar */}
-        <header className="sticky top-0 z-30 border-b-2 border-zinc-900 bg-[#FFFDF8]/95 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2.5">
-            <div className="flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border-[1.5px] border-zinc-900 bg-[#c83718] font-extrabold text-white shadow-[2px_2px_0_#18181B]"
+        {/* Rolls-Royce Inspired Ultra-Minimal Atelier Header */}
+        <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#070708]/85 backdrop-blur-xl">
+          <div className="mx-auto grid max-w-[1400px] grid-cols-3 items-center px-5 py-3.5 sm:px-8">
+            {/* Left: Menu Dropdown */}
+            <div className="flex items-center justify-start">
+              <button
+                type="button"
+                {...({ popovertarget: menuPopoverId } as Record<string, string>)}
+                aria-label="Open Atelier Menu"
+                className="inline-flex items-center gap-2.5 text-[11px] font-light uppercase tracking-[0.28em] text-zinc-300 transition hover:text-white"
               >
-                ₹
-              </span>
-              <div>
-                <div className="text-sm font-extrabold tracking-tight text-zinc-950">
-                  VoiceKhata <span className="font-mono text-[11px] font-bold text-[#c83718]">· AI MUNIM</span>
+                <Menu className="h-4 w-4 text-[#d6c3a5]" aria-hidden="true" />
+                <span>Menu</span>
+              </button>
+
+              <div
+                ref={menuPopoverRef}
+                id={menuPopoverId}
+                {...({ popover: "auto" } as Record<string, string>)}
+                className="atelier-dropdown w-72 rounded-2xl border border-white/15 bg-[#0c0c10]/95 p-3 text-left text-xs text-zinc-200 shadow-2xl backdrop-blur-2xl"
+              >
+                <div className="px-3 py-1.5 text-[10px] uppercase tracking-[0.26em] text-zinc-500">
+                  Workspace
                 </div>
-                <div className="font-mono text-[11px] font-medium text-zinc-600">{backendMode}</div>
+                <div className="space-y-0.5">
+                  {TABS.map((t) => {
+                    const Icon = t.icon;
+                    const active = activeTab === t.id;
+                    const showBadge = t.id === "agents" && pendingApprovalsCount > 0;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveTab(t.id);
+                          closeMenuPopover();
+                        }}
+                        className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[11px] uppercase tracking-[0.2em] transition ${
+                          active
+                            ? "bg-white/[0.08] text-white"
+                            : "text-zinc-400 hover:bg-white/[0.04] hover:text-white"
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-2.5">
+                          <Icon className="h-3.5 w-3.5 text-[#d6c3a5]" aria-hidden="true" />
+                          {t.label}
+                        </span>
+                        {showBadge && (
+                          <span className="rounded-full bg-[#d6c3a5] px-1.5 py-0.5 text-[9px] font-semibold text-black">
+                            {pendingApprovalsCount}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="my-2.5 border-t border-white/10" />
+
+                <div className="px-3 py-1.5 text-[10px] uppercase tracking-[0.26em] text-zinc-500">
+                  Atelier Controls
+                </div>
+                <div className="space-y-0.5">
+                  <button
+                    type="button"
+                    aria-pressed={ttsMuted}
+                    onClick={() => {
+                      setTtsMuted((m) => !m);
+                      closeMenuPopover();
+                    }}
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[11px] uppercase tracking-[0.18em] text-zinc-300 hover:bg-white/[0.04] hover:text-white"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      {ttsMuted ? (
+                        <VolumeX className="h-3.5 w-3.5 text-zinc-500" aria-hidden="true" />
+                      ) : (
+                        <Volume2 className="h-3.5 w-3.5 text-[#d6c3a5]" aria-hidden="true" />
+                      )}
+                      Voice Reply
+                    </span>
+                    <span className="text-[10px] text-zinc-500">{ttsMuted ? "Off" : "On"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLanguage((l) => (l === "hi-IN" ? "en-IN" : "hi-IN"));
+                      closeMenuPopover();
+                    }}
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[11px] uppercase tracking-[0.18em] text-zinc-300 hover:bg-white/[0.04] hover:text-white"
+                  >
+                    <span>Speech Locale</span>
+                    <span className="text-[10px] text-[#d6c3a5]">{language}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMenuPopover();
+                      setSettingsOpen(true);
+                    }}
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[11px] uppercase tracking-[0.18em] text-zinc-300 hover:bg-white/[0.04] hover:text-white"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <Settings className="h-3.5 w-3.5 text-[#d6c3a5]" aria-hidden="true" />
+                      Shop &amp; UPI
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeMenuPopover();
+                      void handleResetDemo();
+                    }}
+                    className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-[11px] uppercase tracking-[0.18em] text-zinc-300 hover:bg-white/[0.04] hover:text-white"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <RotateCcw className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
+                      Reset Demo
+                    </span>
+                  </button>
+                </div>
+
+                <div className="mt-2.5 border-t border-white/10 px-3 pt-2 text-[10px] tracking-[0.16em] text-zinc-500">
+                  {backendMode}
+                </div>
               </div>
             </div>
 
-            {/* Accessible Desktop Workspace Tabs */}
-            <nav
-              aria-label="Primary Workspace"
-              role="tablist"
-              className="hidden items-center gap-1 rounded-xl border-[1.5px] border-zinc-900 bg-[#EFE8DA] p-1 lg:flex"
-            >
-              {TABS.map((t, idx) => {
-                const Icon = t.icon;
-                const active = activeTab === t.id;
-                const showBadge = t.id === "agents" && pendingApprovalsCount > 0;
-                return (
-                  <button
-                    key={t.id}
-                    id={`tab-${t.id}`}
-                    role="tab"
-                    type="button"
-                    aria-selected={active}
-                    aria-controls={`panel-${t.id}`}
-                    tabIndex={active ? 0 : -1}
-                    onClick={() => setActiveTab(t.id)}
-                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
-                      active
-                        ? "bg-zinc-900 text-white shadow-[1px_1px_0_#c83718]"
-                        : "text-zinc-800 hover:bg-white/70"
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{t.label}</span>
-                    {showBadge && (
-                      <span className="rounded-full bg-amber-300 px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-zinc-950">
-                        {pendingApprovalsCount}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
+            {/* Center: Monogram Wordmark */}
+            <div className="text-center">
+              <div className="text-[11px] font-light uppercase tracking-[0.42em] text-[#f5f2eb] sm:text-xs">
+                VoiceKhata
+              </div>
+            </div>
 
-            {/* Controls */}
-            <div className="flex items-center gap-1.5 font-mono text-xs">
-              <button
-                type="button"
-                aria-pressed={ttsMuted}
-                aria-label={ttsMuted ? "Unmute Hindi Voice Replies" : "Mute Hindi Voice Replies"}
-                onClick={() => setTtsMuted((m) => !m)}
-                className="min-h-[32px] rounded-lg border-[1.5px] border-zinc-900 bg-white p-1.5 text-zinc-900 hover:bg-[#EFE8DA]"
-              >
-                {ttsMuted ? (
-                  <VolumeX className="h-4 w-4 text-zinc-500" aria-hidden="true" />
-                ) : (
-                  <Volume2 className="h-4 w-4 text-[#c83718]" aria-hidden="true" />
-                )}
-              </button>
-              <button
-                type="button"
-                aria-label={`Switch speech language (current ${language})`}
-                onClick={() => setLanguage((l) => (l === "hi-IN" ? "en-IN" : "hi-IN"))}
-                className="min-h-[32px] rounded-lg border-[1.5px] border-zinc-900 bg-white px-2.5 py-1 font-bold text-zinc-900 hover:bg-[#EFE8DA]"
-              >
-                {language}
-              </button>
-              <button
-                type="button"
-                onClick={() => setSettingsOpen(true)}
-                aria-label="Shop & UPI Settings"
-                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border-[1.5px] border-zinc-900 bg-white px-2.5 py-1 font-bold text-zinc-900 hover:bg-[#EFE8DA]"
-              >
-                <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Settings</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleResetDemo}
-                aria-label="Reset demo kirana data"
-                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border-[1.5px] border-zinc-900 bg-white px-2.5 py-1 font-bold text-zinc-900 hover:bg-[#EFE8DA]"
-              >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Reset</span>
-              </button>
-              <span
-                className={`inline-flex min-h-[32px] items-center gap-1 rounded-lg border-[1.5px] border-zinc-900 px-2 py-1 font-bold ${
-                  wsConnected
-                    ? "bg-emerald-100 text-emerald-950"
-                    : "bg-zinc-200 text-zinc-900"
-                }`}
-              >
-                {wsConnected ? (
-                  <Wifi className="h-3.5 w-3.5 text-emerald-800" aria-hidden="true" />
-                ) : (
-                  <WifiOff className="h-3.5 w-3.5 text-zinc-700" aria-hidden="true" />
-                )}
-                {wsConnected ? "LIVE" : "REST"}
+            {/* Right: Minimal Status Dot */}
+            <div className="flex items-center justify-end gap-3 text-[10px] uppercase tracking-[0.26em] text-zinc-400">
+              {pendingApprovalsCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("agents")}
+                  className="hidden rounded-full border border-[#d6c3a5]/50 px-2.5 py-0.5 text-[10px] tracking-[0.18em] text-[#d6c3a5] transition hover:border-[#d6c3a5] sm:inline-flex"
+                >
+                  {pendingApprovalsCount} Pending
+                </button>
+              )}
+              <span className="inline-flex items-center gap-2">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    wsConnected ? "bg-emerald-400" : "bg-zinc-500"
+                  }`}
+                />
+                <span>{wsConnected ? "Live" : "Rest"}</span>
               </span>
             </div>
           </div>
         </header>
 
-        {/* Main Split-Screen Bahi-Khata Workbench */}
+        {/* Minimalist Split Studio Workspace */}
         <main
           id="main-content"
           tabIndex={-1}
-          className="mx-auto max-w-[1440px] space-y-4 px-4 pt-4 focus:outline-none"
+          className="mx-auto max-w-[1400px] space-y-8 px-5 pt-6 focus:outline-none sm:px-8"
         >
           {partialError && (
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center justify-between rounded-xl border-[1.5px] border-red-900 bg-red-100 px-4 py-2 text-xs font-semibold text-red-950"
+              className="flex items-center justify-between rounded-xl border border-amber-400/25 bg-amber-400/10 px-4 py-2.5 text-xs font-light text-amber-200"
             >
-              <span>Some backend endpoints could not be reached. Local/offline fallback active.</span>
+              <span>Offline fallback active — some endpoints unreachable.</span>
               <button
                 type="button"
                 onClick={() => void loadAllData({ includeHealth: true, forceAnalytics: true })}
-                className="inline-flex items-center gap-1 font-bold underline"
+                className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-white hover:text-[#d6c3a5]"
               >
                 <RefreshCw className="h-3 w-3" aria-hidden="true" /> Retry
               </button>
@@ -995,25 +1053,25 @@ export default function VoiceKhataPage() {
             <div
               role="status"
               aria-live="polite"
-              className="flex items-center justify-between gap-3 rounded-xl border-[1.5px] border-amber-900 bg-amber-100 px-4 py-2 text-xs font-semibold text-amber-950"
+              className="flex items-center justify-between gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs font-light text-zinc-200"
             >
-              <span>{offlineCount} voice entries queued locally offline.</span>
-              <div className="flex items-center gap-3">
+              <span>{offlineCount} voice entries queued offline.</span>
+              <div className="flex items-center gap-4 text-[11px] uppercase tracking-[0.18em]">
                 <button
                   type="button"
                   onClick={() => void loadAllData({ includeHealth: true })}
-                  className="inline-flex items-center gap-1 font-bold underline"
+                  className="inline-flex items-center gap-1 text-[#d6c3a5] hover:text-white"
                 >
-                  <RefreshCw className="h-3 w-3" aria-hidden="true" /> Sync Now
+                  <RefreshCw className="h-3 w-3" aria-hidden="true" /> Sync
                 </button>
                 <button
                   type="button"
                   onClick={() => {
                     clearOfflineQueue();
                     setOfflineCount(0);
-                    showToast("Cleared offline voice queue.", "info");
+                    showToast("Cleared offline queue.", "info");
                   }}
-                  className="font-bold underline hover:text-zinc-950"
+                  className="text-zinc-400 hover:text-white"
                 >
                   Clear
                 </button>
@@ -1021,73 +1079,64 @@ export default function VoiceKhataPage() {
             </div>
           )}
 
-          {/* Compact Ruled 4-Cell Bahi-Khata Summary Strip */}
+          {/* Hairline Telemetry Strip */}
           <section
-            aria-label="Today's Key Metrics"
-            className="khata-card grid grid-cols-2 divide-y-[1.5px] divide-zinc-900 overflow-hidden rounded-xl md:grid-cols-4 md:divide-x-[1.5px] md:divide-y-0"
+            aria-label="Key Metrics"
+            className="grid grid-cols-2 divide-y divide-white/[0.08] border-y border-white/[0.08] md:grid-cols-4 md:divide-x md:divide-y-0"
           >
-            <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+            <div className="flex items-baseline justify-between gap-2 py-3.5 pr-4 md:px-5 md:pl-0">
               <div>
-                <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-600">
-                  Today Sales
-                </div>
-                <div className="font-mono text-lg font-extrabold text-emerald-800 tabular-nums">
+                <div className="text-[10px] uppercase tracking-[0.26em] text-zinc-500">Sales</div>
+                <div className="mt-1 text-xl font-light tracking-tight text-[#f5f2eb] tabular-nums">
                   {stats ? formatINR(stats.total_sales_today) : "—"}
                 </div>
               </div>
-              <div className="text-right font-mono text-[10px] text-zinc-600 tabular-nums">
+              <div className="text-right text-[10px] text-zinc-500 tabular-nums">
                 <div>UPI {formatINR(stats?.upi_today || 0)}</div>
                 <div>Cash {formatINR(stats?.cash_today || 0)}</div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+            <div className="flex items-baseline justify-between gap-2 py-3.5 pl-4 md:px-5">
               <div>
-                <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-600">
-                  Expense / P&amp;L
-                </div>
-                <div className="font-mono text-lg font-extrabold text-red-800 tabular-nums">
+                <div className="text-[10px] uppercase tracking-[0.26em] text-zinc-500">Expense</div>
+                <div className="mt-1 text-xl font-light tracking-tight text-zinc-300 tabular-nums">
                   {stats ? formatINR(stats.total_expense_today) : "—"}
                 </div>
               </div>
-              <div className="text-right font-mono text-[10px] font-semibold text-zinc-700 tabular-nums">
+              <div className="text-right text-[10px] text-zinc-500 tabular-nums">
                 Net {formatINR(stats?.net_profit_today || 0)}
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+            <div className="flex items-baseline justify-between gap-2 py-3.5 pr-4 md:px-5">
               <div>
-                <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-600">
-                  Pending Udhaar
-                </div>
-                <div className="font-mono text-lg font-extrabold text-[#c83718] tabular-nums">
+                <div className="text-[10px] uppercase tracking-[0.26em] text-zinc-500">Udhaar</div>
+                <div className="mt-1 text-xl font-light tracking-tight text-[#d6c3a5] tabular-nums">
                   {stats ? formatINR(stats.total_outstanding) : "—"}
                 </div>
               </div>
-              <div className="text-right font-mono text-[10px] text-zinc-600">
-                {stats?.top_debtors?.length || 0} active dues
+              <div className="text-right text-[10px] text-zinc-500 tabular-nums">
+                {stats?.top_debtors?.length || 0} active
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+            <div className="flex items-baseline justify-between gap-2 py-3.5 pl-4 md:px-5 md:pr-0">
               <div>
-                <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-600">
-                  PayScore
-                </div>
-                <div className="font-mono text-lg font-extrabold text-zinc-950 tabular-nums">
+                <div className="text-[10px] uppercase tracking-[0.26em] text-zinc-500">PayScore</div>
+                <div className="mt-1 text-xl font-light tracking-tight text-[#f5f2eb] tabular-nums">
                   {stats ? `${stats.payscore.score}/100` : "—"}
                 </div>
               </div>
-              <div className="text-right font-mono text-[10px] text-zinc-600">
-                {stats?.entries_today ?? 0} today · {stats?.total_customers ?? 0} cust
+              <div className="text-right text-[10px] text-zinc-500 tabular-nums">
+                {stats?.entries_today ?? 0} today · {stats?.total_customers ?? 0} parties
               </div>
             </div>
           </section>
 
-          {/* Desktop Asymmetric Split Cockpit */}
-          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-            {/* Left Workbench: Sticky 3D Muneem Avatar Studio + Mic + Command Input */}
-            <div className="lg:sticky lg:top-[72px] lg:col-span-5">
+          {/* 50/50 Atelier Split Workbench */}
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+            <div className="lg:sticky lg:top-20 lg:col-span-6">
               <UnifiedVoiceBar
                 stage={stage}
                 audioLevelRef={audioLevelRef}
@@ -1105,8 +1154,44 @@ export default function VoiceKhataPage() {
               />
             </div>
 
-            {/* Right Workbench: Live Ledger Register, Udhaar, GST, Forecast & Paperclip AI Team */}
-            <div className="lg:col-span-7">
+            <div className="space-y-5 lg:col-span-6">
+              {/* Quiet Hairline Tab Switcher */}
+              <nav
+                aria-label="Primary Workspace"
+                role="tablist"
+                className="flex items-center gap-6 overflow-x-auto border-b border-white/[0.08]"
+              >
+                {TABS.map((t, idx) => {
+                  const active = activeTab === t.id;
+                  const showBadge = t.id === "agents" && pendingApprovalsCount > 0;
+                  return (
+                    <button
+                      key={t.id}
+                      id={`tab-${t.id}`}
+                      role="tab"
+                      type="button"
+                      aria-selected={active}
+                      aria-controls={`panel-${t.id}`}
+                      tabIndex={active ? 0 : -1}
+                      onClick={() => setActiveTab(t.id)}
+                      onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                      className={`inline-flex shrink-0 items-center gap-2 border-b pb-3 text-[11px] uppercase tracking-[0.22em] transition ${
+                        active
+                          ? "-mb-px border-[#d6c3a5] text-[#f5f2eb]"
+                          : "border-transparent text-zinc-500 hover:text-zinc-200"
+                      }`}
+                    >
+                      <span>{t.label}</span>
+                      {showBadge && (
+                        <span className="rounded-full bg-[#d6c3a5] px-1.5 py-0.5 text-[9px] font-semibold text-black">
+                          {pendingApprovalsCount}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+
               <BentoTabs
                 activeTab={activeTab}
                 isLoading={isLoading}
@@ -1137,11 +1222,11 @@ export default function VoiceKhataPage() {
           </div>
         </main>
 
-        {/* Mobile / Tablet Bottom Navigation */}
+        {/* Mobile Navigation */}
         <nav
           aria-label="Mobile Workspace"
           role="tablist"
-          className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t-2 border-zinc-900 bg-[#FFFDF8]/95 py-1.5 backdrop-blur-sm lg:hidden"
+          className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-white/10 bg-[#070708]/95 py-2 backdrop-blur-xl lg:hidden"
         >
           {TABS.map((t) => {
             const Icon = t.icon;
@@ -1154,32 +1239,26 @@ export default function VoiceKhataPage() {
                 type="button"
                 aria-selected={active}
                 onClick={() => setActiveTab(t.id)}
-                className={`relative flex min-h-[38px] flex-col items-center gap-0.5 px-2 py-1 text-[11px] ${
-                  active ? "font-extrabold text-[#c83718]" : "font-semibold text-zinc-700"
+                className={`relative flex min-h-[38px] flex-col items-center gap-1 px-2 py-1 text-[10px] uppercase tracking-[0.18em] ${
+                  active ? "text-[#d6c3a5]" : "text-zinc-500"
                 }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
-                <span>{t.label.split(" ")[0]}</span>
+                <span>{t.label}</span>
                 {showBadge && (
-                  <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-[#c83718]" />
+                  <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#d6c3a5]" />
                 )}
               </button>
             );
           })}
         </nav>
 
-        {/* Accessible Toast Live Region with 6s Undo */}
+        {/* Minimalist Obsidian Toast */}
         {toast && (
           <div
             role={toast.tone === "error" ? "alert" : "status"}
             aria-live={toast.tone === "error" ? "assertive" : "polite"}
-            className={`fixed bottom-16 right-4 z-40 flex items-center gap-3 rounded-xl border-2 border-zinc-900 px-4 py-2.5 text-xs font-bold shadow-[4px_4px_0_#18181B] lg:bottom-5 ${
-              toast.tone === "error"
-                ? "bg-red-100 text-red-950"
-                : toast.tone === "success"
-                ? "bg-emerald-100 text-emerald-950"
-                : "bg-[#FFFDF8] text-zinc-950"
-            }`}
+            className="fixed bottom-16 right-5 z-40 flex items-center gap-3 rounded-full border border-white/20 bg-[#101014]/95 px-4 py-2 text-xs font-light text-zinc-100 shadow-2xl backdrop-blur-xl lg:bottom-6"
           >
             <span>{toast.message}</span>
             {toast.onUndo && (
@@ -1190,7 +1269,7 @@ export default function VoiceKhataPage() {
                   setToast(null);
                   if (fn) await fn();
                 }}
-                className="rounded-md border border-zinc-900 bg-white px-2 py-0.5 font-extrabold text-zinc-950 hover:bg-zinc-100"
+                className="ghost-pill px-2.5 py-0.5 text-[10px] uppercase tracking-[0.18em] text-[#d6c3a5]"
               >
                 Undo
               </button>
@@ -1199,14 +1278,14 @@ export default function VoiceKhataPage() {
               type="button"
               onClick={() => setToast(null)}
               aria-label="Dismiss notification"
-              className="rounded p-0.5 text-zinc-700 hover:text-zinc-950"
+              className="text-zinc-400 hover:text-white"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         )}
 
-        {/* Native Top-Layer GST Invoice, Batch Preview & Store Settings Modals */}
+        {/* Top-Layer Modals */}
         <InvoiceModal invoice={activeInvoice} onClose={() => setActiveInvoice(null)} />
         <BatchPreviewDialog
           items={batchItems}

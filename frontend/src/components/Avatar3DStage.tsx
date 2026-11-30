@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Pause, Play, RotateCcw, Sparkles, UserRound } from "lucide-react";
+import { ChevronDown, Pause, Play, RotateCcw, SlidersHorizontal, Sparkles } from "lucide-react";
 import type { TalkingHeadInstance } from "@/lib/avatar/avatarConfig";
 import {
   AVATAR_EMOJIS,
@@ -25,12 +25,12 @@ export interface AvatarReactionCue {
 interface Avatar3DStageProps {
   stage: VoiceStage;
   reaction: AvatarReactionCue | null;
+  onSwitchToWaveform?: () => void;
 }
 
-type ControlDrawerTab = "gestures" | "emojis" | "moods" | "poses" | "characters";
-
-export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
+export function Avatar3DStage({ stage, reaction, onSwitchToWaveform }: Avatar3DStageProps) {
   const characterSelectId = useId();
+  const studioPopoverId = useId();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const headRef = useRef<TalkingHeadInstance | null>(null);
   const loadedPersonaRef = useRef<string | null>(null);
@@ -39,12 +39,11 @@ export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
   const [viewMode, setViewMode] = useState<string>("upper");
   const [mood, setMood] = useState<string>("happy");
   const [mirrorGesture, setMirrorGesture] = useState<boolean>(false);
-  const [drawerTab, setDrawerTab] = useState<ControlDrawerTab>("gestures");
   const [isPausedMotion, setIsPausedMotion] = useState<boolean>(false);
   const [loadPct, setLoadPct] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [lastCueLabel, setLastCueLabel] = useState<string>("🙏 Namaste ready");
+  const [statusCue, setStatusCue] = useState<string>("READY");
 
   const activePersona =
     AVATAR_PERSONAS.find((p) => p.id === personaId) || AVATAR_PERSONAS[0];
@@ -63,11 +62,11 @@ export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
         loadedPersonaRef.current = persona.id;
         setMood(persona.config.avatarMood || "happy");
         head.setView(viewMode);
-        head.playGesture("namaste", 2.5);
-        setLastCueLabel(`${persona.label} ready 🙏`);
+        head.playGesture("namaste", 2.4);
+        setStatusCue("READY");
       } catch (err) {
         console.error("Failed to load 3D avatar:", err);
-        setLoadError("Could not initialize WebGL 3D avatar in this browser.");
+        setLoadError("WebGL 3D avatar unavailable.");
       } finally {
         setLoading(false);
         setLoadPct(100);
@@ -102,8 +101,8 @@ export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
           avatarMood: "happy",
           modelFPS: 30,
           modelPixelRatio: Math.min(window.devicePixelRatio || 1, 2),
-          lightAmbientIntensity: 2.3,
-          lightDirectIntensity: 24,
+          lightAmbientIntensity: 2.0,
+          lightDirectIntensity: 26,
           avatarIdleEyeContact: 0.4,
           avatarSpeakingEyeContact: 0.75,
         });
@@ -118,7 +117,7 @@ export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
       .catch((err) => {
         console.error("Avatar module load error:", err);
         if (!disposed) {
-          setLoadError("WebGL 3D engine could not start.");
+          setLoadError("WebGL engine unavailable.");
           setLoading(false);
         }
       });
@@ -164,10 +163,14 @@ export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
       if (stage === "listening") {
         head.lookAtCamera(3500);
         head.setMood("neutral");
-        setLastCueLabel("Listening...");
+        setStatusCue("LISTENING");
       } else if (stage === "processing") {
         void head.speakEmoji("🤔");
-        setLastCueLabel("Parsing khata...");
+        setStatusCue("THINKING");
+      } else if (stage === "speaking") {
+        setStatusCue("SPEAKING");
+      } else {
+        setStatusCue("READY");
       }
     } catch {
       // Safe fallback
@@ -184,11 +187,10 @@ export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
       }
       if (reaction.gesture) {
         head.playGesture(reaction.gesture, 3.2, mirrorGesture);
-        setLastCueLabel(`Gesture: ${reaction.gesture}`);
+        setStatusCue(reaction.gesture.toUpperCase());
       }
       if (reaction.emoji) {
         void head.speakEmoji(reaction.emoji);
-        setLastCueLabel(`Mood: ${reaction.emoji}`);
       }
       if (reaction.speakText) {
         const roman = romanizeForLipSync(reaction.speakText);
@@ -221,7 +223,7 @@ export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
       setIsPausedMotion(false);
     }
     head.playGesture(id, 3.5, mirrorGesture);
-    setLastCueLabel(label);
+    setStatusCue(label.toUpperCase());
   };
 
   const triggerMood = (id: string, label: string) => {
@@ -229,7 +231,7 @@ export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
     if (!head) return;
     head.setMood(id);
     setMood(id);
-    setLastCueLabel(`Mood: ${label}`);
+    setStatusCue(label.toUpperCase());
   };
 
   const triggerEmoji = (em: string) => {
@@ -240,7 +242,7 @@ export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
       setIsPausedMotion(false);
     }
     void head.speakEmoji(em);
-    setLastCueLabel(`Express ${em}`);
+    setStatusCue(em);
   };
 
   const triggerPoseOrAnim = async (item: (typeof AVATAR_POSES)[number]) => {
@@ -250,7 +252,7 @@ export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
       head.start();
       setIsPausedMotion(false);
     }
-    setLastCueLabel(item.label);
+    setStatusCue(item.label.toUpperCase());
     try {
       if (item.kind === "anim") {
         await head.playAnimation(item.target, null, 8);
@@ -258,7 +260,7 @@ export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
         await head.playPose(item.target, null, 6);
       }
     } catch {
-      setLastCueLabel(`Could not run ${item.label}`);
+      setStatusCue("READY");
     }
   };
 
@@ -270,291 +272,263 @@ export function Avatar3DStage({ stage, reaction }: Avatar3DStageProps) {
     void head.playPose("straight", null, 4);
     head.setMood("happy");
     setMood("happy");
-    setLastCueLabel("Reset Straight 🙏");
+    setStatusCue("READY");
   };
 
   return (
-    <div className="w-full overflow-hidden rounded-xl border-[1.5px] border-zinc-900 bg-[#EFE8DA]">
-      {/* Warm Daylight 3D WebGL Studio Canvas */}
-      <div className="relative h-[290px] w-full sm:h-[320px]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,#FFFDF9_0%,#EFE8DA_58%,#E3D9C4_100%)]"
-        />
+    <div className="relative h-[400px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b0e] sm:h-[460px]">
+      {/* Subtle Museum Spotlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(255,255,255,0.08)_0%,rgba(214,195,165,0.03)_38%,#070708_82%)]"
+      />
 
-        <div
-          ref={mountRef}
-          aria-label={`${activePersona.label} 3D interactive voice avatar`}
-          className="relative z-10 h-full w-full cursor-grab active:cursor-grabbing"
-        />
+      {/* WebGL Canvas */}
+      <div
+        ref={mountRef}
+        aria-label={`${activePersona.label} 3D interactive voice avatar`}
+        className="relative z-10 h-full w-full cursor-grab active:cursor-grabbing"
+      />
 
-        {/* Top HUD Pill Bar with Integrated Character Switcher */}
-        <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-20 flex flex-wrap items-center justify-between gap-2">
-          <div className="pointer-events-auto flex items-center gap-1.5 rounded-lg border-[1.5px] border-zinc-900 bg-[#FFFDF8]/95 px-2 py-1 text-xs shadow-[2px_2px_0_#18181B]">
-            <UserRound className="h-3.5 w-3.5 shrink-0 text-[#c83718]" aria-hidden="true" />
-            <label htmlFor={characterSelectId} className="sr-only">
-              Switch 3D avatar character
-            </label>
-            <select
-              id={characterSelectId}
-              name="avatar_persona"
-              value={personaId}
-              onChange={(e) => setPersonaId(e.target.value)}
-              className="hud-avatar-select rounded bg-transparent pr-1 text-xs font-bold text-zinc-900 focus:outline-none"
-            >
-              {AVATAR_PERSONAS.map((p) => (
-                <option key={p.id} value={p.id} className="bg-[#FFFDF8] text-zinc-900">
-                  {p.emoji} {p.label}
-                </option>
-              ))}
-            </select>
-            <span className="hidden font-mono text-[11px] text-zinc-600 sm:inline">
-              • {lastCueLabel}
-            </span>
-          </div>
-
-          <div className="pointer-events-auto flex items-center gap-1 rounded-lg border-[1.5px] border-zinc-900 bg-[#FFFDF8]/95 p-1 shadow-[2px_2px_0_#18181B]">
-            {CAMERA_VIEWS.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => setViewMode(v.id)}
-                className={`rounded px-1.5 py-0.5 text-[11px] font-semibold transition ${
-                  viewMode === v.id
-                    ? "bg-zinc-900 text-white"
-                    : "text-zinc-700 hover:bg-zinc-200/70"
-                }`}
-              >
-                {v.label}
-              </button>
+      {/* Minimalist Top Corners: Character Switcher (Left) + Studio Dropdown & Pause (Right) */}
+      <div className="pointer-events-none absolute inset-x-4 top-4 z-20 flex items-center justify-between gap-2">
+        <div className="pointer-events-auto">
+          <label htmlFor={characterSelectId} className="sr-only">
+            Switch 3D avatar persona
+          </label>
+          <select
+            id={characterSelectId}
+            name="avatar_persona"
+            value={personaId}
+            onChange={(e) => setPersonaId(e.target.value)}
+            className="hud-avatar-select rounded-full border border-white/20 bg-black/50 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-white backdrop-blur-md hover:border-white/50 focus:outline-none"
+          >
+            {AVATAR_PERSONAS.map((p) => (
+              <option key={p.id} value={p.id} className="bg-[#101014] text-white">
+                {p.label}
+              </option>
             ))}
-            <button
-              type="button"
-              onClick={handleToggleMotion}
-              className="ml-0.5 inline-flex items-center gap-1 rounded border border-zinc-900/30 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-100"
-            >
-              {isPausedMotion ? (
-                <>
-                  <Play className="h-3 w-3 text-emerald-700" aria-hidden="true" />
-                  <span>Play</span>
-                </>
-              ) : (
-                <>
-                  <Pause className="h-3 w-3 text-[#c83718]" aria-hidden="true" />
-                  <span>Pause</span>
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={resetPoseAndGesture}
-              aria-label="Reset avatar pose"
-              title="Reset pose & mood"
-              className="rounded border border-zinc-900/30 bg-white p-1 text-zinc-800 hover:bg-zinc-100"
-            >
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
-            </button>
-          </div>
+          </select>
         </div>
 
-        {/* Loading Overlay */}
-        {loading && (
-          <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 bg-[#F7F2E8]/90 px-4 text-center backdrop-blur-sm">
-            <Sparkles className="h-5 w-5 animate-pulse text-[#c83718]" aria-hidden="true" />
-            <p className="font-mono text-xs font-bold text-zinc-900">
-              Loading {activePersona.label} ({loadPct}%)...
-            </p>
-            <div className="h-2 w-44 overflow-hidden rounded-full border border-zinc-900 bg-white">
-              <div
-                className="h-full bg-[#c83718] transition-all"
-                style={{ width: `${loadPct}%` }}
-              />
+        <div className="pointer-events-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleToggleMotion}
+            className="ghost-pill inline-flex items-center gap-1.5 bg-black/50 px-3 py-1 text-[10px] font-light uppercase tracking-[0.2em] backdrop-blur-md"
+          >
+            {isPausedMotion ? (
+              <>
+                <Play className="h-3 w-3 text-[#d6c3a5]" aria-hidden="true" />
+                <span>Play</span>
+              </>
+            ) : (
+              <>
+                <Pause className="h-3 w-3 text-[#d6c3a5]" aria-hidden="true" />
+                <span>Pause</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            {...({ popovertarget: studioPopoverId } as Record<string, string>)}
+            className="ghost-pill inline-flex items-center gap-1.5 bg-black/50 px-3.5 py-1 text-[10px] font-light uppercase tracking-[0.22em] backdrop-blur-md"
+          >
+            <SlidersHorizontal className="h-3 w-3 text-[#d6c3a5]" aria-hidden="true" />
+            <span>Studio</span>
+            <ChevronDown className="h-3 w-3 opacity-70" aria-hidden="true" />
+          </button>
+
+          {/* Popover Drawer Holding All Gestures, Emojis, Moods, Poses & Views */}
+          <div
+            id={studioPopoverId}
+            {...({ popover: "auto" } as Record<string, string>)}
+            className="atelier-dropdown-end max-h-[75vh] w-[min(92vw,340px)] overflow-y-auto rounded-2xl border border-white/15 bg-[#0e0e12]/95 p-4 text-left text-zinc-100 shadow-2xl backdrop-blur-xl"
+          >
+            <div className="space-y-4">
+              {/* Camera & Reset */}
+              <div>
+                <div className="mb-2 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-zinc-400">
+                  <span>Camera &amp; Stage</span>
+                  <div className="flex items-center gap-2">
+                    {onSwitchToWaveform && (
+                      <button
+                        type="button"
+                        onClick={onSwitchToWaveform}
+                        className="text-[10px] uppercase tracking-[0.18em] text-[#d6c3a5] hover:underline"
+                      >
+                        Waveform
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={resetPoseAndGesture}
+                      className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.18em] text-zinc-300 hover:text-white"
+                    >
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                      Reset
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {CAMERA_VIEWS.map((v) => (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => setViewMode(v.id)}
+                      className={`rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.16em] transition ${
+                        viewMode === v.id
+                          ? "border-[#d6c3a5] bg-[#d6c3a5]/15 text-white"
+                          : "border-white/15 text-zinc-400 hover:text-white"
+                      }`}
+                    >
+                      {v.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Gestures */}
+              <div className="border-t border-white/10 pt-3">
+                <div className="mb-2 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-zinc-400">
+                  <span>Gestures</span>
+                  <button
+                    type="button"
+                    aria-pressed={mirrorGesture}
+                    onClick={() => setMirrorGesture((m) => !m)}
+                    className={`text-[10px] uppercase tracking-[0.16em] ${
+                      mirrorGesture ? "text-[#d6c3a5]" : "text-zinc-500 hover:text-zinc-300"
+                    }`}
+                  >
+                    Mirror: {mirrorGesture ? "On" : "Off"}
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {AVATAR_GESTURES.map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => triggerGesture(g.id, g.label)}
+                      className="rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-zinc-200 hover:border-[#d6c3a5]"
+                    >
+                      {g.emoji} {g.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Expressions / Emojis */}
+              <div className="border-t border-white/10 pt-3">
+                <div className="mb-2 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-zinc-400">
+                  <span>Expressions</span>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => triggerEmoji("yes")}
+                      className="text-zinc-300 hover:text-white"
+                    >
+                      Yes
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => triggerEmoji("no")}
+                      className="text-zinc-300 hover:text-white"
+                    >
+                      No
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {AVATAR_EMOJIS.map((em) => (
+                    <button
+                      key={em}
+                      type="button"
+                      aria-label={`Express ${em}`}
+                      onClick={() => triggerEmoji(em)}
+                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 text-sm hover:border-[#d6c3a5] hover:bg-white/10"
+                    >
+                      {em}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Moods */}
+              <div className="border-t border-white/10 pt-3">
+                <div className="mb-2 text-[10px] uppercase tracking-[0.22em] text-zinc-400">
+                  Moods
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {AVATAR_MOODS.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      aria-pressed={mood === m.id}
+                      onClick={() => triggerMood(m.id, m.label)}
+                      className={`rounded-full border px-2.5 py-1 text-[11px] transition ${
+                        mood === m.id
+                          ? "border-[#d6c3a5] bg-[#d6c3a5]/15 text-white"
+                          : "border-white/15 text-zinc-300 hover:text-white"
+                      }`}
+                    >
+                      {m.emoji} {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Poses & Motions */}
+              <div className="border-t border-white/10 pt-3">
+                <div className="mb-2 text-[10px] uppercase tracking-[0.22em] text-zinc-400">
+                  Poses &amp; Motion
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {AVATAR_POSES.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => void triggerPoseOrAnim(p)}
+                      className="rounded-full border border-white/15 px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-zinc-300 hover:border-[#d6c3a5] hover:text-white"
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
-        )}
-
-        {loadError && (
-          <div
-            role="alert"
-            className="absolute inset-x-3 bottom-3 z-30 rounded-lg border-[1.5px] border-red-900 bg-red-100 px-3 py-2 text-xs font-semibold text-red-950"
-          >
-            {loadError}
-          </div>
-        )}
-
-        {/* Quick Gesture Stamps */}
-        {!loading && !loadError && (
-          <div className="pointer-events-auto absolute bottom-2.5 left-2.5 z-20 flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => triggerGesture("namaste", "Namaste")}
-              className="rounded-md border-[1.5px] border-zinc-900 bg-[#FFFDF8]/95 px-2 py-0.5 text-[11px] font-bold text-zinc-900 shadow-[2px_2px_0_#18181B] hover:bg-orange-100"
-            >
-              🙏 Namaste
-            </button>
-            <button
-              type="button"
-              onClick={() => triggerGesture("thumbup", "Badhiya")}
-              className="rounded-md border-[1.5px] border-zinc-900 bg-[#FFFDF8]/95 px-2 py-0.5 text-[11px] font-bold text-zinc-900 shadow-[2px_2px_0_#18181B] hover:bg-emerald-100"
-            >
-              👍 Badhiya
-            </button>
-            <button
-              type="button"
-              onClick={() => triggerEmoji("yes")}
-              className="rounded-md border-[1.5px] border-zinc-900 bg-[#FFFDF8]/95 px-2 py-0.5 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-100"
-            >
-              Haan
-            </button>
-            <button
-              type="button"
-              onClick={() => triggerEmoji("no")}
-              className="rounded-md border-[1.5px] border-zinc-900 bg-[#FFFDF8]/95 px-2 py-0.5 text-[11px] font-semibold text-zinc-900 hover:bg-zinc-100"
-            >
-              Na
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Tactile Parchment Controls Dock */}
-      <div className="border-t-[1.5px] border-zinc-900 bg-[#FFFDF8] px-3 py-2 text-left">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
-          <div className="flex flex-wrap gap-1" role="tablist" aria-label="Avatar Controls">
-            {(
-              [
-                { id: "gestures", label: "Gestures" },
-                { id: "emojis", label: "Emojis" },
-                { id: "moods", label: "Moods" },
-                { id: "poses", label: "Poses & Dance" },
-                { id: "characters", label: "All 6 Avatars" },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={drawerTab === tab.id}
-                onClick={() => setDrawerTab(tab.id)}
-                className={`rounded-md border px-2 py-0.5 text-[11px] font-bold transition ${
-                  drawerTab === tab.id
-                    ? "border-zinc-900 bg-zinc-900 text-white"
-                    : "border-zinc-300 bg-white text-zinc-700 hover:border-zinc-900 hover:text-zinc-900"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {drawerTab === "gestures" && (
-            <button
-              type="button"
-              aria-pressed={mirrorGesture}
-              onClick={() => setMirrorGesture((m) => !m)}
-              className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold ${
-                mirrorGesture
-                  ? "border-zinc-900 bg-[#fde6dc] text-[#9a2810]"
-                  : "border-zinc-300 bg-white text-zinc-700"
-              }`}
-            >
-              Mirror {mirrorGesture ? "ON" : "OFF"}
-            </button>
-          )}
         </div>
-
-        {drawerTab === "gestures" && (
-          <div className="flex flex-wrap gap-1">
-            {AVATAR_GESTURES.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => triggerGesture(g.id, g.label)}
-                className="rounded-md border border-zinc-900/25 bg-white px-2 py-1 text-[11px] font-semibold text-zinc-900 hover:border-zinc-900 hover:bg-[#fde6dc]"
-              >
-                {g.emoji} {g.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {drawerTab === "emojis" && (
-          <div className="flex flex-wrap gap-1">
-            {AVATAR_EMOJIS.map((em) => (
-              <button
-                key={em}
-                type="button"
-                aria-label={`Express ${em}`}
-                onClick={() => triggerEmoji(em)}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-900/25 bg-white text-sm hover:border-zinc-900 hover:bg-orange-100"
-              >
-                {em}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {drawerTab === "moods" && (
-          <div className="flex flex-wrap gap-1">
-            {AVATAR_MOODS.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                aria-pressed={mood === m.id}
-                onClick={() => triggerMood(m.id, m.label)}
-                className={`rounded-md border px-2 py-1 text-[11px] font-semibold transition ${
-                  mood === m.id
-                    ? "border-zinc-900 bg-[#c83718] text-white"
-                    : "border-zinc-900/25 bg-white text-zinc-900 hover:border-zinc-900"
-                }`}
-              >
-                {m.emoji} {m.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {drawerTab === "poses" && (
-          <div className="flex flex-wrap gap-1">
-            {AVATAR_POSES.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => void triggerPoseOrAnim(p)}
-                className="rounded-md border border-zinc-900/25 bg-white px-2 py-1 text-[11px] font-semibold text-zinc-900 hover:border-zinc-900 hover:bg-sky-100"
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {drawerTab === "characters" && (
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-            {AVATAR_PERSONAS.map((p) => {
-              const selected = personaId === p.id;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setPersonaId(p.id)}
-                  className={`flex flex-col items-start rounded-md border px-2 py-1 text-left transition ${
-                    selected
-                      ? "border-zinc-900 bg-[#fde6dc] text-zinc-950 shadow-[2px_2px_0_#18181B]"
-                      : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-900"
-                  }`}
-                >
-                  <span className="text-[11px] font-bold">
-                    {p.emoji} {p.label}
-                  </span>
-                  <span className="font-mono text-[10px] text-zinc-600">{p.roleTag}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
       </div>
+
+      {/* Subtle Single-Line Whisper Status Bottom Left */}
+      {!loading && !loadError && (
+        <div className="pointer-events-none absolute bottom-3.5 left-4 z-20 font-mono text-[10px] tracking-[0.24em] uppercase text-zinc-500">
+          {activePersona.label} · {statusCue}
+        </div>
+      )}
+
+      {/* Minimal Progress Indicator */}
+      {loading && (
+        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 bg-[#070708]/85 px-4 backdrop-blur-sm">
+          <Sparkles className="h-5 w-5 animate-pulse text-[#d6c3a5]" aria-hidden="true" />
+          <p className="text-[11px] font-light uppercase tracking-[0.28em] text-zinc-300">
+            {activePersona.label} · {loadPct}%
+          </p>
+          <div className="h-[1px] w-36 overflow-hidden bg-white/15">
+            <div className="h-full bg-[#d6c3a5] transition-all" style={{ width: `${loadPct}%` }} />
+          </div>
+        </div>
+      )}
+
+      {loadError && (
+        <div
+          role="alert"
+          className="absolute inset-x-4 bottom-4 z-30 rounded-xl border border-white/20 bg-black/80 px-3 py-2 text-xs text-zinc-300"
+        >
+          {loadError}
+        </div>
+      )}
     </div>
   );
 }

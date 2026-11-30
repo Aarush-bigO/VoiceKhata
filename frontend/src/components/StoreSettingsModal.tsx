@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Save, Store, X } from "lucide-react";
+import { Save, X } from "lucide-react";
 import type { StoreSettings } from "@/lib/types";
 import { fetchSettings, updateSettings } from "@/lib/api";
 
@@ -86,7 +86,7 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
         }
       })
       .catch(() => {
-        if (!cancelled) setError("Could not load shop settings from backend.");
+        if (!cancelled) setError("Could not load settings.");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -119,7 +119,7 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
       });
       dialogRef.current?.close();
     } catch {
-      setError("Failed to save shop settings.");
+      setError("Failed to save settings.");
     } finally {
       setSaving(false);
     }
@@ -131,50 +131,37 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
       ref={dialogRef}
       {...({ closedby: "any" } as Record<string, string>)}
       aria-labelledby="settings-title"
-      className="w-full max-w-md rounded-2xl border-2 border-zinc-900 bg-[#FFFDF8] p-0 text-zinc-900 shadow-[6px_6px_0_#18181B]"
+      className="w-full max-w-md rounded-2xl border border-white/15 bg-[#0e0e12] p-0 text-zinc-100 shadow-2xl"
     >
       <div className="p-6">
-        <div className="flex items-start justify-between border-b-[1.5px] border-zinc-900 pb-4">
-          <div className="flex items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-900 bg-[#fde6dc] text-[#c83718]"
-            >
-              <Store className="h-4 w-4" />
-            </span>
-            <div>
-              <h1 id="settings-title" className="text-base font-extrabold text-zinc-950">
-                Shop &amp; UPI Settings
-              </h1>
-              <p className="text-xs text-zinc-600">
-                Used dynamically for GST invoices and UPI payment links
-              </p>
-            </div>
-          </div>
+        <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          <h1 id="settings-title" className="text-xs font-light uppercase tracking-[0.25em] text-white">
+            Store &amp; UPI Settings
+          </h1>
           <form method="dialog">
             <button
               type="submit"
               autoFocus
               aria-label="Close shop settings dialog"
-              className="rounded-lg border border-zinc-900 bg-white p-1.5 text-zinc-900 hover:bg-zinc-100"
+              className="rounded-full border border-white/15 p-1.5 text-zinc-400 hover:border-white hover:text-white"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </form>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {error && (
             <div
               role="alert"
-              className="rounded-xl border border-red-900 bg-red-100 px-3 py-2 text-xs font-semibold text-red-950"
+              className="rounded-xl border border-white/20 bg-white/5 px-3 py-2 text-xs text-[#d6c3a5]"
             >
               {error}
             </div>
           )}
 
           <div>
-            <label htmlFor="settings-shop-name" className="mb-1 block text-xs font-bold text-zinc-900">
+            <label htmlFor="settings-shop-name" className="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-zinc-400">
               Shop Name
             </label>
             <input
@@ -185,14 +172,14 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
               disabled={loading || saving}
               value={form.shop_name}
               onChange={(e) => setForm((f) => ({ ...f, shop_name: e.target.value }))}
-              placeholder="Sharma Kirana & General Store"
-              className="w-full rounded-xl border-[1.5px] border-zinc-900 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 disabled:opacity-60"
+              placeholder="Sunita Kirana & Textiles"
+              className="w-full border-b border-white/20 bg-transparent px-1 py-2 text-sm font-light text-white placeholder:text-zinc-600 focus:border-[#d6c3a5] focus:outline-none disabled:opacity-50"
             />
           </div>
 
           <div>
-            <label htmlFor="settings-upi-vpa" className="mb-1 block text-xs font-bold text-zinc-900">
-              Merchant UPI ID (VPA)
+            <label htmlFor="settings-upi-vpa" className="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-zinc-400">
+              Merchant UPI VPA
             </label>
             <input
               id="settings-upi-vpa"
@@ -202,13 +189,13 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
               disabled={loading || saving}
               value={form.upi_vpa}
               onChange={(e) => setForm((f) => ({ ...f, upi_vpa: e.target.value }))}
-              placeholder="sharmakirana@okaxis"
-              className="w-full rounded-xl border-[1.5px] border-zinc-900 bg-white px-3 py-2 font-mono text-sm text-zinc-950 placeholder:text-zinc-400 disabled:opacity-60"
+              placeholder="voicekhata@upi"
+              className="w-full border-b border-white/20 bg-transparent px-1 py-2 font-mono text-sm text-white placeholder:text-zinc-600 focus:border-[#d6c3a5] focus:outline-none disabled:opacity-50"
             />
           </div>
 
           <div>
-            <label htmlFor="settings-gstin" className="mb-1 block text-xs font-bold text-zinc-900">
+            <label htmlFor="settings-gstin" className="mb-1.5 block text-[10px] uppercase tracking-[0.2em] text-zinc-400">
               GSTIN (Optional)
             </label>
             <input
@@ -219,25 +206,25 @@ export function StoreSettingsModal({ open, onClose, onSaved }: StoreSettingsModa
               value={form.gstin}
               onChange={(e) => setForm((f) => ({ ...f, gstin: e.target.value }))}
               placeholder="27AABCS1429B1Z5"
-              className="w-full rounded-xl border-[1.5px] border-zinc-900 bg-white px-3 py-2 font-mono text-sm uppercase text-zinc-950 placeholder:text-zinc-400 disabled:opacity-60"
+              className="w-full border-b border-white/20 bg-transparent px-1 py-2 font-mono text-sm uppercase text-white placeholder:text-zinc-600 focus:border-[#d6c3a5] focus:outline-none disabled:opacity-50"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2 pt-3">
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="rounded-xl border border-zinc-900 bg-white px-4 py-2 text-xs font-bold text-zinc-900 hover:bg-zinc-100"
+              className="ghost-pill px-4 py-2 text-[11px] uppercase tracking-[0.18em]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || saving}
-              className="inline-flex items-center gap-1.5 rounded-xl border-[1.5px] border-zinc-900 bg-[#c83718] px-4 py-2 text-xs font-bold text-white shadow-[2px_2px_0_#18181B] hover:bg-[#b02f14] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2 text-[11px] font-medium uppercase tracking-[0.18em] text-black hover:bg-[#d6c3a5] disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" aria-hidden="true" />
-              {saving ? "Saving..." : "Save Settings"}
+              {saving ? "Saving..." : "Save"}
             </button>
           </div>
         </form>
