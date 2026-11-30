@@ -378,18 +378,18 @@ def test_tts_all_five_character_voices(client):
             },
         )
         if res.status_code == 501 and not shutil.which("say"):
-            pytest.skip("Neither neural TTS nor macOS 'say' is reachable in this environment")
+            pytest.skip("Neither studio/neural TTS nor macOS 'say' is reachable in this environment")
         assert res.status_code == 200
         ctype = res.headers.get("content-type", "")
-        assert ctype.startswith("audio/mpeg") or ctype.startswith("audio/wav")
-        voice_hdr = res.headers.get("x-avatar-voice")
-        assert voice_hdr in (neural_voice, fallback_voice)
+        assert ctype.startswith("audio/wav") or ctype.startswith("audio/mpeg")
+        voice_hdr = res.headers.get("x-avatar-voice", "")
+        assert voice_hdr.startswith("kokoro:") or voice_hdr in (neural_voice, fallback_voice)
         assert len(res.content) > 1000
-        if ctype.startswith("audio/mpeg"):
+        if ctype.startswith("audio/wav"):
+            assert res.content[:4] == b"RIFF"
+        else:
             # Valid MP3 frame sync (0xFF 0xE0 mask) or ID3 tag
             assert res.content[:3] == b"ID3" or (res.content[0] == 0xFF and (res.content[1] & 0xE0) == 0xE0)
-        else:
-            assert res.content[:4] == b"RIFF"
 
     # Second identical call should hit the in-memory LRU cache instantly
     cached = client.post(

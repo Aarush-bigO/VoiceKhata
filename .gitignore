@@ -14,6 +14,9 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+backend/tts_models/
+*.onnx
+*.bin
 node_modules/
 .next/
 out/

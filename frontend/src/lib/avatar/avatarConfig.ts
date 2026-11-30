@@ -65,7 +65,7 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
       lang: "hi-IN",
       pitch: 1.04,
       rate: 1.0,
-      voiceLabel: "Swara · hi-IN",
+      voiceLabel: "Studio · hi-IN",
       greeting: "Namaste! Main Riya hoon, aapki Muneem CFO. Boliye, aaj kya hisaab likhna hai?",
     },
     config: {
@@ -85,7 +85,7 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
       lang: "en-IN",
       pitch: 1.12,
       rate: 1.04,
-      voiceLabel: "Neerja+ · en-IN",
+      voiceLabel: "Bella · Studio",
       greeting: "Hey there! I am Chetana. Tell me any quick sale or stock item, and I will log it right away.",
     },
     config: {
@@ -116,7 +116,7 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
       lang: "hi-IN",
       pitch: 0.92,
       rate: 0.98,
-      voiceLabel: "Madhur · hi-IN",
+      voiceLabel: "Studio Male · hi-IN",
       greeting: "Namaste! Main Kabir hoon. Udhaar vasooli aur PayScore badhaane ke liye, bas naam boliye.",
     },
     config: {
@@ -146,7 +146,7 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
       lang: "en-IN",
       pitch: 1.06,
       rate: 0.98,
-      voiceLabel: "Neerja · en-IN",
+      voiceLabel: "Emma · Studio",
       greeting: "Hi! I am Meera, handling your GST invoices, HSN matching, and GSTR-3B returns seamlessly.",
     },
     config: {
@@ -178,7 +178,7 @@ export const AVATAR_PERSONAS: AvatarPersona[] = [
       lang: "en-US",
       pitch: 1.0,
       rate: 0.96,
-      voiceLabel: "Jenny · Studio",
+      voiceLabel: "Heart · Studio",
       greeting: "Good day! I am Kalpana, your studio financial advisor. Ask me for any forecast or team briefing.",
     },
     config: {

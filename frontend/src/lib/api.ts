@@ -332,27 +332,29 @@ function fadeInAudio(audio: HTMLAudioElement, targetVolume = 0.94, durationMs = 
 export function preloadCharacterGreetings() {
   if (typeof window === "undefined" || greetingsPreloaded) return;
   greetingsPreloaded = true;
-  for (const persona of AVATAR_PERSONAS) {
-    const cacheKey = `${persona.id}::${persona.voice.greeting.trim()}`;
-    if (clientTtsAudioCache.has(cacheKey)) continue;
-    fetch(`${API_BASE}/api/tts`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        text: persona.voice.greeting,
-        persona_id: persona.id,
-        language: persona.voice.lang,
-      }),
-    })
-      .then(async (resp) => {
-        if (!resp.ok) return;
-        const blob = await resp.blob();
-        if (blob.size > 0) rememberTtsBlob(cacheKey, blob);
-      })
-      .catch(() => {
+  void (async () => {
+    for (const persona of AVATAR_PERSONAS) {
+      const cacheKey = `${persona.id}::${persona.voice.greeting.trim()}`;
+      if (clientTtsAudioCache.has(cacheKey)) continue;
+      try {
+        const resp = await fetch(`${API_BASE}/api/tts`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: persona.voice.greeting,
+            persona_id: persona.id,
+            language: persona.voice.lang,
+          }),
+        });
+        if (resp.ok) {
+          const blob = await resp.blob();
+          if (blob.size > 0) rememberTtsBlob(cacheKey, blob);
+        }
+      } catch {
         // Silent background warmup failure is safe to ignore
-      });
-  }
+      }
+    }
+  })();
 }
 
 export function stopAllSpeech() {

@@ -86,6 +86,7 @@ from intelligence import (
 )
 from massive_db import db as massive_kb
 from mcp_router import mcp_router
+from kokoro_tts import get_kokoro, synthesize_kokoro_studio_wav
 
 
 COMPANY_GOAL = "Zero Udhaar Leakage & 100% GSTR-3B Readiness"
@@ -424,6 +425,32 @@ def seed_initial_data(db: Session, force: bool = False):
     db.commit()
 
 
+async def _warm_kokoro_studio_greetings() -> None:
+    """Warm Kokoro-82M ONNX engine & pre-cache the 5 avatar greetings cleanly in background."""
+    if os.getenv("PYTEST_CURRENT_TEST"):
+        return
+    await run_in_threadpool(get_kokoro)
+    greetings = {
+        "Riya": "Namaste! Main Riya hoon, aapki Muneem CFO. Boliye, aaj kya hisaab likhna hai?",
+        "Chetana": "Hey there! I am Chetana. Tell me any quick sale or stock item, and I will log it right away.",
+        "Kabir": "Namaste! Main Kabir hoon. Udhaar vasooli aur PayScore badhaane ke liye, bas naam boliye.",
+        "Meera": "Hi! I am Meera, handling your GST invoices, HSN matching, and GSTR-3B returns seamlessly.",
+        "Kalpana": "Good day! I am Kalpana, your studio financial advisor. Ask me for any forecast or team briefing.",
+    }
+    for pid, txt in greetings.items():
+        spoken = _trim_for_speech(sanitize_and_normalize_tts(txt))
+        key = (pid, spoken)
+        if key in _TTS_CACHE:
+            continue
+        async with _KOKORO_SEM:
+            res = await run_in_threadpool(synthesize_kokoro_studio_wav, spoken, pid)
+        if res:
+            wav_bytes, vname = res
+            _TTS_CACHE[key] = (wav_bytes, "audio/wav", vname)
+            while len(_TTS_CACHE) > _TTS_CACHE_MAX:
+                _TTS_CACHE.popitem(last=False)
+
+
 # ── Lifespan ─────────────────────────────────────────────────────────
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -436,8 +463,11 @@ async def lifespan(app: FastAPI):
             db.rollback()
     finally:
         db.close()
+    warm_task = asyncio.create_task(_warm_kokoro_studio_greetings())
     print("🎤 VoiceKhata backend is live!")
     yield
+    if not warm_task.done():
+        warm_task.cancel()
 
 
 app = FastAPI(
@@ -486,6 +516,7 @@ PERSONA_TTS_PROFILES: dict[str, dict[str, str]] = {
 }
 _TTS_CACHE: OrderedDict[tuple[str, str], tuple[bytes, str, str]] = OrderedDict()
 _TTS_CACHE_MAX = 64
+_KOKORO_SEM = asyncio.Semaphore(2)
 
 
 class BatchEntryInput(BaseModel):
@@ -1038,7 +1069,7 @@ def _trim_for_speech(text: str, limit: int = 560) -> str:
 
 @app.post("/api/tts")
 async def synthesize_character_tts(req: TtsRequest):
-    """Synthesize per-character human Neural speech (with local WAV fallback if offline)."""
+    """Synthesize per-character 24kHz human Studio speech (Kokoro-82M -> Edge Neural -> local WAV)."""
     persona_key = req.persona_id if req.persona_id in PERSONA_TTS_PROFILES else "Riya"
     profile = PERSONA_TTS_PROFILES[persona_key]
     raw_spoken = sanitize_and_normalize_tts(req.text)
@@ -1051,30 +1082,52 @@ async def synthesize_character_tts(req: TtsRequest):
         return Response(
             content=cached_bytes,
             media_type=cached_mime,
-            headers={"X-Avatar-Voice": cached_voice, "X-TTS-Cache": "HIT"},
+            headers={
+                "X-Avatar-Voice": cached_voice,
+                "X-TTS-Engine": "Kokoro-82M-Studio" if cached_voice.startswith("kokoro:") else "Neural-HD",
+                "X-TTS-Cache": "HIT",
+            },
         )
 
     audio_bytes: Optional[bytes] = None
-    media_type = "audio/mpeg"
-    voice_name = profile["neural"]
+    media_type = "audio/wav"
+    voice_name = ""
+    engine_name = "Kokoro-82M-Studio"
 
-    for _attempt in range(2):
-        try:
-            audio_bytes = await asyncio.wait_for(
-                _synthesize_edge_neural_mp3(
-                    spoken,
-                    profile["neural"],
-                    rate=profile.get("neural_rate", "+0%"),
-                    volume=profile.get("neural_volume", "+0%"),
-                ),
-                timeout=6.0,
-            )
-            if audio_bytes:
-                break
-        except Exception:
-            audio_bytes = None
+    # Tier 1: Local 24kHz uncompressed Kokoro-82M Studio Neural synthesis
+    try:
+        async with _KOKORO_SEM:
+            kokoro_res = await run_in_threadpool(synthesize_kokoro_studio_wav, spoken, persona_key)
+        if kokoro_res:
+            audio_bytes, voice_name = kokoro_res
+            media_type = "audio/wav"
+    except Exception:
+        audio_bytes = None
 
+    # Tier 2: Cloud Edge Neural HD fallback
     if not audio_bytes:
+        engine_name = "Edge-Neural-HD"
+        media_type = "audio/mpeg"
+        voice_name = profile["neural"]
+        for _attempt in range(2):
+            try:
+                audio_bytes = await asyncio.wait_for(
+                    _synthesize_edge_neural_mp3(
+                        spoken,
+                        profile["neural"],
+                        rate=profile.get("neural_rate", "+0%"),
+                        volume=profile.get("neural_volume", "+0%"),
+                    ),
+                    timeout=6.0,
+                )
+                if audio_bytes:
+                    break
+            except Exception:
+                audio_bytes = None
+
+    # Tier 3: Offline macOS system fallback
+    if not audio_bytes:
+        engine_name = "macOS-Say-Fallback"
         audio_bytes = await _synthesize_say_wav(spoken, profile)
         media_type = "audio/wav"
         voice_name = profile["voice"]
@@ -1082,10 +1135,10 @@ async def synthesize_character_tts(req: TtsRequest):
     if not audio_bytes:
         raise HTTPException(
             status_code=501,
-            detail="Human neural & local TTS unavailable; falling back to browser SpeechSynthesis.",
+            detail="Human studio & local TTS unavailable; falling back to browser SpeechSynthesis.",
         )
 
-    if media_type == "audio/mpeg":
+    if engine_name in ("Kokoro-82M-Studio", "Edge-Neural-HD"):
         _TTS_CACHE[cache_key] = (audio_bytes, media_type, voice_name)
         while len(_TTS_CACHE) > _TTS_CACHE_MAX:
             _TTS_CACHE.popitem(last=False)
@@ -1093,7 +1146,11 @@ async def synthesize_character_tts(req: TtsRequest):
     return Response(
         content=audio_bytes,
         media_type=media_type,
-        headers={"X-Avatar-Voice": voice_name, "X-TTS-Cache": "MISS"},
+        headers={
+            "X-Avatar-Voice": voice_name,
+            "X-TTS-Engine": engine_name,
+            "X-TTS-Cache": "MISS",
+        },
     )
 
 
