@@ -463,6 +463,45 @@ def test_every_prompt_across_all_five_avatars(client):
         )
 
 
+def test_flagship_open_mic_demo_prompts(client):
+    # Prompt 1 (Hinglish & Devanagari Chrome STT variants)
+    for variant in (
+        "Sharma ji ko sawa hazaar atta udhaar diya",
+        "शर्मा जी को सवा हजार आटा उधार दिया",
+    ):
+        res = client.post("/api/process-voice", json={"text": variant, "language": "hi-IN", "persona_id": "Riya"})
+        assert res.status_code == 200
+        d = res.json()
+        assert d["type"] == "entry"
+        assert d["parsed"]["type"] == "credit"
+        assert d["parsed"]["total_amount"] == 1250.0
+
+    # English UPI variant ("Google Pay" -> upi)
+    res_gpay = client.post(
+        "/api/process-voice",
+        json={"text": "Sold 4200 Basmati Rice to Patel Kirana via Google Pay", "language": "en-IN", "persona_id": "Riya"},
+    )
+    assert res_gpay.status_code == 200
+    gpay_d = res_gpay.json()
+    assert gpay_d["parsed"]["type"] == "sale"
+    assert gpay_d["parsed"]["payment_mode"] == "upi"
+    assert gpay_d["parsed"]["total_amount"] == 4200.0
+
+    # Prompt 2 (Daily summary & Udhaar lookup across Hinglish, Devanagari, and English)
+    for q_text, expected in (
+        ("Aaj kaisa raha?", ("bikri", "munafa", "payscore")),
+        ("आज कैसा रहा?", ("bikri", "munafa", "payscore")),
+        ("Who owes me money?", ("udhaar", "sharma")),
+    ):
+        q_res = client.post("/api/process-voice", json={"text": q_text, "language": "hi-IN", "persona_id": "Kabir"})
+        assert q_res.status_code == 200
+        qd = q_res.json()
+        assert qd["type"] == "query"
+        assert "hsn 5007" not in qd["response"].lower()
+        assert any(tok in qd["response"].lower() for tok in expected), qd["response"]
+
+
+
 
 
 

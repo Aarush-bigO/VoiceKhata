@@ -303,14 +303,16 @@ def lookup_hsn_catalog(query: str, limit: int = 10) -> list[dict[str, Any]]:
     tokens = [w for w in re.findall(r"[a-z0-9]+", q) if w not in stopwords]
     if not tokens and q:
         tokens = re.findall(r"[a-z0-9]+", q)
+    if q and not tokens:
+        return []
     matches: list[dict[str, Any]] = []
     for item in HSN_DATA.get("common_codes", []):
         hay = f"{item['hsn']} {item['description']} {item['category']}".lower()
-        if not tokens or any(tok in hay for tok in tokens):
+        if not q or any(tok in hay for tok in tokens):
             matches.append({"code": item["hsn"], "kind": "HSN", "gst_rate": item["gst_rate"], "description": item["description"], "category": item["category"]})
     for item in HSN_DATA.get("sac_codes", []):
         hay = f"{item['sac']} {item['description']} {item['category']}".lower()
-        if not tokens or any(tok in hay for tok in tokens):
+        if not q or any(tok in hay for tok in tokens):
             matches.append({"code": item["sac"], "kind": "SAC", "gst_rate": item["gst_rate"], "description": item["description"], "category": item["category"]})
     return matches[:limit]
 
@@ -447,7 +449,13 @@ async def fetch_live_fx_inr() -> dict[str, Any]:
 
 
 def _has_kw(q: str, words: tuple[str, ...]) -> bool:
-    return any(re.search(rf"\b{re.escape(w)}\b", q) for w in words)
+    for w in words:
+        if w.isascii():
+            if re.search(rf"\b{re.escape(w)}\b", q):
+                return True
+        elif re.search(rf"(?<![\w\u0900-\u097F]){re.escape(w)}(?![\w\u0900-\u097F])", q):
+            return True
+    return False
 
 
 async def solve_universal_prompt(
@@ -570,7 +578,7 @@ async def solve_universal_prompt(
             return {"domain": "gst", "response": detail, "data": {"matches": matches}}
 
     # 7. Store GST Liability, Output vs ITC & Deadlines
-    if _has_kw(q, ("gst", "gstr", "itc", "tax")):
+    if _has_kw(q, ("gst", "gstr", "itc", "tax", "जीएसटी", "टैक्स")):
         rep = gst_report_fn(db)
         return {
             "domain": "gst",
@@ -599,7 +607,7 @@ async def solve_universal_prompt(
         }
 
     # 9. PayScore Health Metric
-    if _has_kw(q, ("payscore", "score", "credit score")):
+    if _has_kw(q, ("payscore", "score", "credit score", "पे स्कोर", "क्रेडिट स्कोर", "लोन स्कोर")):
         ps = stats.get("payscore", {})
         return {
             "domain": "forecast",
@@ -626,7 +634,7 @@ async def solve_universal_prompt(
         }
 
     # 11. All Overdue Debtors List
-    if _has_kw(q, ("who owes", "debtor", "debtors", "defaulter", "defaulters", "bakaya", "pending udhaar", "list udhaar", "kaun")):
+    if _has_kw(q, ("who owes", "debtor", "debtors", "defaulter", "defaulters", "bakaya", "pending udhaar", "list udhaar", "kaun", "किसका उधार", "उधार बाकी", "बकाया")):
         debtors = db.query(Customer).filter(Customer.total_due > 0).order_by(desc(Customer.total_due)).all()
         if not debtors:
             return {"domain": "udhari", "response": "Sabhi customers ka udhaar clear hai — ₹0 pending."}
@@ -707,7 +715,7 @@ async def solve_universal_prompt(
         }
 
     # 15. Profit / Sales / Expense / Multi-Week Ledger Summary
-    if _has_kw(q, ("profit", "munafa", "net", "loss", "sales", "bikri", "expense", "kharcha", "today", "aaj", "summary", "hisaab", "hisab", "kaisa raha", "briefing", "all time", "total")):
+    if _has_kw(q, ("profit", "munafa", "net", "loss", "sales", "bikri", "expense", "kharcha", "today", "aaj", "summary", "hisaab", "hisab", "kaisa raha", "briefing", "all time", "total", "आज", "कैसा रहा", "हिसाब", "मुनाफा", "बिक्री", "खर्चा")):
         total_rows = db.query(func.count(LedgerEntry.id)).scalar() or 0
         total_sales_all = float(
             db.query(func.coalesce(func.sum(LedgerEntry.total_amount), 0.0))

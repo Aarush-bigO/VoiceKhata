@@ -195,6 +195,7 @@ export default function VoiceKhataPage() {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const audioRafRef = useRef<number | null>(null);
   const finalTranscriptRef = useRef("");
+  const liveTranscriptRef = useRef("");
   const ttsMutedRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -633,6 +634,7 @@ export default function VoiceKhataPage() {
     }
 
     finalTranscriptRef.current = "";
+    liveTranscriptRef.current = "";
     setTranscript("");
     setStage("listening");
     startMicMeter();
@@ -651,7 +653,9 @@ export default function VoiceKhataPage() {
           interim += seg;
         }
       }
-      setTranscript((finalTranscriptRef.current + " " + interim).trim());
+      const combined = (finalTranscriptRef.current + " " + interim).trim();
+      liveTranscriptRef.current = combined;
+      setTranscript(combined);
     };
     recognition.onerror = (ev) => {
       stopMicMeter();
@@ -664,9 +668,10 @@ export default function VoiceKhataPage() {
     };
     recognition.onend = () => {
       stopMicMeter();
-      const finalText = finalTranscriptRef.current.trim();
+      const finalText = (finalTranscriptRef.current.trim() || liveTranscriptRef.current.trim());
+      finalTranscriptRef.current = "";
+      liveTranscriptRef.current = "";
       if (finalText) {
-        finalTranscriptRef.current = "";
         submitVoiceText(finalText);
       } else {
         setStage((s) => (s === "listening" ? "idle" : s));
@@ -677,11 +682,12 @@ export default function VoiceKhataPage() {
   }, [language, showToast, startMicMeter, stopMicMeter, submitVoiceText]);
 
   const stopVoiceCapture = useCallback(() => {
+    const pending = (finalTranscriptRef.current.trim() || liveTranscriptRef.current.trim());
+    finalTranscriptRef.current = "";
+    liveTranscriptRef.current = "";
     recognitionRef.current?.stop();
     stopMicMeter();
-    const pending = finalTranscriptRef.current.trim();
     if (pending) {
-      finalTranscriptRef.current = "";
       submitVoiceText(pending);
     } else {
       setStage("idle");

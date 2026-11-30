@@ -147,8 +147,8 @@ QUERY_WORDS = [
 ]
 SALE_WORDS = [
     "mila", "mile", "mili", "aaya", "aaye", "aayi", "becha", "bechi", "bech",
-    "bikri", "sale", "sold", "earning", "earned", "revenue", "gpay", "phonepe",
-    "paytm", "upi", "मिला", "मिले", "आया", "आये", "बेचा", "बेची", "बिक्री",
+    "bikri", "sale", "sold", "earning", "earned", "revenue", "gpay", "google pay", "phonepe",
+    "paytm", "upi", "मिला", "मिले", "आया", "आये", "बेचा", "बेची", "बिक्री", "गूगल पे", "फोनपे",
 ]
 
 
@@ -268,7 +268,7 @@ def parse_indian_amount(text: str) -> Optional[float]:
 
 def extract_payment_mode(text: str, entry_type: str) -> str:
     t = text.lower()
-    if any(_has_term(t, w) for w in ["upi", "paytm", "gpay", "phonepe", "online", "qr", "digital", "यूपीआई", "पेटीएम", "ऑनलाइन"]):
+    if any(_has_term(t, w) for w in ["upi", "paytm", "gpay", "google pay", "phonepe", "online", "qr", "digital", "यूपीआई", "पेटीएम", "गूगल पे", "फोनपे", "ऑनलाइन"]):
         return "upi"
     if any(_has_term(t, w) for w in ["cash", "naqad", "nagad", "rokda", "नकद", "कैश"]):
         return "cash"
@@ -414,6 +414,7 @@ def _is_explicit_question(text: str, t: str) -> bool:
         "good evening", "good night", "thank", "thanks", "shukriya", "dhanyawad",
         "vanakkam", "namaskaram", "nomoshkar", "namaskar", "kem cho", "sat sri akal",
         "bonjour", "hola", "konnichiwa", "salam", "assalam", "ni hao",
+        "aaj ", "आज ", "किसका ", "क्या ", "कैसा ", "मेरा ",
     )
     if any(t.startswith(p) or t == p.strip() for p in q_starters) and not has_ledger_verb:
         return True
