@@ -1,8 +1,9 @@
 # 📡 VoiceKhata — REST, WebSocket & FastMCP API Specification
 
-**Base URL (Backend):** `http://localhost:8000` (Interactive OpenAPI docs at `http://localhost:8000/docs`)  
-**Real-Time Socket:** `ws://localhost:8000/ws/voice`  
-**MCP Endpoint:** `POST http://localhost:8000/api/mcp` (JSON-RPC 2.0)
+**Live Web App:** `https://voice-khata-omega.vercel.app/`  
+**Live Backend URL:** `https://voicekhata-api.onrender.com` *(OpenAPI docs at `https://voicekhata-api.onrender.com/docs` · Local Docker: `http://localhost:8000`)*  
+**Real-Time Socket:** `wss://voicekhata-api.onrender.com/ws/voice` *(Local: `ws://localhost:8000/ws/voice`)*  
+**MCP Endpoint:** `POST https://voicekhata-api.onrender.com/api/mcp` *(JSON-RPC 2.0)*
 
 ---
 

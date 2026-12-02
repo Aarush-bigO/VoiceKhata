@@ -3,6 +3,7 @@
 > **Authoritative Technical Specification & Presentation Guide**  
 > *Scaler × Wispr Flow Hackathon 2026 — Theme: Livelihoods & Small Business*  
 >
+> 🌐 **[Launch Live Studio App](https://voice-khata-omega.vercel.app/)** | ⚙️ **[Live API Docs](https://voicekhata-api.onrender.com/docs)** | 🎥 **[Watch 3-Min Demo](https://youtu.be/h-x_Elp8baw)**  
 > 📥 **[Download Master Pitch & Architecture Deck (8 Slides, 16:9 PDF)](./VoiceKhata-Pitch-Deck.pdf)** | 📡 **[REST, WebSocket & FastMCP API Spec](./API_SPECIFICATION.md)** | 🎬 **[Live Demo Walkthrough](./DEMO-SCRIPT.md)**
 
 ---

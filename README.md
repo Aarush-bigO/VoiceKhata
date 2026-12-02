@@ -7,6 +7,9 @@
 >  
 > **VoiceKhata = Compositional Hinglish NLU + Obsidian 3D WebGL Studio (5 Avatars) + 3-Tier 24 kHz Neural TTS + 30,433-Record Indic KB + Paperclip 5-Agent Control Plane + FastMCP JSON-RPC 2.0 + SQLite WAL Ledger**
 
+[![Live App](https://img.shields.io/badge/Live_Demo-Vercel_Edge-000000?style=flat&logo=vercel)](https://voice-khata-omega.vercel.app/)
+[![Backend API](https://img.shields.io/badge/Backend_API-Render_Cloud-46e3b7?style=flat&logo=render)](https://voicekhata-api.onrender.com/docs)
+[![YouTube Demo](https://img.shields.io/badge/Video_Demo-YouTube-ff0000?style=flat&logo=youtube)](https://youtu.be/h-x_Elp8baw)
 [![CI Pipeline](https://github.com/Aarush-bigO/VoiceKhata/actions/workflows/ci.yml/badge.svg)](https://github.com/Aarush-bigO/VoiceKhata/actions/workflows/ci.yml)
 [![Security Analysis](https://github.com/Aarush-bigO/VoiceKhata/actions/workflows/security.yml/badge.svg)](https://github.com/Aarush-bigO/VoiceKhata/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
@@ -16,7 +19,18 @@
 
 ---
 
-## 🌐 Architecture Overview & Service Matrix
+## 🌐 Live Deployments & Cloud Architecture
+
+> *Note: The FastAPI backend runs on Render's free tier and may take ~50 seconds to wake on the first cold request.*
+
+| Subsystem / Layer | Technology & Provider | Status | Live Production Link |
+| :--- | :--- | :---: | :--- |
+| **🎭 Obsidian 3D VoiceKhata Studio** *(Main Web App)* | Next.js 14 Standalone + Three.js `TalkingHead` (Vercel Edge) | 🟢 **Live** | **[https://voice-khata-omega.vercel.app](https://voice-khata-omega.vercel.app/)** |
+| **🧠 FastAPI NLU, Agents & Neural TTS API** | Python 3.11 + FastAPI + SQLite WAL + Edge Neural HD (Render) | 🟢 **Live** | **[https://voicekhata-api.onrender.com/docs](https://voicekhata-api.onrender.com/docs)** |
+| **🔌 FastMCP JSON-RPC Discovery Card** | MCP `2024-11-05` (`7` Live Tools + `30,433` Indic KB) | 🟢 **Live** | **[/.well-known/mcp/server-card.json](https://voicekhata-api.onrender.com/.well-known/mcp/server-card.json)** |
+| **🎥 Product Walkthrough Video** | 3-Minute Live Demo (5 Avatars, Mic, WhatsApp UPI & API) | 🟢 **Published** | **[https://youtu.be/h-x_Elp8baw](https://youtu.be/h-x_Elp8baw)** |
+
+### Subsystem Architecture Matrix
 
 | Subsystem / Layer | Technology & Runtime | Port / Protocol | Mode & Cost | Source Link |
 | :--- | :--- | :---: | :--- | :--- |
@@ -476,7 +490,7 @@ erDiagram
 
 ## 🧪 Engineering Highlights & Verified Pytest Suite
 
-All **12 Pytest verification suites** pass cleanly with **zero secret keys** (`GROQ_API_KEY` unset):
+All **13 Pytest verification suites** pass cleanly with **zero secret keys** (`GROQ_API_KEY` unset):
 
 | Test Suite (`backend/tests/test_voicekhata.py`) | Coverage Verified |
 | :--- | :--- |
@@ -492,6 +506,7 @@ All **12 Pytest verification suites** pass cleanly with **zero secret keys** (`G
 | `test_universal_prompt_coverage_all_domains` | FMCG, Mandi, NPCI UPI, GST, IFSC, FX, EMI & general store prompts |
 | `test_tts_all_five_character_voices` | Distinct synthesis paths across `Riya`, `Chetana`, `Kabir`, `Meera`, `Kalpana` |
 | `test_every_prompt_across_all_five_avatars` | Full cross-avatar compatibility matrix across real merchant prompts |
+| `test_flagship_open_mic_demo_prompts` | Live showcase prompts across English, Hinglish, Google Pay & Devanagari STT |
 
 ---
 
@@ -514,7 +529,7 @@ VoiceKhata/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/             # Structured Bug & Feature templates
 │   ├── workflows/
-│   │   ├── ci.yml                  # Automated Pytest (12 suites) + Next.js 14 production build
+│   │   ├── ci.yml                  # Automated Pytest (13 suites) + Next.js 14 production build
 │   │   └── security.yml            # CodeQL static analysis + dependency vulnerability audit
 │   └── pull_request_template.md
 ├── frontend/
@@ -528,7 +543,7 @@ VoiceKhata/
 ├── backend/
 │   ├── data/                       # HSN catalog, intent training JSON, MSME schemes, festival & reminder data
 │   ├── tts_models/                 # Kokoro-82M FP16 ONNX model & voice style embeddings
-│   ├── tests/test_voicekhata.py    # 12 Pytest suites covering NLU, WAL, Paperclip, Bandit, MCP & 5 Avatars
+│   ├── tests/test_voicekhata.py    # 13 Pytest suites covering NLU, WAL, Paperclip, Bandit, MCP & 5 Avatars
 │   ├── database.py                 # SQLite WAL engine & ORM models (LedgerEntry, Customer, AgentProfile, etc.)
 │   ├── main.py                     # FastAPI server, REST endpoints, /api/tts & /ws/voice
 │   ├── voice_processor.py          # Compositional Hinglish/Devanagari NLU & multi-clause executor
@@ -558,6 +573,7 @@ VoiceKhata/
 ├── CONTRIBUTING.md
 ├── docker-compose.yml
 ├── LICENSE
+├── render.yaml                     # One-click Render Cloud free Web Service Blueprint
 ├── SECURITY.md
 └── THIRD_PARTY_NOTICES.md
 ```
