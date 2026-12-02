@@ -561,9 +561,7 @@ VoiceKhata/
 │   ├── adr/                        # Architectural Decision Records (ADR-001 through ADR-003)
 │   ├── deck_slides/                # Rendered 1920x1080 slide previews (slide_01.png - slide_08.png)
 │   ├── API_SPECIFICATION.md        # Complete REST, WebSocket & FastMCP endpoint documentation
-│   ├── DEMO-SCRIPT.md              # Step-by-step live judge walkthrough script
 │   ├── README.md                   # Architecture catalog & slide preview index
-│   ├── pitch-deck.html             # Print-exact HTML source for the 8-slide deck
 │   └── VoiceKhata-Pitch-Deck.pdf   # Publication-grade 8-slide presentation PDF
 ├── .editorconfig
 ├── .env.example

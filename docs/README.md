@@ -4,7 +4,7 @@
 > *Scaler × Wispr Flow Hackathon 2026 — Theme: Livelihoods & Small Business*  
 >
 > 🌐 **[Launch Live Studio App](https://voice-khata-omega.vercel.app/)** | ⚙️ **[Live API Docs](https://voicekhata-api.onrender.com/docs)** | 🎥 **[Watch 3-Min Demo](https://youtu.be/h-x_Elp8baw)**  
-> 📥 **[Download Master Pitch & Architecture Deck (8 Slides, 16:9 PDF)](./VoiceKhata-Pitch-Deck.pdf)** | 📡 **[REST, WebSocket & FastMCP API Spec](./API_SPECIFICATION.md)** | 🎬 **[Live Demo Walkthrough](./DEMO-SCRIPT.md)**
+> 📥 **[Download Master Pitch & Architecture Deck (8 Slides, 16:9 PDF)](./VoiceKhata-Pitch-Deck.pdf)** | 📡 **[REST, WebSocket & FastMCP API Spec](./API_SPECIFICATION.md)**
 
 ---
 
@@ -81,4 +81,4 @@ Below is the verified registry of all 8 slides in the publication-grade presenta
 ## 🛠️ Additional Technical Guides
 
 - [**API_SPECIFICATION.md**](./API_SPECIFICATION.md) — Complete REST (`/api/*`), WebSocket (`/ws/voice`), and FastMCP JSON-RPC 2.0 (`/api/mcp`) contract reference.
-- [**DEMO-SCRIPT.md**](./DEMO-SCRIPT.md) — Step-by-step live demo script covering voice bookkeeping, batch confirmations, 5 avatars, Udhaar UPI links, and Paperclip governance.
+- [**Live Demo Video**](https://youtu.be/h-x_Elp8baw) — 3-minute walkthrough covering voice bookkeeping, batch confirmations, 5 avatars, WhatsApp UPI links, and Paperclip governance.

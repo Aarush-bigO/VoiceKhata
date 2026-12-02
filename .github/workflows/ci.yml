@@ -20,11 +20,11 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - name: Install Backend & Test Dependencies
         run: cd backend && pip install -r requirements.txt pytest pytest-asyncio
-      - name: Run 12 Pytest Verification Suites
+      - name: Run 13 Pytest Verification Suites
         run: cd backend && pytest tests/ -v
 
   validate-frontend:
-    name: Next.js 14 3D Studio Build
+    name: Next.js 14 3D Studio Build & Unit Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,5 +36,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install Frontend Dependencies
         run: cd frontend && npm ci
+      - name: Run Frontend Utility Unit Tests
+        run: cd frontend && node --test tests/frontend.test.mjs
       - name: Typecheck & Production Build
         run: cd frontend && npm run build
