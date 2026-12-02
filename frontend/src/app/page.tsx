@@ -522,7 +522,7 @@ export default function VoiceKhataPage() {
   useEffect(() => {
     const warmTimer = window.setTimeout(() => {
       preloadCharacterGreetings();
-    }, 1200);
+    }, 3500);
     return () => {
       window.clearTimeout(warmTimer);
       stopMicMeter();

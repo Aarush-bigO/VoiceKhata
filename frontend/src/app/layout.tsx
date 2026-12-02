@@ -28,8 +28,13 @@ export const metadata: Metadata = {
   title: "VOICEKHATA — Bespoke Voice Ledger & Autonomous CFO",
   description:
     "Minimalist multilingual voice bookkeeping, UPI udhaar recovery, GSTR-3B autopilot, and 3D avatar studio.",
+  icons: {
+    icon: "/icons/icon.svg",
+  },
+  other: {
+    "mobile-web-app-capable": "yes",
+  },
   appleWebApp: {
-    capable: true,
     statusBarStyle: "black-translucent",
     title: "VOICEKHATA",
   },

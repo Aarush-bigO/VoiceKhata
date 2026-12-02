@@ -319,11 +319,12 @@ function rememberTtsBlob(key: string, blob: Blob) {
 
 function fadeInAudio(audio: HTMLAudioElement, targetVolume = 0.94, durationMs = 45) {
   audio.volume = 0.05;
-  const start = performance.now();
+  let start: number | null = null;
   const step = (now: number) => {
     if (activeAudioEl !== audio) return;
-    const t = Math.min(1, (now - start) / durationMs);
-    audio.volume = 0.05 + (targetVolume - 0.05) * t;
+    if (start === null) start = now;
+    const t = Math.max(0, Math.min(1, (now - start) / durationMs));
+    audio.volume = Math.max(0, Math.min(1, 0.05 + (targetVolume - 0.05) * t));
     if (t < 1) window.requestAnimationFrame(step);
   };
   window.requestAnimationFrame(step);

@@ -76,12 +76,25 @@ export function Avatar3DStage({
       setLoadPct(5);
       setLoadError(null);
       try {
-        await head.showAvatar(persona.config, (ev) => {
-          if (seq !== loadSeqRef.current) return;
-          if (ev.lengthComputable && ev.total > 0) {
-            setLoadPct(Math.max(5, Math.min(99, Math.round((ev.loaded / ev.total) * 100))));
+        let lastErr: unknown = null;
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          try {
+            await head.showAvatar(persona.config, (ev) => {
+              if (seq !== loadSeqRef.current) return;
+              if (ev.lengthComputable && ev.total > 0) {
+                setLoadPct(Math.max(5, Math.min(99, Math.round((ev.loaded / ev.total) * 100))));
+              }
+            });
+            lastErr = null;
+            break;
+          } catch (err) {
+            lastErr = err;
+            if (attempt === 0 && seq === loadSeqRef.current) {
+              await new Promise((r) => setTimeout(r, 450));
+            }
           }
-        });
+        }
+        if (lastErr) throw lastErr;
         if (seq !== loadSeqRef.current) return;
         loadedPersonaRef.current = persona.id;
         setMood(persona.config.avatarMood || "happy");
