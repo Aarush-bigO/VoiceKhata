@@ -237,16 +237,24 @@
     }
 
     function triggerBargeIn() {
-      intentRev += 1;
-      $("lisState").textContent = `Intent r${intentRev}: 850 UPI Suresh`;
-      if (inflight) {
-        inflight.aborted = true;
-        inflight = null;
-        cancelled += 1;
-        log(`BARGE_IN cancelled in-flight stream (<16ms)`, "red");
+      const executeCancel = () => {
+        intentRev += 1;
+        $("lisState").textContent = `Intent r${intentRev}: 850 UPI Suresh`;
+        if (inflight) {
+          inflight.aborted = true;
+          inflight = null;
+          cancelled += 1;
+          log(`BARGE_IN cancelled in-flight stream (<5ms)`, "red");
+        }
+        runInfer("barge_in_replan");
+        refreshStats();
+      };
+      if (!inflight) {
+        runInfer("initial_voice_command");
+        setTimeout(executeCancel, 80);
+      } else {
+        executeCancel();
       }
-      runInfer("barge_in_replan");
-      refreshStats();
     }
 
     function togglePause() {

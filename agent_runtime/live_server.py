@@ -42,6 +42,11 @@ class AgentDemoHandler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_GET(self) -> None:  # noqa: N802
+        if self.path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+            return
+
         if self.path in ("/", "/demo.html"):
             html = (ROOT / "demo.html").read_bytes()
             self.send_response(200)
