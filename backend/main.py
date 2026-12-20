@@ -1957,6 +1957,14 @@ def reset_demo(db: Session = Depends(get_db)):
     return {"reset": True, "dashboard": get_dashboard_data(db)}
 
 
+# ── Concurrent Computer-Use Agent Runtime Routes ────────────────────
+try:
+    from agent_runtime_routes import router as agent_runtime_router
+
+    app.include_router(agent_runtime_router)
+except Exception as _runtime_err:
+    print(f"agent_runtime routes skipped: {_runtime_err}")
+
 # ── WebSocket for Real-Time Voice ────────────────────────────────────
 @app.websocket("/ws/voice")
 async def voice_websocket(websocket: WebSocket):

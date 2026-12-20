@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { Activity, Pause, Play, RotateCcw } from "lucide-react";
 import type { AgentsResponse } from "@/lib/types";
 import { formatINR } from "@/lib/api";
+import { ConcurrentRuntimePanel } from "@/components/ConcurrentRuntimePanel";
 
 interface AgentControlPlaneProps {
   agentsData: AgentsResponse | null;
@@ -239,6 +240,9 @@ export function AgentControlPlane({
           })
         )}
       </div>
+
+      {/* Embedded Concurrent 4-Loop Computer-Use Agent Runtime */}
+      <ConcurrentRuntimePanel />
     </section>
   );
 }
