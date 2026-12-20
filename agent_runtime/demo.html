@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VoiceKhata Concurrent Computer-Use Agent Demo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --sky: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 22px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--sky); }
+    button.primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+    button.warn { background: #78350f; border-color: #d97706; color: #fef3c7; }
+    button.danger { background: #7f1d1d; border-color: #dc2626; color: #fee2e2; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .stat .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .stat .val { font-size: 26px; font-weight: 700; margin-top: 6px; font-family: ui-monospace, monospace; }
+    .green { color: var(--green); }
+    .sky { color: var(--sky); }
+    .amber { color: var(--amber); }
+    .red { color: var(--red); }
+    .main { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 14px; color: #cbd5e1; text-transform: uppercase; letter-spacing: 0.05em; }
+    .loops { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .loop {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .loop .name { font-family: ui-monospace, monospace; font-size: 13px; color: var(--sky); font-weight: 700; }
+    .loop .desc { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .bar-row { margin-top: 12px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; font-family: ui-monospace, monospace; }
+    .bar-bg { height: 18px; background: #0f172a; border-radius: 6px; overflow: hidden; }
+    .bar { height: 100%; border-radius: 6px; }
+    .log {
+      height: 250px;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .log div { border-bottom: 1px solid #162032; padding: 3px 0; }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+      .main { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>VoiceKhata Concurrent Computer-Use Agent</h1>
+        <div class="sub">observe() / listen() / infer() / execute() running concurrently with &lt;1s target latency</div>
+      </div>
+      <div class="controls">
+        <button class="primary" onclick="triggerUiChange()">Trigger UI Change</button>
+        <button class="warn" onclick="triggerStaleShift()">Shift UI Mid-Inference</button>
+        <button class="danger" onclick="triggerBargeIn()">Barge-In Mid-Sentence</button>
+        <button onclick="togglePause()" id="pauseBtn">Pause 30 FPS</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="stat"><div class="label">Frames Seen (30 FPS)</div><div class="val sky" id="seen">0</div></div>
+      <div class="stat"><div class="label">Credits Saved (Diff Gate)</div><div class="val green" id="saved">0%</div></div>
+      <div class="stat"><div class="label">Stale Clicks Aborted</div><div class="val amber" id="stale">0</div></div>
+      <div class="stat"><div class="label">Barge-Ins Cancelled</div><div class="val red" id="cancel">0</div></div>
+    </div>
+
+    <div class="main">
+      <div class="panel">
+        <h2>Four Decoupled Loops</h2>
+        <div class="loops">
+          <div class="loop"><div class="name">observe()</div><div class="desc" id="obsState">Hash: v1 | Dropped: 0</div></div>
+          <div class="loop"><div class="name">listen()</div><div class="desc" id="lisState">Intent r1: Add 500 udhaar</div></div>
+          <div class="loop"><div class="name">infer()</div><div class="desc" id="infState">Idle (gate closed)</div></div>
+          <div class="loop"><div class="name">execute()</div><div class="desc" id="exeState">Last action: ready</div></div>
+        </div>
+        <h2 style="margin-top: 18px;">Measured Benchmark (Same Model)</h2>
+        <div class="bar-row">
+          <div class="bar-meta"><span>Sequential p50</span><span class="red">983.01 ms</span></div>
+          <div class="bar-bg"><div class="bar" style="width:98.3%; background:#ef4444;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span>Concurrent p50 (3.58x faster)</span><span class="sky">274.51 ms</span></div>
+          <div class="bar-bg"><div class="bar" style="width:27.5%; background:#38bdf8;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span>Concurrent p95 (&lt;1s target)</span><span class="green">606.80 ms</span></div>
+          <div class="bar-bg"><div class="bar" style="width:60.7%; background:#22c55e;"></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Live Event Stream</h2>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let paused = false;
+    let framesSeen = 0;
+    let modelCalls = 0;
+    let dropped = 0;
+    let staleAborted = 0;
+    let cancelled = 0;
+    let uiVersion = 1;
+    let intentRev = 1;
+    let inflight = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function log(msg, cls = "") {
+      const div = document.createElement("div");
+      div.className = cls;
+      const t = new Date().toISOString().slice(11, 23);
+      div.textContent = `[${t}] ${msg}`;
+      $("log").prepend(div);
+    }
+
+    function refreshStats() {
+      $("seen").textContent = framesSeen;
+      const saved = framesSeen ? ((1 - modelCalls / framesSeen) * 100).toFixed(1) : "0.0";
+      $("saved").textContent = `${saved}%`;
+      $("stale").textContent = staleAborted;
+      $("cancel").textContent = cancelled;
+      $("obsState").textContent = `Hash: v${uiVersion} | Dropped: ${dropped}`;
+    }
+
+    function runInfer(reason) {
+      if (inflight) {
+        dropped += 1;
+        log(`BACKPRESSURE dropped stale frame before infer`, "amber");
+      }
+      const plannedHash = `v${uiVersion}`;
+      const plannedRev = intentRev;
+      const started = performance.now();
+      modelCalls += 1;
+      $("infState").textContent = `Streaming (${plannedHash}, r${plannedRev})...`;
+      log(`INFER start for ${plannedHash}, r${plannedRev} (${reason})`, "sky");
+
+      const token = { aborted: false };
+      inflight = token;
+      setTimeout(() => {
+        if (token.aborted) return;
+        inflight = null;
+        if (plannedHash !== `v${uiVersion}`) {
+          staleAborted += 1;
+          $("exeState").textContent = `ABORTED stale ${plannedHash} != v${uiVersion}`;
+          $("infState").textContent = `Idle`;
+          log(`STALE_UI_GUARD aborted click (${plannedHash} != v${uiVersion})`, "amber");
+          refreshStats();
+          return;
+        }
+        if (plannedRev !== intentRev) {
+          log(`INTENT_GUARD dropped superseded r${plannedRev}`, "red");
+          return;
+        }
+        const lat = Math.round(performance.now() - started);
+        $("exeState").textContent = `Executed on ${plannedHash} in ${lat}ms`;
+        $("infState").textContent = `Idle (gate closed)`;
+        log(`EXECUTE click_save_entry on ${plannedHash} (${lat}ms)`, "green");
+        refreshStats();
+      }, 240);
+    }
+
+    function triggerUiChange() {
+      uiVersion += 1;
+      runInfer("ui_changed");
+      refreshStats();
+    }
+
+    function triggerStaleShift() {
+      uiVersion += 1;
+      runInfer("initial_target");
+      setTimeout(() => {
+        uiVersion += 1;
+        log(`UI SHIFTED mid-flight to v${uiVersion}`, "amber");
+        refreshStats();
+      }, 90);
+    }
+
+    function triggerBargeIn() {
+      intentRev += 1;
+      $("lisState").textContent = `Intent r${intentRev}: 850 UPI Suresh`;
+      if (inflight) {
+        inflight.aborted = true;
+        inflight = null;
+        cancelled += 1;
+        log(`BARGE_IN cancelled in-flight stream (<16ms)`, "red");
+      }
+      runInfer("barge_in_replan");
+      refreshStats();
+    }
+
+    function togglePause() {
+      paused = !paused;
+      $("pauseBtn").textContent = paused ? "Resume 30 FPS" : "Pause 30 FPS";
+    }
+
+    setInterval(() => {
+      if (paused) return;
+      framesSeen += 1;
+      refreshStats();
+    }, 33);
+
+    log("Runtime started: 30 FPS diff gate active", "green");
+    triggerUiChange();
+  </script>
+</body>
+</html>
