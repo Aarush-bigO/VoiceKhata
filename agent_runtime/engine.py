@@ -1,14 +1,17 @@
 """Decoupled 4-loop asyncio runtime for sub-second computer-use agents.
 
-Solves four systems bottlenecks that break naive sequential screenshot loops:
-1. Backpressure: 30 FPS screen producer vs slower VLM consumer via a single-slot
-   latest-frame overwrite buffer (stale frames are dropped instead of queued).
-2. Stale UI guard: every action carries the exact UI fingerprint and intent
-   revision it was planned against; execute() re-verifies both before acting.
-3. Mid-sentence barge-in: incoming voice intent chunks bump the revision and
-   trip a cancel event so in-flight inference aborts immediately.
-4. Credit efficiency: a fast perceptual fingerprint diff gate skips model
-   calls whenever the screen and user intent are unchanged.
+Integrates four production patterns from leading open-source agent systems:
+1. Backpressure (30 FPS vs 2 FPS model): single-slot LatestFrameSlot overwrite
+   buffer drops stale frames instead of letting a queue grow unbounded.
+2. Hybrid Stale UI Guard (OmniParser / browser-use pattern): every action is
+   bound to both a perceptual dHash and a SnapshotRef (element_id@snap-N) so
+   execute() fails closed when the UI shifts mid-inference.
+3. Mid-sentence Barge-in (Pipecat InterruptionFrame pattern): voice barge-ins
+   bump intent revision, cancel in-flight inference, AND flush stale queued
+   commands immediately.
+4. Credit Efficiency (perceptual dHash Hamming gate): ignores minor pixel
+   jitter (blinking cursors, clock ticks) so VLM calls fire only on real UI
+   state transitions.
 """
 
 from __future__ import annotations
@@ -20,28 +23,31 @@ from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 from typing import Protocol
 
+from .dhash import SnapshotRef, compute_dhash, dhash_hex, hamming_distance, is_visually_changed
+
 
 def perceptual_fingerprint(payload: bytes) -> str:
-    """Compute a fast deterministic 64-bit hex fingerprint for UI state diffing.
-
-    In production this swaps cleanly to an 8x8 dHash on downscaled grayscale
-    frames or a DOM accessibility-tree hash. Using SHA-256 truncated to 16 hex
-    chars keeps the reference runtime dependency-free and deterministic.
-    """
+    """Fast exact byte fingerprint used in the naive SHA-256 baseline mode."""
     return hashlib.sha256(payload).hexdigest()[:16]
 
 
 @dataclass(frozen=True)
 class Frame:
-    """A single screen observation with its perceptual UI hash."""
+    """A single screen observation with both SHA-256 and perceptual 64-bit dHash."""
 
     frame_id: int
     timestamp_ms: float
     payload: bytes
     ui_hash: str
+    dhash: int
     layout_version: int
     target_coords: tuple[int, int]
+    target_element: str = "btn_save_entry"
     action_label: str = "click"
+
+    @property
+    def snapshot_ref(self) -> SnapshotRef:
+        return SnapshotRef(element_id=self.target_element, snapshot_id=self.layout_version)
 
     @classmethod
     def from_state(
@@ -51,14 +57,23 @@ class Frame:
         layout_version: int,
         target_coords: tuple[int, int],
         action_label: str = "click",
+        grayscale_grid: list[int] | None = None,
+        target_element: str = "btn_save_entry",
     ) -> Frame:
+        if grayscale_grid is not None:
+            dh = compute_dhash(grayscale_grid)
+        else:
+            # Deterministic fallback dHash when callers supply only raw bytes.
+            dh = int(perceptual_fingerprint(payload), 16)
         return cls(
             frame_id=frame_id,
             timestamp_ms=time.monotonic() * 1000.0,
             payload=payload,
-            ui_hash=perceptual_fingerprint(payload),
+            ui_hash=dhash_hex(dh) if grayscale_grid is not None else perceptual_fingerprint(payload),
+            dhash=dh,
             layout_version=layout_version,
             target_coords=target_coords,
+            target_element=target_element,
             action_label=action_label,
         )
 
@@ -95,7 +110,7 @@ class IntentState:
 
 @dataclass(frozen=True)
 class ActionCommand:
-    """A single streamed executable command bound to source frame and intent."""
+    """A single streamed command bound to frame dHash, SnapshotRef, and intent rev."""
 
     command_id: str
     action: str
@@ -103,6 +118,9 @@ class ActionCommand:
     y: int
     source_frame_id: int
     source_ui_hash: str
+    source_dhash: int
+    source_snapshot_id: int
+    source_ref: str
     source_intent_rev: int
     emitted_at_ms: float
     planned_at_frame_ms: float
@@ -117,10 +135,6 @@ class LatestFrameSlot:
         self.frames_dropped: int = 0
 
     def replace(self, frame: Frame) -> bool:
-        """Store frame as the latest observation.
-
-        Returns True if the previous unconsumed frame was dropped.
-        """
         self.frames_seen += 1
         dropped = self._frame is not None
         if dropped:
@@ -145,10 +159,12 @@ class AgentMetrics:
     frames_seen: int = 0
     frames_changed: int = 0
     frames_skipped_unchanged: int = 0
+    frames_skipped_jitter: int = 0
     frames_dropped: int = 0
     model_calls: int = 0
     model_calls_cancelled: int = 0
     actions_executed: int = 0
+    actions_flushed_on_barge_in: int = 0
     stale_ui_aborted: int = 0
     superseded_intent_aborted: int = 0
     action_latencies_ms: list[float] = field(default_factory=list)
@@ -174,11 +190,13 @@ class AgentMetrics:
             "frames_seen": self.frames_seen,
             "frames_changed": self.frames_changed,
             "frames_skipped_unchanged": self.frames_skipped_unchanged,
+            "frames_skipped_jitter": self.frames_skipped_jitter,
             "frames_dropped": self.frames_dropped,
             "model_calls": self.model_calls,
             "model_calls_cancelled": self.model_calls_cancelled,
             "credits_saved_pct": self.credits_saved_pct,
             "actions_executed": self.actions_executed,
+            "actions_flushed_on_barge_in": self.actions_flushed_on_barge_in,
             "stale_ui_aborted": self.stale_ui_aborted,
             "superseded_intent_aborted": self.superseded_intent_aborted,
             "p50_latency_ms": self.percentile(50),
@@ -211,14 +229,22 @@ class ConcurrentComputerUseAgent:
         self,
         model: StreamingModelClient,
         on_execute: Callable[[ActionCommand], None] | None = None,
+        diff_mode: str = "dhash",
+        dhash_threshold: int = 4,
     ) -> None:
+        if diff_mode not in ("dhash", "sha256"):
+            raise ValueError(f"Unsupported diff_mode: {diff_mode}")
         self.model = model
         self.on_execute = on_execute
+        self.diff_mode = diff_mode
+        self.dhash_threshold = dhash_threshold
         self.slot = LatestFrameSlot()
         self.intent = IntentState()
-        self.metrics = AgentMetrics(mode="concurrent")
+        self.metrics = AgentMetrics(mode=f"concurrent_{diff_mode}")
 
         self._current_ui_hash: str | None = None
+        self._current_dhash: int | None = None
+        self._current_snapshot_id: int | None = None
         self._last_frame: Frame | None = None
         self._last_inferred_key: tuple[str, int] | None = None
         self._state_changed = asyncio.Event()
@@ -233,20 +259,49 @@ class ConcurrentComputerUseAgent:
             {"t_ms": round(time.monotonic() * 1000.0, 2), "event": event, **data}
         )
 
+    def _flush_action_queue(self) -> int:
+        """Pipecat-style InterruptionFrame queue flush on barge-in."""
+        flushed = 0
+        while not self._actions.empty():
+            try:
+                self._actions.get_nowait()
+                flushed += 1
+            except asyncio.QueueEmpty:
+                break
+        if flushed:
+            self.metrics.actions_flushed_on_barge_in += flushed
+            self._record("queue_flushed", count=flushed)
+        return flushed
+
     async def observe(self, screen_stream: AsyncIterator[Frame]) -> None:
-        """Consume high-FPS frames, drop stale ones, and gate unchanged frames."""
-        last_seen_hash: str | None = None
+        """Consume high-FPS frames, drop stale ones, and apply diff gating."""
+        last_seen_sha: str | None = None
+        last_seen_dhash: int | None = None
         try:
             async for frame in screen_stream:
                 self._current_ui_hash = frame.ui_hash
+                self._current_dhash = frame.dhash
+                self._current_snapshot_id = frame.layout_version
                 self._last_frame = frame
-                if frame.ui_hash == last_seen_hash:
-                    self.slot.frames_seen += 1
-                    self.metrics.frames_seen += 1
-                    self.metrics.frames_skipped_unchanged += 1
-                    continue
 
-                last_seen_hash = frame.ui_hash
+                if self.diff_mode == "sha256":
+                    raw_sha = perceptual_fingerprint(frame.payload)
+                    if raw_sha == last_seen_sha:
+                        self.slot.frames_seen += 1
+                        self.metrics.frames_seen += 1
+                        self.metrics.frames_skipped_unchanged += 1
+                        continue
+                    last_seen_sha = raw_sha
+                else:
+                    if not is_visually_changed(last_seen_dhash, frame.dhash, self.dhash_threshold):
+                        self.slot.frames_seen += 1
+                        self.metrics.frames_seen += 1
+                        self.metrics.frames_skipped_unchanged += 1
+                        if last_seen_dhash is not None and hamming_distance(last_seen_dhash, frame.dhash) > 0:
+                            self.metrics.frames_skipped_jitter += 1
+                        continue
+                    last_seen_dhash = frame.dhash
+
                 dropped = self.slot.replace(frame)
                 self.metrics.frames_seen += 1
                 self.metrics.frames_changed += 1
@@ -259,12 +314,13 @@ class ConcurrentComputerUseAgent:
             self._state_changed.set()
 
     async def listen(self, audio_stream: AsyncIterator[IntentChunk]) -> None:
-        """Consume streaming STT chunks and cancel in-flight inference on barge-in."""
+        """Consume streaming STT chunks; barge-in cancels infer and flushes queue."""
         try:
             async for chunk in audio_stream:
                 rev = self.intent.update(chunk)
                 if chunk.is_barge_in:
                     self._cancel_infer.set()
+                    self._flush_action_queue()
                     self._record(
                         "barge_in",
                         intent_rev=rev,
@@ -335,7 +391,7 @@ class ConcurrentComputerUseAgent:
                 break
 
     async def execute(self) -> None:
-        """Execute streamed commands only after verifying UI hash and intent revision."""
+        """Execute commands only after verifying dHash, SnapshotRef, and intent rev."""
         while True:
             if self._stop.is_set() and self._actions.empty():
                 break
@@ -346,14 +402,23 @@ class ConcurrentComputerUseAgent:
                     break
                 continue
 
-            # Stale UI guard: refuse to click coordinates planned for an old screen.
-            if self._current_ui_hash is not None and cmd.source_ui_hash != self._current_ui_hash:
+            # Hybrid stale UI guard: fail closed if SnapshotRef OR perceptual dHash shifted.
+            snapshot_stale = (
+                self._current_snapshot_id is not None and cmd.source_snapshot_id != self._current_snapshot_id
+            )
+            visual_stale = (
+                self._current_dhash is not None
+                and self.diff_mode == "dhash"
+                and is_visually_changed(cmd.source_dhash, self._current_dhash, self.dhash_threshold)
+            )
+            hash_stale = self._current_ui_hash is not None and cmd.source_ui_hash != self._current_ui_hash
+            if snapshot_stale or visual_stale or (self.diff_mode == "sha256" and hash_stale):
                 self.metrics.stale_ui_aborted += 1
                 self._record(
                     "stale_ui_aborted",
                     command_id=cmd.command_id,
-                    planned_hash=cmd.source_ui_hash,
-                    current_hash=self._current_ui_hash,
+                    source_ref=cmd.source_ref,
+                    current_snapshot=self._current_snapshot_id,
                 )
                 continue
 
@@ -377,6 +442,7 @@ class ConcurrentComputerUseAgent:
             self._record(
                 "action_executed",
                 command_id=cmd.command_id,
+                ref=cmd.source_ref,
                 x=cmd.x,
                 y=cmd.y,
                 latency_ms=latency_ms,
@@ -387,7 +453,6 @@ class ConcurrentComputerUseAgent:
         screen_stream: AsyncIterator[Frame],
         audio_stream: AsyncIterator[IntentChunk],
     ) -> AgentMetrics:
-        """Run all four decoupled loops concurrently until streams drain."""
         obs_task = asyncio.create_task(self.observe(screen_stream))
         lis_task = asyncio.create_task(self.listen(audio_stream))
         inf_task = asyncio.create_task(self.infer())
@@ -424,7 +489,6 @@ class SequentialComputerUseAgent:
             self.metrics.frames_changed += 1
             started = time.monotonic() * 1000.0
 
-            # Sequential agents block on capture, full model completion, then execution.
             await asyncio.sleep(capture_overhead_ms / 1000.0)
             self.metrics.model_calls += 1
             buffered: list[ActionCommand] = []

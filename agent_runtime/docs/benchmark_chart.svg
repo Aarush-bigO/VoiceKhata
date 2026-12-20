@@ -1,27 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="310" viewBox="0 0 760 310">
-  <rect width="760" height="310" rx="14" fill="#0F172A"/>
-  <text x="32" y="42" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="700">VoiceKhata Concurrent Computer-Use Agent Benchmark</text>
-  <text x="32" y="64" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12">Same model latency (180ms first cmd + 220ms tail) | 30 FPS screen stream (90 frames)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" viewBox="0 0 760 360">
+  <rect width="760" height="360" rx="14" fill="#0F172A"/>
+  <text x="32" y="40" fill="#F8FAFC" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18" font-weight="700">VoiceKhata Concurrent Computer-Use Agent Benchmark (v2)</text>
+  <text x="32" y="62" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="12">Same model (180ms first JSON cmd + 220ms tail) | 30 FPS with cursor jitter | 1 mid-sentence barge-in</text>
 
-  <line x1="610" y1="88" x2="610" y2="232" stroke="#22C55E" stroke-width="2" stroke-dasharray="6,4"/>
-  <text x="610" y="82" text-anchor="middle" fill="#22C55E" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11" font-weight="600">1000ms target</text>
+  <line x1="602" y1="84" x2="602" y2="212" stroke="#22C55E" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="602" y="78" text-anchor="middle" fill="#22C55E" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="11" font-weight="600">1000ms target</text>
 
-  <text x="32" y="116" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13">Sequential p50</text>
-  <rect x="220" y="100" width="384" height="24" rx="6" fill="#EF4444"/>
-  <text x="612" y="116" fill="#FCA5A5" font-family="ui-monospace, monospace" font-size="12">983.0 ms</text>
+  <text x="32" y="108" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13">Sequential p50</text>
+  <rect x="230" y="92" width="368" height="22" rx="6" fill="#EF4444"/>
+  <text x="606" y="108" fill="#FCA5A5" font-family="ui-monospace, monospace" font-size="12">988.6 ms</text>
 
-  <text x="32" y="152" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13">Sequential p95</text>
-  <rect x="220" y="136" width="386" height="24" rx="6" fill="#B91C1C"/>
-  <text x="614" y="152" fill="#FCA5A5" font-family="ui-monospace, monospace" font-size="12">989.5 ms</text>
+  <text x="32" y="140" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13">Sequential p95</text>
+  <rect x="230" y="124" width="390" height="22" rx="6" fill="#B91C1C"/>
+  <text x="628" y="140" fill="#FCA5A5" font-family="ui-monospace, monospace" font-size="12">1048.7 ms</text>
 
-  <text x="32" y="192" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13">Concurrent p50</text>
-  <rect x="220" y="176" width="107" height="24" rx="6" fill="#38BDF8"/>
-  <text x="335" y="192" fill="#BAE6FD" font-family="ui-monospace, monospace" font-size="12">274.5 ms</text>
+  <text x="32" y="172" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13">Concurrent + dHash p50</text>
+  <rect x="230" y="156" width="88" height="22" rx="6" fill="#38BDF8"/>
+  <text x="326" y="172" fill="#BAE6FD" font-family="ui-monospace, monospace" font-size="12">238.2 ms</text>
 
-  <text x="32" y="228" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13">Concurrent p95</text>
-  <rect x="220" y="212" width="237" height="24" rx="6" fill="#0284C7"/>
-  <text x="465" y="228" fill="#BAE6FD" font-family="ui-monospace, monospace" font-size="12">606.8 ms</text>
+  <text x="32" y="204" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13">Concurrent + dHash p95</text>
+  <rect x="230" y="188" width="223" height="22" rx="6" fill="#0284C7"/>
+  <text x="461" y="204" fill="#BAE6FD" font-family="ui-monospace, monospace" font-size="12">599.7 ms</text>
 
-  <rect x="32" y="256" width="696" height="36" rx="8" fill="#1E293B"/>
-  <text x="48" y="279" fill="#E2E8F0" font-family="ui-monospace, monospace" font-size="12">Credits saved: 92.22%  |  Dropped stale frames: 1  |  Stale UI clicks blocked: 1  |  Cancelled on barge-in: 1</text>
+  <text x="32" y="246" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13">SHA-256 credits saved</text>
+  <rect x="230" y="230" width="378" height="22" rx="6" fill="#F59E0B"/>
+  <text x="616" y="246" fill="#FDE68A" font-family="ui-monospace, monospace" font-size="12">92.2% (7 calls)</text>
+
+  <text x="32" y="278" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13">dHash credits saved</text>
+  <rect x="230" y="262" width="373" height="22" rx="6" fill="#22C55E"/>
+  <text x="611" y="278" fill="#BBF7D0" font-family="ui-monospace, monospace" font-size="12">91.1% (8 calls)</text>
+
+  <rect x="32" y="304" width="696" height="36" rx="8" fill="#1E293B"/>
+  <text x="48" y="327" fill="#E2E8F0" font-family="ui-monospace, monospace" font-size="12">Jitter skipped: 31  |  Stale UI aborted: 1  |  Dropped frames: 1  |  Barge-in cancel: 0.1ms</text>
 </svg>
