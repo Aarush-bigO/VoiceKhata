@@ -1,15 +1,21 @@
-"""Unit tests for dHash gating, streaming JSON parsing, SnapshotRef, and 4-loop runtime."""
+"""Unit tests for dHash, streaming JSON parser, capture, VAD, safety probe, AXTree, and 4-loop runtime."""
 
 from __future__ import annotations
 
+import array
 import asyncio
 import time
 import unittest
 from collections.abc import AsyncIterator
 
+from .capture import downsample_bgra_to_grid
 from .dhash import SnapshotRef, compute_dhash, hamming_distance, is_visually_changed, synthesize_ui_grid
 from .engine import ActionCommand, ConcurrentComputerUseAgent, Frame, IntentChunk
+from .live_server import runtime_capabilities
+from .playwright_adapter import AXSnapshotStore
+from .safety_probe import RiskLevel, SafetyProbe
 from .stream_parser import IncrementalActionParser
+from .vad import EnergyVadDetector
 
 
 class _SlowStreamingModel:
@@ -34,7 +40,7 @@ class _SlowStreamingModel:
             remaining -= step
         yield ActionCommand(
             command_id=f"c-{frame.frame_id}-r{intent_rev}",
-            action="click",
+            action=frame.action_label,
             x=frame.target_coords[0],
             y=frame.target_coords[1],
             source_frame_id=frame.frame_id,
@@ -67,10 +73,10 @@ class PrimitiveTests(unittest.TestCase):
     def test_incremental_action_parser_emits_before_tail_text(self) -> None:
         parser = IncrementalActionParser()
         chunks = [
-            "Thinking... {\"act",
-            "ion\": \"click\", \"x\": 420",
-            ", \"y\": 260, \"ref\": \"btn@snap-1\"}",
-            " trailing explanation {\"action\": \"type\", \"text\": \"500\"}",
+            'Thinking... {"act',
+            'ion": "click", "x": 420',
+            ', "y": 260, "ref": "btn@snap-1"}',
+            ' trailing explanation {"action": "type", "text": "500"}',
         ]
         emitted: list[dict[str, object]] = []
         for ch in chunks:
@@ -80,6 +86,86 @@ class PrimitiveTests(unittest.TestCase):
         self.assertEqual(emitted[0]["action"], "click")
         self.assertEqual(emitted[0]["x"], 420)
         self.assertEqual(emitted[1]["action"], "type")
+
+    def test_capture_bgra_downsampler_produces_valid_dhash(self) -> None:
+        width, height = 18, 16
+        # Left half dark, right half bright -> deterministic gradient hash.
+        buf = bytearray()
+        for _y in range(height):
+            for x in range(width):
+                val = 20 if x < width // 2 else 220
+                buf.extend((val, val, val, 255))
+        grid = downsample_bgra_to_grid(bytes(buf), width, height, hash_size=8)
+        self.assertEqual(len(grid), 72)
+        dh = compute_dhash(grid)
+        self.assertGreater(dh, 0)
+
+    def test_energy_vad_triggers_barge_in_only_when_agent_speaking(self) -> None:
+        vad = EnergyVadDetector(threshold_rms=500.0, min_speech_frames=2, hangover_frames=3)
+        silent = array.array("h", [0] * 160).tobytes()
+        loud = array.array("h", [2000] * 160).tobytes()
+
+        ev_silent = vad.process(silent, agent_speaking=True)
+        self.assertFalse(ev_silent.barge_in)
+
+        # First loud frame arms hysteresis; second triggers barge-in.
+        ev1 = vad.process(loud, agent_speaking=True)
+        self.assertFalse(ev1.started_speaking)
+        ev2 = vad.process(loud, agent_speaking=True)
+        self.assertTrue(ev2.started_speaking)
+        self.assertTrue(ev2.barge_in)
+
+    def test_safety_probe_blocks_unconfirmed_financial_action(self) -> None:
+        probe = SafetyProbe()
+        cmd = ActionCommand(
+            command_id="pay-1",
+            action="confirm_payment_upi",
+            x=300,
+            y=400,
+            source_frame_id=0,
+            source_ui_hash="0" * 16,
+            source_dhash=0,
+            source_snapshot_id=1,
+            source_ref="btn_send_upi@snap-1",
+            source_intent_rev=1,
+            emitted_at_ms=0.0,
+            planned_at_frame_ms=0.0,
+        )
+        blocked = probe.evaluate(cmd, confirmed_intent=False)
+        self.assertFalse(blocked.allowed)
+        self.assertEqual(blocked.risk, RiskLevel.HIGH)
+        self.assertTrue(blocked.requires_confirmation)
+
+        allowed = probe.evaluate(cmd, confirmed_intent=True)
+        self.assertTrue(allowed.allowed)
+
+    def test_ax_snapshot_store_rejects_stale_element_ref(self) -> None:
+        store = AXSnapshotStore()
+        nodes_v1 = store.ingest([{"id": "save", "role": "button", "name": "Save", "x": 100, "y": 200}])
+        ref_v1 = nodes_v1[0].ref.format()
+        ok, node, reason = store.verify_ref(ref_v1)
+        self.assertTrue(ok)
+        self.assertIsNotNone(node)
+        self.assertEqual(reason, "ok")
+
+        # Identical snapshot keeps the same snapshot_id.
+        store.ingest([{"id": "save", "role": "button", "name": "Save", "x": 100, "y": 200}])
+        ok_same, _, _ = store.verify_ref(ref_v1)
+        self.assertTrue(ok_same)
+
+        # Layout shift bumps snapshot_id -> old ref fails closed.
+        store.ingest([{"id": "save", "role": "button", "name": "Save", "x": 100, "y": 360}])
+        ok_stale, stale_node, stale_reason = store.verify_ref(ref_v1)
+        self.assertFalse(ok_stale)
+        self.assertIsNone(stale_node)
+        self.assertTrue(stale_reason.startswith("stale_snapshot:"))
+
+    def test_runtime_capabilities_reports_zero_dep_modules(self) -> None:
+        caps = runtime_capabilities()
+        self.assertTrue(caps["zero_dep_dhash"])
+        self.assertTrue(caps["zero_dep_streaming_parser"])
+        self.assertTrue(caps["zero_dep_safety_probe"])
+        self.assertTrue(caps["zero_dep_energy_vad"])
 
 
 class ConcurrentAgentTests(unittest.IsolatedAsyncioTestCase):
@@ -163,6 +249,31 @@ class ConcurrentAgentTests(unittest.IsolatedAsyncioTestCase):
 
         metrics = await ConcurrentComputerUseAgent(_SlowStreamingModel(140.0)).run(frames(), audio())
         self.assertGreaterEqual(metrics.model_calls_cancelled, 1)
+
+    async def test_safety_probe_blocks_high_risk_action_in_execute_loop(self) -> None:
+        async def frames() -> AsyncIterator[Frame]:
+            yield Frame.from_state(
+                0,
+                b"delete-ledger-modal",
+                1,
+                (300, 300),
+                action_label="delete_entry",
+                grayscale_grid=synthesize_ui_grid(1),
+            )
+
+        async def audio() -> AsyncIterator[IntentChunk]:
+            yield IntentChunk("Remove duplicate entry", is_final=True)
+
+        executed: list[ActionCommand] = []
+        agent = ConcurrentComputerUseAgent(
+            _SlowStreamingModel(15.0),
+            on_execute=executed.append,
+            safety_probe=SafetyProbe(),
+            confirmed_high_risk=False,
+        )
+        metrics = await agent.run(frames(), audio())
+        self.assertEqual(metrics.safety_blocked, 1)
+        self.assertEqual(len(executed), 0)
 
 
 if __name__ == "__main__":

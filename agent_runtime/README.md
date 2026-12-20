@@ -46,15 +46,26 @@ Same streaming model timings across all runs (`180 ms` to first streamed JSON co
 - **Naive SHA-256 byte-hashing silently breaks real UI automation:** Even though SHA-256 looked cheap in credits (`92.22%`), blinking-cursor noise caused **30 false `frames_changed` triggers**, **30 frame drops**, and falsely aborted **half of all valid clicks** (`4` executed vs `7`).
 - **64-bit `dHash` + Hamming threshold (`<= 4`) eliminates thrashing:** It ignored all `31` jitter frames, kept `p50` latency at **`238.19 ms` (4.15x faster than sequential)**, cancelled mid-sentence barge-in in **`0.10 ms`**, and still aborted the 1 real mid-flight layout shift via `SnapshotRef`.
 
+## Modules
+
+- `engine.py`: 4-loop `asyncio` runtime (`observe`, `listen`, `infer`, `execute`), single-slot backpressure, hybrid guard, queue flush on barge-in, and `SafetyProbe` hook
+- `dhash.py`: 64-bit perceptual `dHash`, Hamming distance gate, and `SnapshotRef` (`element_id@snap-N`)
+- `stream_parser.py`: zero-dependency `IncrementalActionParser` for streamed partial JSON tool calls
+- `capture.py`: real 30+ FPS `python-mss` screen capture adapter with fast BGRA-to-luma downsampling (+ synthetic fallback)
+- `vad.py`: zero-dependency 16-bit PCM RMS `EnergyVadDetector` with hysteresis (+ optional `silero-vad` hook)
+- `safety_probe.py`: pre-execution activation gate blocking unconfirmed financial/destructive clicks
+- `playwright_adapter.py`: `AXSnapshotStore` building compact `element_id@snap-N` refs from accessibility snapshots (+ optional `playwright` hook)
+- `live_server.py`: zero-dependency HTTP demo server (`/` UI, `/api/status`, `/api/benchmark`)
+
 ## Quickstart
 
 ```bash
-# Run all 7 unit tests (dHash jitter, SnapshotRef, streaming JSON parser, 4-loop guards)
+# Run all 13 unit tests across runtime and all adapters
 python3 -m unittest -v agent_runtime.test_engine
 
 # Reproduce the 3-way benchmark and regenerate docs/benchmark_chart.svg
 python3 -m agent_runtime.benchmark
 
-# Open interactive live demo
-open agent_runtime/demo.html
+# Start the live local server and open http://127.0.0.1:8765/
+python3 -m agent_runtime.live_server
 ```

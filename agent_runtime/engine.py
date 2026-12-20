@@ -167,6 +167,7 @@ class AgentMetrics:
     actions_flushed_on_barge_in: int = 0
     stale_ui_aborted: int = 0
     superseded_intent_aborted: int = 0
+    safety_blocked: int = 0
     action_latencies_ms: list[float] = field(default_factory=list)
     barge_in_cancel_latencies_ms: list[float] = field(default_factory=list)
     event_log: list[dict[str, object]] = field(default_factory=list)
@@ -199,6 +200,7 @@ class AgentMetrics:
             "actions_flushed_on_barge_in": self.actions_flushed_on_barge_in,
             "stale_ui_aborted": self.stale_ui_aborted,
             "superseded_intent_aborted": self.superseded_intent_aborted,
+            "safety_blocked": self.safety_blocked,
             "p50_latency_ms": self.percentile(50),
             "p95_latency_ms": self.percentile(95),
             "max_latency_ms": round(max(self.action_latencies_ms), 2) if self.action_latencies_ms else 0.0,
@@ -231,6 +233,8 @@ class ConcurrentComputerUseAgent:
         on_execute: Callable[[ActionCommand], None] | None = None,
         diff_mode: str = "dhash",
         dhash_threshold: int = 4,
+        safety_probe: object | None = None,
+        confirmed_high_risk: bool = False,
     ) -> None:
         if diff_mode not in ("dhash", "sha256"):
             raise ValueError(f"Unsupported diff_mode: {diff_mode}")
@@ -238,6 +242,8 @@ class ConcurrentComputerUseAgent:
         self.on_execute = on_execute
         self.diff_mode = diff_mode
         self.dhash_threshold = dhash_threshold
+        self.safety_probe = safety_probe
+        self.confirmed_high_risk = confirmed_high_risk
         self.slot = LatestFrameSlot()
         self.intent = IntentState()
         self.metrics = AgentMetrics(mode=f"concurrent_{diff_mode}")
@@ -432,6 +438,19 @@ class ConcurrentComputerUseAgent:
                     current_rev=self.intent.revision,
                 )
                 continue
+
+            # Pre-execution safety probe (SkyDive-style gate for destructive/financial clicks).
+            if self.safety_probe is not None:
+                decision = self.safety_probe.evaluate(cmd, confirmed_intent=self.confirmed_high_risk)
+                if not decision.allowed:
+                    self.metrics.safety_blocked += 1
+                    self._record(
+                        "safety_blocked",
+                        command_id=cmd.command_id,
+                        reason=decision.reason,
+                        source_ref=cmd.source_ref,
+                    )
+                    continue
 
             if self.on_execute is not None:
                 self.on_execute(cmd)
