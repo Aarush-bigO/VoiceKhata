@@ -7,7 +7,7 @@
     "name": "Aarush Bharti",
     "email": "aarushbharti2005@gmail.com",
     "phone": "",
-    "description": "3rd-year CSE student at IIIT Bhopal building open-source tools in Python, TypeScript, and C++. Maintainer of VoiceKhata and active contributor to open-source security and desktop software.",
+    "description": "3rd-year CSE student at IIIT Bhopal building open-source tools in Python, TypeScript, and C++. Maintainer of VoiceKhata (MIT) and active contributor to KDE Kdenlive (!1255, !1256), ossf/oss-crs (#697), and darnit (#1026, #1167). Working part-time alongside coursework.",
     "webpageUrl": {
       "url": "https://github.com/Aarush-bigO",
       "wellKnown": ""
@@ -17,7 +17,7 @@
     {
       "guid": "voicekhata",
       "name": "VoiceKhata",
-      "description": "Open-source Hinglish voice-first accounting assistant for small Indian businesses (MSMEs). Converts natural speech and ledger entries into structured, GST-tagged SQLite records with a self-hostable FastAPI backend and Next.js web UI. Seeking grant support to make the full voice pipeline run locally with open Indic ASR models (Whisper / AI4Bharat), add standard GST CSV/JSON exports, and test real workflows with local shops in Bhopal.",
+      "description": "Open-source Hinglish voice-first accounting assistant for small Indian businesses (MSMEs). Already includes a 6,600+ line MIT-licensed FastAPI backend with a zero-key local Hinglish NLU, local Kokoro TTS, SQLite local-first storage, MCP router, and Docker Compose setup. Unlike heavy ERP or desktop tools such as ERPNext, GnuCash, or Firefly III, VoiceKhata focuses on simple voice-first ledger entry in Hinglish for kirana and small shopkeepers with no mandatory paid cloud APIs.",
       "webpageUrl": {
         "url": "https://voice-khata-omega.vercel.app/",
         "wellKnown": ""
@@ -30,16 +30,16 @@
         "spdx:MIT"
       ],
       "tags": [
-        "accounting",
-        "voice",
-        "hindi",
-        "india",
-        "msme",
-        "gst",
-        "sqlite",
-        "fastapi",
-        "nextjs",
-        "self-hosted"
+        "finance",
+        "artificial-intelligence",
+        "audio",
+        "payments",
+        "productivity",
+        "privacy",
+        "database",
+        "e-commerce",
+        "data",
+        "information-management"
       ]
     }
   ],
@@ -54,11 +54,11 @@
     ],
     "plans": [
       {
-        "guid": "self-hosted-indic-v1",
+        "guid": "offline-indic-gst-v1",
         "status": "active",
-        "name": "3-Month Self-Hosted Indic Voice & GST Milestone",
-        "description": "One-time INR 150,000 grant to cover 3 months of focused open-source development: (1) local open-source Indic speech-to-text option (Whisper / AI4Bharat) so shopkeepers do not depend on paid cloud APIs, (2) standard GST CSV/JSON exports and one-click SQLite backup/restore, and (3) self-hosting Docker docs plus field testing with local Bhopal shops.",
-        "amount": 150000,
+        "name": "3-Month Offline Indic ASR, GST Exports & Shop Pilot",
+        "description": "One-time INR 75,000 part-time student grant (INR 25,000/month over 3 months) for three concrete deliverables: (1) pluggable local Indic speech-to-text (Whisper / AI4Bharat) so shopkeepers do not need Groq or other paid API keys, (2) standard GST-ready CSV/JSON exports plus one-click SQLite backup and restore, and (3) clean self-hosting Docker docs and real feedback testing with 5+ local shops in Bhopal. Sustainable long-term because core workflows run locally on commodity hardware under MIT.",
+        "amount": 75000,
         "currency": "INR",
         "frequency": "one-time",
         "channels": [
