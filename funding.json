@@ -1,0 +1,71 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.0.0.json",
+  "version": "v1.0.0",
+  "entity": {
+    "type": "individual",
+    "role": "maintainer",
+    "name": "Aarush Bharti",
+    "email": "aarushbharti2005@gmail.com",
+    "phone": "",
+    "description": "3rd-year CSE student at IIIT Bhopal building open-source tools in Python, TypeScript, and C++. Maintainer of VoiceKhata and active contributor to open-source security and desktop software.",
+    "webpageUrl": {
+      "url": "https://github.com/Aarush-bigO",
+      "wellKnown": ""
+    }
+  },
+  "projects": [
+    {
+      "guid": "voicekhata",
+      "name": "VoiceKhata",
+      "description": "Open-source Hinglish voice-first accounting assistant for small Indian businesses (MSMEs). Converts natural speech and ledger entries into structured, GST-tagged SQLite records with a self-hostable FastAPI backend and Next.js web UI. Seeking grant support to make the full voice pipeline run locally with open Indic ASR models (Whisper / AI4Bharat), add standard GST CSV/JSON exports, and test real workflows with local shops in Bhopal.",
+      "webpageUrl": {
+        "url": "https://voice-khata-omega.vercel.app/",
+        "wellKnown": ""
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/Aarush-bigO/VoiceKhata",
+        "wellKnown": ""
+      },
+      "licenses": [
+        "spdx:MIT"
+      ],
+      "tags": [
+        "accounting",
+        "voice",
+        "hindi",
+        "india",
+        "msme",
+        "gst",
+        "sqlite",
+        "fastapi",
+        "nextjs",
+        "self-hosted"
+      ]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "direct-bank-inr",
+        "type": "bank",
+        "address": "",
+        "description": "Direct INR bank transfer. Account details shared upon grant approval."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "self-hosted-indic-v1",
+        "status": "active",
+        "name": "3-Month Self-Hosted Indic Voice & GST Milestone",
+        "description": "One-time INR 150,000 grant to cover 3 months of focused open-source development: (1) local open-source Indic speech-to-text option (Whisper / AI4Bharat) so shopkeepers do not depend on paid cloud APIs, (2) standard GST CSV/JSON exports and one-click SQLite backup/restore, and (3) self-hosting Docker docs plus field testing with local Bhopal shops.",
+        "amount": 150000,
+        "currency": "INR",
+        "frequency": "one-time",
+        "channels": [
+          "direct-bank-inr"
+        ]
+      }
+    ],
+    "history": []
+  }
+}
