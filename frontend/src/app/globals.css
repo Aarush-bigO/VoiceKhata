@@ -10,6 +10,8 @@
   --text-secondary: #8e8e98;
   --accent: #d6c3a5;
   --hairline: rgba(255, 255, 255, 0.11);
+  --font-inter: "Inter";
+  --font-serif: "Cormorant Garamond";
   --font-devanagari: "Noto Sans Devanagari";
   color-scheme: dark;
 }
